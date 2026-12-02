@@ -74,14 +74,14 @@ export default function InteriorismoSection({
   const currentDesigner = designers[activeDesigner] || null
 
   return (
-    <section ref={sectionRef} className="lb-inn-proyecto lb-inn-interiorismo pb-5 mb-5" id={id} aria-label={ariaLabel}>
+    <section ref={sectionRef} className="lb-inn-proyecto lb-inn-interiorismo pb-3 pb-md-5 mb-3 mb-md-5" id={id} aria-label={ariaLabel}>
       <div
         className="container lb-shadow-box px-3 px-md-5 py-3 py-md-4 pt-4 pt-lg-8"
         style={{ '--lb-inn-proyecto-bg': backgroundImage ? `url("${resolveUrl(backgroundImage)}")` : undefined }}
       >
-        <div className="row align-items-stretch g-5">
+        <div className="row align-items-stretch g-3 g-md-5">
           <div className={`${designers.length > 0 ? 'col-lg-5' : 'col-12'} col-l align-self-stretch position-relative lb-inn-proyecto__text-column`}>
-            <div className="h-100 pe-4" animation="fade-up">
+            <div className="h-100 pe-0 pe-lg-4" animation="fade-up">
               {eyebrow && (
                 <ScrollAnim as="span" animation='flip-x' className="lb-inn-proyecto__eyebrow">
                   {eyebrow}

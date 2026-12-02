@@ -97,17 +97,6 @@ a {
   }
 }
 
-.lb-social {
-  width: 2.25rem;
-  height: 2.25rem;
-  background: rgba(255, 255, 255, 0.1);
-  transition: background 0.3s ease;
-
-  &:hover {
-    background: $lb-red;
-  }
-}
-
 // --- New: column titles, link lists, copyright strip (per Figma) ---
 
 .lb-footer-title {
@@ -158,6 +147,14 @@ a {
 
 @include bs.media-breakpoint-down(md) {
   .lb-footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+
+    .lb-legal,
+    .lb-copyright {
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
     .lb-footer-link {
       display: inline-block;
       padding: 0.5rem 0.65rem;

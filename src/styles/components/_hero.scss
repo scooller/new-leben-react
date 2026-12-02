@@ -8,7 +8,9 @@
   overflow: hidden;
 
   @include bs.media-breakpoint-down(md) {
-    height: 55dvh;
+    height: auto;
+    min-height: clamp(24rem, 62dvh, 34rem);
+    padding-top: calc(var(--lb-nav-h, 62px) + env(safe-area-inset-top, 0px) + 1.5rem);
   }
 }
 

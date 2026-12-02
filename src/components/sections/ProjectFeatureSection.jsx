@@ -25,7 +25,7 @@ export default function ProjectFeatureSection({
   mediaVideoSrc,
   backgroundImage = null,
   carouselId = 'project-carousel',
-  className = 'pb-5 mb-5',
+  className = 'pb-3 pb-md-5 mb-3 mb-md-5',
   id = 'proyecto',
   ariaLabel = 'Proyecto',
   activeSlide,
@@ -174,7 +174,7 @@ export default function ProjectFeatureSection({
               {(highlight || highlightLogos.length > 0) && (
                 <ScrollAnim
                   as="div"
-                  className={highlightLogos.length > 0 ? 'row row-cols-2 row-cols-md-4 g-2 align-items-stretch lb-inn-proyecto__highlight mt-5 mb-2' : 'lb-inn-proyecto__highlight'}
+                  className={highlightLogos.length > 0 ? 'row row-cols-2 row-cols-md-4 g-2 align-items-stretch lb-inn-proyecto__highlight mt-3 mt-md-5 mb-2' : 'lb-inn-proyecto__highlight'}
                 >
                   {highlight}
                   {highlightLogos.map((logo, index) => (
@@ -204,7 +204,7 @@ export default function ProjectFeatureSection({
               {(highlightOffer) && (
                 <SplitTitle
                   as="h4"
-                  className='lb-inn-proyecto__highligthtitle mt-5'
+                  className='lb-inn-proyecto__highligthtitle mt-3 mt-md-5'
                   // highlightOffer llega como string con HTML (<b>), se renderiza tal cual
                   dangerouslySetInnerHTML={{ __html: highlightOffer }}
                 />

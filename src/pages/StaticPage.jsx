@@ -81,12 +81,12 @@ export default function StaticPage({ slug: propSlug }) {
         </section>
 
         {/* Main Content */}
-        <section className="container py-5 my-3">
+        <section className="container py-3 py-md-5 my-2 my-md-3">
           <div className="row justify-content-center">
             <div className="col-lg-10">
               {/* Dynamic WYSIWYG Section Content from Backend */}
               {apiPage?.sections && apiPage.sections.some((s) => s.content && s.is_active !== false) ? (
-                <div className="mb-5">
+                <div className="mb-3 mb-md-5">
                   {apiPage.sections.map((sec) =>
                     sec.content && sec.is_active !== false ? (
                       <div key={sec.key} className="fs-6 lh-base lh-md-lg text-secondary mb-4 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: sec.content }} />
@@ -96,7 +96,7 @@ export default function StaticPage({ slug: propSlug }) {
               ) : (
                 /* Main Paragraphs */
                 page.paragraphs && page.paragraphs.length > 0 && (
-                  <div className="mb-5">
+                  <div className="mb-3 mb-md-5">
                     {page.paragraphs.map((p, idx) => (
                       <p key={idx} className="fs-6 lh-base text-secondary mb-3" dangerouslySetInnerHTML={{ __html: p }}></p>
                     ))}
@@ -106,7 +106,7 @@ export default function StaticPage({ slug: propSlug }) {
 
               {/* Company Details (Información de la empresa) */}
               {page.companyDetails && (
-                <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 bg-light">
+                <div className="card border-0 shadow-sm rounded-4 p-3 p-md-5 mb-3 mb-md-5 bg-light">
                   <div className="d-flex align-items-center gap-3 mb-4 border-bottom pb-3">
                     <Building2 size={32} className="text-danger flex-shrink-0" />
                     <div>

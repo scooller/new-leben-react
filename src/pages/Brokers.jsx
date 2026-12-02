@@ -205,7 +205,7 @@ export default function Brokers() {
         </HeroShell>
 
         {/* ======================= BENEFITS ======================= */}
-        <section className="py-5 bg-white" id="beneficios">
+        <section className="py-4 py-md-5 bg-white" id="beneficios">
           <div className="container py-lg-4">
             <div className="row align-items-center g-5">
               <ScrollAnim as="div" animation="fade-right" className="col-lg-5">
@@ -351,7 +351,7 @@ export default function Brokers() {
         </section>
 
         {/* ======================= KAM INFO BAR ======================= */}
-        <section className="py-5 bg-white" id="kam">
+        <section className="py-4 py-md-5 bg-white" id="kam">
           <div className="container">
             <ScrollAnim animation="fade-up" className="d-flex flex-column align-items-center gap-4 text-center">
               <div className="d-flex align-items-center gap-2 fs-5 fw-bold text-dark">
@@ -426,7 +426,7 @@ export default function Brokers() {
         </section>
 
         {/* ======================= REGISTRATION ======================= */}
-        <section className="lb-brokers-registration py-5" id="registro" ref={regRef}>
+        <section className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
           <div className="lb-brokers-registration__bg" aria-hidden>
             <img src={data.registration.backgroundImage} alt="" />
             <div className="lb-brokers-registration__overlay" />
@@ -510,7 +510,7 @@ export default function Brokers() {
         </section>
 
         {/* ======================= EVENTS ======================= */}
-        <section className="py-5 bg-white" id="eventos">
+        <section className="py-4 py-md-5 bg-white" id="eventos">
           <div className="container py-lg-4">
             <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
               <p className="lb-eyebrow">{data.events.eyebrow}</p>
@@ -604,7 +604,7 @@ export default function Brokers() {
         </section>
 
         {/* ======================= ALLIANCES ======================= */}
-        <section className="py-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
+        <section className="py-4 py-md-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
           <div className="container py-lg-3">
             <ScrollAnim animation="fade-up" className="text-center mb-4">
               <p className="lb-eyebrow mb-0">{data.alliances.title}</p>

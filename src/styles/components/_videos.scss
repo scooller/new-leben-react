@@ -61,6 +61,10 @@
   font-size: $lb-fs-xs;
   color: $lb-text-light;
   letter-spacing: 0.03125rem;
+
+  @include bs.media-breakpoint-down(md) {
+    font-size: 0.78rem;
+  }
 }
 
 .lb-meta-value {
@@ -90,7 +94,8 @@
 
   @include bs.media-breakpoint-down(md) {
     width: 100%;
-    height: 16rem;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 }
 
@@ -103,6 +108,7 @@
   cursor: pointer;
 
   @include bs.media-breakpoint-down(md) {
-    height: 16rem;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 }

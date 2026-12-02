@@ -416,4 +416,22 @@
       width: 100% !important;
     }
   }
+
+  .lb-proj-card > .lb-proj-img-wrap > .lb-proj-img,
+  .lb-skeleton-img {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .lb-location,
+  .lb-price-label {
+    font-size: 0.78rem;
+  }
+}
+
+@media (hover: none) {
+  .lb-proj-card:hover {
+    box-shadow: none;
+    transform: none;
+  }
 }

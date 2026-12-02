@@ -34,11 +34,11 @@ function MultiselectPill({ label, options = [], selected = [], onToggle, onClear
         : `${selectedCount} seleccionados`
 
   return (
-    <div className="position-relative d-inline-block" ref={pillRef}>
-      <div className={`lb-search-pill d-inline-flex align-items-center bg-white rounded-pill ${open ? 'border-danger shadow-sm' : ''}`}>
+    <div className="position-relative d-inline-block lb-search-pill-wrap" ref={pillRef}>
+      <div className={`lb-search-pill d-flex d-md-inline-flex align-items-center justify-content-between bg-white rounded-pill w-100 ${open ? 'border-danger shadow-sm' : ''}`}>
         <button
           type="button"
-          className="btn btn-sm border-0 bg-transparent lb-search-select d-flex align-items-center gap-2 text-start"
+          className="btn btn-sm border-0 bg-transparent lb-search-select d-flex align-items-center justify-content-between gap-2 text-start w-100"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
         >
@@ -191,7 +191,7 @@ export default function Diferenciadores() {
           {searchFilters.title1}
           <span className="text-danger">{searchFilters.title2}</span>
         </p>
-        <div className="d-flex gap-2 align-items-center justify-content-center flex-wrap">
+        <div className="d-flex gap-2 align-items-center justify-content-center flex-wrap lb-search-controls">
           {/* Multiselect Ubicación */}
           <MultiselectPill
             label="Ubicación"
@@ -211,7 +211,7 @@ export default function Diferenciadores() {
           />
 
           {/* Select Precio */}
-          <div className="lb-search-pill d-inline-flex align-items-center gap-1 bg-white rounded-pill">
+          <div className="lb-search-pill lb-search-pill--price d-inline-flex align-items-center gap-1 bg-white rounded-pill">
             <select
               className="form-select border-0 bg-transparent lb-search-select"
               aria-label="Filtrar por precio UF"
@@ -227,7 +227,7 @@ export default function Diferenciadores() {
             </select>
           </div>
 
-          <button className="btn btn-danger btn-sm fw-semibold rounded-pill px-3" onClick={handleSearch}>
+          <button className="btn btn-danger btn-sm fw-semibold rounded-pill px-3 lb-search-submit" onClick={handleSearch}>
             Buscar
           </button>
         </div>

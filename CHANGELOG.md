@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.258] - 2026-12-02
+
+### Changed
+- **Mejoras visuales exclusivas para mobile (`< 768px` / `pointer: coarse`, desktop sin cambios):**
+  - `src/styles/global.scss`: Añadidos `scroll-padding-top/bottom` con `env(safe-area-inset-*)`, `text-wrap: balance` (headings) y `text-wrap: pretty` (párrafos/listas), `overflow-wrap`, `.lb-home-terrain-bg` con `100dvh`, touch targets `>= 44×44px` en controles táctiles y desactivación de hover pegajoso en `@media (hover: none)`.
+  - `src/styles/components/_navbar.scss`: Safe-areas superior/lateral, mayor contraste en `.lb-navbar-scrolled` (`rgba(15,15,15,0.82)`), `overscroll-behavior: contain` y links de `>= 44px` con `white-space: normal` en el offcanvas `#lbMobileNav`.
+  - `src/styles/components/_hero.scss`, `_diferenciadores.scss`, `Diferenciadores.jsx`, `_videos.scss`, `_project-of-month.scss`, `_testimonials.scss`, `Testimonials.jsx`: Altura mínima adaptable en Hero, buscador en grid limpio de 2 columnas con botón full-width, eliminación de hueco blanco excesivo entre Diferenciadores y Testimonios, `aspect-ratio: 16/10` en imágenes de Proyecto del Mes, foto editorial `4/3` en Noticia del Mes y carrusel horizontal con `scroll-snap` en Testimonios mobile.
+  - `src/components/ProjectCard.jsx`, `_proyectos.scss`, `_inn.scss`, `ProjectPanoramasModal.jsx`, `_inn-team-agents.scss`: Cards más compactas con Bootstrap (`p-3 p-md-4`) y `aspect-ratio: 16/10`, botonera sticky de proyecto en 1 sola fila horizontal scrolleable (`flex-wrap: nowrap` + `mask-image`), modal Panoramas full-bleed (`rounded-0 rounded-md-4`) con safe-areas, y piso tipográfico legible (`0.75rem–0.8125rem`) para etiquetas sub-10px en mobile.
+  - `ProjectFeatureSection.jsx`, `InteriorismoSection.jsx`, `StaticPage.jsx`, `CookiesPage.jsx`, `Invest.jsx`, `Brokers.jsx`, `_brokers.scss`, `_footer.scss`: Ajuste de espaciados con utilidades responsivas nativas de Bootstrap (`py-4 py-md-5`, `pb-3 pb-md-5`, `mb-3 mb-md-5`, `p-3 p-md-5`), piso legible en badges de Brokers, y `padding-bottom` con safe-area en Footer para evitar colisión con widgets flotantes de Chat y Cookies.
+
 ## [0.9.257] - 2026-11-27
 
 ### Fixed

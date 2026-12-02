@@ -63,11 +63,11 @@ export default function CookiesPage() {
         </section>
 
         {/* Main Content */}
-        <section className="container py-5 my-3">
+        <section className="container py-3 py-md-5 my-2 my-md-3">
           <div className="row justify-content-center">
             <div className="col-lg-10">
               {/* Interactive Quick Config Card */}
-              <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 bg-white border-start border-4 border-danger">
+              <div className="card border-0 shadow-sm rounded-4 p-3 p-md-5 mb-3 mb-md-5 bg-white border-start border-4 border-danger">
                 <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
                   <div className="d-flex align-items-start gap-3">
                     <Sliders size={36} className="text-danger flex-shrink-0 mt-1" />
@@ -90,7 +90,7 @@ export default function CookiesPage() {
               </div>
 
               {/* Responsible Info Card */}
-              <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 bg-light">
+              <div className="card border-0 shadow-sm rounded-4 p-3 p-md-5 mb-3 mb-md-5 bg-light">
                 <div className="d-flex align-items-center gap-3 mb-4 border-bottom pb-3">
                   <Building2 size={32} className="text-danger flex-shrink-0" />
                   <div>
@@ -127,7 +127,7 @@ export default function CookiesPage() {
 
               {/* Policy Sections */}
               {sections.map((sec) => (
-                <div key={sec.id} className="mb-5 pb-2">
+                <div key={sec.id} className="mb-4 mb-md-5 pb-2">
                   <h2 className="h4 fw-bold mb-3 text-dark border-bottom pb-2">{sec.title}</h2>
 
                   {/* Paragraphs */}

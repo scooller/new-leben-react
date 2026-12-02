@@ -275,7 +275,7 @@ export default function ProjectPanoramasModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="modal-content lb-inn-panoramas-modal border-0 rounded-4 overflow-hidden position-relative"
+          className="modal-content lb-inn-panoramas-modal border-0 rounded-0 rounded-md-4 overflow-hidden position-relative"
           data-bs-theme="dark"
           style={{
             backgroundImage: `url('${modalBg}')`,
@@ -292,7 +292,7 @@ export default function ProjectPanoramasModal({
             aria-label="Cerrar modal"
           />
 
-          <div className="modal-body lb-inn-panoramas-modal__content position-relative p-4 p-md-5">
+          <div className="modal-body lb-inn-panoramas-modal__content position-relative p-3 p-md-5">
             <div className="container">
               {/* Header */}
               <div className="lb-inn-panoramas-modal__header">

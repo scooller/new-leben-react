@@ -38,7 +38,7 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
           )}
         </div>
       )}
-      <div className="card-body p-4 d-flex flex-column gap-2">
+      <div className="card-body p-3 p-md-4 d-flex flex-column gap-2">
         <h3 className="card-title mb-0 lb-proj-name">{project.name}</h3>
         {project.location && <span className="lb-location">{project.location}</span>}
         <div className="d-flex flex-column gap-1 mt-1">
@@ -50,7 +50,7 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
           </span>
         </div>
       </div>
-      <div className="card-footer lb-proj-bottom d-flex align-items-center justify-content-end p-4">
+      <div className="card-footer lb-proj-bottom d-flex align-items-center justify-content-end p-3 p-md-4">
         <div className="lb-explore d-flex align-items-center gap-1">
           <span>{ctaLabel}</span>
           <img src={images.arrowRight} alt="" width="14" height="14" />

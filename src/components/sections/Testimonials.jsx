@@ -86,7 +86,7 @@ export default function Testimonials() {
         </div>
 
         {/* Review cards */}
-        <ScrollAnim as="div" className="row row-cols-1 row-cols-md-3 g-3" animation="fade-up" stagger={0.15} delay={0.2}>
+        <ScrollAnim as="div" className="row row-cols-1 row-cols-md-3 g-3 lb-reviews-track" animation="fade-up" stagger={0.15} delay={0.2}>
           {reviews.map((review) => (
             <div className="col" key={review.id}>
             <div className="bg-white rounded-3 shadow-sm lb-review-card d-flex flex-column gap-3 lb-img-trigger h-100" tabIndex={0}>

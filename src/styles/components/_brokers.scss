@@ -646,3 +646,13 @@ $table-width-tablet: 900px;
     transform: translateY(0);
   }
 }
+
+@include bs.media-breakpoint-down(md) {
+  .lb-brokers-tiers__tier-sub,
+  .lb-brokers-tiers__col-sub,
+  .lb-brokers-tiers__category-badge,
+  .lb-brokers-tiers__na,
+  .lb-brokers-tiers__label {
+    font-size: 0.78rem;
+  }
+}

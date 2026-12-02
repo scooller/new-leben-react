@@ -232,13 +232,27 @@ $inn-map-card-bg: #f6f1eb;
     margin-top: -1.75rem;
     max-width: 96%;
 
+    .nav {
+      flex-wrap: nowrap;
+      width: max-content;
+    }
+
     &__inner {
       border-radius: 1.5rem;
 
+      .card-body {
+        scroll-snap-type: x proximity;
+        overscroll-behavior-x: contain;
+        -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+        padding-right: 1.5rem;
+      }
+
       .nav-link {
-        font-size: 0.72rem;
-        padding: 0.35rem 0.75rem;
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.85rem;
         letter-spacing: 0.05em;
+        scroll-snap-align: start;
       }
     }
   }
@@ -1146,6 +1160,10 @@ $inn-map-card-bg: #f6f1eb;
     line-height: 1.25;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    @include bs.media-breakpoint-down(md) {
+      font-size: 0.75rem;
+    }
   }
 
   &__pin-inn {
@@ -1608,6 +1626,11 @@ $inn-map-card-bg: #f6f1eb;
 
   &__content {
     z-index: 2;
+
+    @include bs.media-breakpoint-down(md) {
+      padding-top: max(1.25rem, env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
+    }
   }
 
   &__header {

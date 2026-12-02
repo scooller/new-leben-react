@@ -165,7 +165,7 @@ export default function Invest() {
         </section>
 
         {/* ======================= VALUE PROP ======================= */}
-        <section className="py-5 bg-white" id="oportunidad">
+        <section className="py-4 py-md-5 bg-white" id="oportunidad">
           <div className="container py-lg-4">
             <div className="row align-items-center g-5">
               <div className="col-lg-6">
@@ -206,7 +206,7 @@ export default function Invest() {
         </section>
 
         {/* ======================= SERVICES (THE FORM) ======================= */}
-        <section className="pb-5 bg-white" id="formulario">
+        <section className="pb-4 pb-md-5 bg-white" id="formulario">
           <div className="container">
             <ScrollAnim animation="fade-up" className="card bg-dark text-white rounded-4 p-4 p-md-5 border-0 shadow-lg mx-auto" style={{ maxWidth: '1248px' }}>
               <div className="text-center mb-4">
@@ -383,7 +383,7 @@ export default function Invest() {
         </section>
 
         {/* ======================= EXPERT ADVISORY ======================= */}
-        <section className="py-5 bg-white">
+        <section className="py-4 py-md-5 bg-white">
           <div className="container py-lg-4">
             <div className="row align-items-center g-5">
               <div className="col-lg-6">
@@ -418,7 +418,7 @@ export default function Invest() {
         </section>
 
         {/* ======================= PROJECTS SECTION ======================= */}
-        <section className="py-5" style={{ backgroundColor: '#faf9f6' }} id="proyectos">
+        <section className="py-4 py-md-5" style={{ backgroundColor: '#faf9f6' }} id="proyectos">
           <div className="container py-lg-4">
             <div className="d-flex flex-column align-items-center flex-wrap gap-3 mb-4">
               <h2 className="h3 fw-bold text-dark mb-0">{data.projects.title}</h2>
@@ -483,9 +483,9 @@ export default function Invest() {
         </section>
 
         {/* ======================= PROCESS SECTION ======================= */}
-        <section className="py-5" style={{ backgroundColor: '#eef2f6' }}>
+        <section className="py-4 py-md-5" style={{ backgroundColor: '#eef2f6' }}>
           <div className="container py-lg-4">
-            <ScrollAnim animation="fade-up" className="text-center mb-5">
+            <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5">
               <h2 className="h2 fw-bold text-dark mb-2">{data.process.title}</h2>
               <p className="text-secondary mx-auto mb-0" style={{ maxWidth: '680px' }}>{data.process.subtitle}</p>
             </ScrollAnim>
@@ -552,7 +552,7 @@ export default function Invest() {
         </section>
 
         {/* ======================= FAQ SECTION ======================= */}
-        <section className="py-5" style={{ backgroundColor: '#faf9f6' }} id="faq">
+        <section className="py-4 py-md-5" style={{ backgroundColor: '#faf9f6' }} id="faq">
           <div className="container py-lg-4">
             <ScrollAnim animation="fade-up" className="text-center mb-4">
               <p className="lb-invest-eyebrow">{data.faq.eyebrow}</p>

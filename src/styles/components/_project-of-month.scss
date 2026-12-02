@@ -100,8 +100,16 @@
     }
 
     .lb-project-month-photo {
-      max-width: 14rem;
+      max-width: 100%;
       margin-inline: auto;
+
+      img {
+        aspect-ratio: 4 / 3;
+      }
+    }
+
+    .lb-project-month-copy {
+      padding: 1.25rem;
     }
 
     .lb-project-month-visual {

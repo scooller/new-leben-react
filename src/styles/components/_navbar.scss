@@ -101,9 +101,41 @@
   line-height: 1;
 }
 
+@include bs.media-breakpoint-down(lg) {
+  .lb-navbar {
+    padding-top: max(0.625rem, env(safe-area-inset-top, 0px));
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .lb-navbar-scrolled {
+    background: rgba(15, 15, 15, 0.82);
+  }
+
+  #lbMobileNav {
+    .offcanvas-header {
+      padding-top: max(1rem, env(safe-area-inset-top, 0px));
+    }
+
+    .offcanvas-body {
+      overscroll-behavior: contain;
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .lb-dropdown-link {
+      white-space: normal;
+      min-height: 44px;
+
+      >span:first-child {
+        white-space: normal;
+      }
+    }
+  }
+}
+
 @include bs.media-breakpoint-down(sm) {
   .lb-navbar {
-    padding: 0.5rem 0;
+    padding: max(0.5rem, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) 0.5rem env(safe-area-inset-left, 0px);
 
     .lb-nav-separator {
       height: 1.15rem;
@@ -115,7 +147,7 @@
     }
 
     .lb-nav-link {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       padding: 0.35rem 0.5rem;
 
       &.active::after {
@@ -125,7 +157,7 @@
 
       &.btn-primary,
       &--featured {
-        padding: 0.3rem 0.75rem;
+        padding: 0.35rem 0.85rem;
       }
     }
   }
