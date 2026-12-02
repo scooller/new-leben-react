@@ -102,6 +102,11 @@ function Home() {
   )
 }
 
+function ProyectosRedirect() {
+  const { search, hash } = useLocation()
+  return <Navigate to={`/cotizador${search}${hash}`} replace />
+}
+
 export default function App() {
   useGsapAnimations()
   useTrackingConsent()
@@ -184,6 +189,7 @@ export default function App() {
             }
           />
           <Route path="/inn-test" element={<Navigate to="/proyectos/inn" replace />} />
+          <Route path="/proyectos" element={<ProyectosRedirect />} />
           <Route path="/proyectos/:slug" element={<ProyectoDetalle />} />
           <Route path="/proyectos/:slug/planta/:plantaId" element={<ProyectoDetalle />} />
           <Route path="/brokers" element={<Brokers />} />

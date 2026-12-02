@@ -6,7 +6,7 @@ import Footer from '../components/layout/Footer.jsx'
 export default function NotFound() {
   return (
     <>
-      <Navbar />
+      <Navbar solid />
       <main className="lb-not-found d-flex align-items-center justify-content-center text-center">
         <div className="container">
           <p className="lb-not-found__code mb-2">404</p>

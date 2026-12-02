@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.263] - 2026-12-02
+
+### Fixed
+- `src/components/layout/Navbar.jsx`, `src/styles/components/_navbar.scss`, `src/pages/NotFound.jsx`, `src/pages/ProyectoDetalle.jsx`:
+  - Agregada prop `solid` y clase `.lb-navbar--solid` (más fallback CSS `body:has(.lb-not-found) .lb-navbar`) con fondo oscuro translúcido (`rgba(15, 15, 15, 0.88)`) desde `y = 0` para garantizar contraste WCAG en páginas con fondo claro como 404 y estados de carga.
+
+## [0.9.262] - 2026-12-02
+
+### Fixed
+- `src/App.jsx`, `src/pages/CotizadorGeneral.jsx`:
+  - Agregada ruta `/proyectos` con redirección a `/cotizador` preservando query params (`?region=metropolitana`, `?region=los-lagos`, etc.) para resolver los links "Proyectos Santiago" y "Proyectos Sur de Chile" del menú.
+  - Sincronizado el parámetro `?region=` / `?zona=` en `CotizadorGeneral` derivando dinámicamente las comunas reales desde `/api/v1/proyectos` para preseleccionar Santiago o los proyectos del sur de Chile en el cotizador.
+
 ## [0.9.261] - 2026-12-02
 
 ### Fixed

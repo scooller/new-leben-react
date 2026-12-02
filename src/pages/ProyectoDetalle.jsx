@@ -713,7 +713,7 @@ export default function ProyectoDetalle() {
   if (contentLoading && !projectContent) {
     return (
       <>
-        <Navbar />
+        <Navbar solid />
         <main className="d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
           <PageLoader message="Cargando proyecto..." />
         </main>

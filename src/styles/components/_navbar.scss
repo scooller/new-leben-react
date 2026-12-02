@@ -21,6 +21,14 @@
   padding: 0.625rem 0;
 }
 
+// Garantiza contraste >= 4.5:1 (WCAG 1.4.3) y 3:1 en íconos (WCAG 1.4.11) en páginas con fondo claro en y=0
+.lb-navbar--solid,
+body:has(.lb-not-found) .lb-navbar {
+  background: rgba(15, 15, 15, 0.88);
+  backdrop-filter: blur(0.75rem);
+  -webkit-backdrop-filter: blur(0.75rem);
+}
+
 .lb-nav-separator {
   width: 1px;
   height: 1.5rem;

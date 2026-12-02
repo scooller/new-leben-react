@@ -141,7 +141,7 @@ function getPageLinks(pathname) {
   return []
 }
 
-export default function Navbar({ className = '' }) {
+export default function Navbar({ className = '', solid = false }) {
   const [scrolled, setScrolled] = useState(false)
   const [apiMainLinks, setApiMainLinks] = useState([])
   const [dropdownData, setDropdownData] = useState({ flat: [], groups: [] })
@@ -207,7 +207,7 @@ export default function Navbar({ className = '' }) {
 
   return (
     <>
-      <nav className={`lb-navbar position-fixed top-0 start-0 end-0${scrolled ? ' lb-navbar-scrolled' : ''}${className ? ` ${className}` : ''}`} style={{ zIndex: 90 }}>
+      <nav className={`lb-navbar position-fixed top-0 start-0 end-0${scrolled ? ' lb-navbar-scrolled' : ''}${solid ? ' lb-navbar--solid' : ''}${className ? ` ${className}` : ''}`} style={{ zIndex: 90 }}>
         <div className="container d-flex align-items-center justify-content-between">
         {/* Logo group */}
         <Link className="lb-navbar__logo d-flex align-items-center gap-2 text-decoration-none" to="/">

@@ -11,7 +11,21 @@ import ProjectsCatalog from '../components/sections/ProjectsCatalog.jsx'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { apiFetch } from '../lib/apiFetch.js'
+import { formatComuna } from '../lib/projectUtils.js'
 import { setFilters, setFilterField, resetFilters } from '../store/slices/filterSlice.js'
+
+const normRegion = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+const isRmRegion = (region) => {
+  const r = normRegion(region)
+  return r.includes('metropolitana') || r.includes('santiago') || r === 'rm'
+}
 
 /** Fetch projects from API */
 function useApiProjects() {
@@ -51,14 +65,44 @@ export default function CotizadorGeneral() {
   const dispatch = useDispatch()
   const reduxFilters = useSelector((s) => s.filters)
 
-  // Sync incoming URL search params to Redux filters
+  // Sync incoming URL search params (including ?region=metropolitana / ?region=los-lagos) to Redux filters
   useEffect(() => {
+    const urlRegion = searchParams.get('region') || searchParams.get('zona') || ''
     const urlComuna = searchParams.get('comuna') || searchParams.get('ubicacion') || ''
     const urlTipo = searchParams.get('tipologia') || searchParams.get('tipo') || ''
     const urlProyecto = searchParams.get('proyecto') || ''
     const urlPrecio = searchParams.get('precio') || ''
     const urlOrientacion = searchParams.get('orientacion') || ''
     const urlCategoria = searchParams.get('categoria') || searchParams.get('tab') || ''
+
+    if (urlRegion && !urlComuna) {
+      if (!Array.isArray(rawProjects) || rawProjects.length === 0) return
+      const r = normRegion(urlRegion)
+      const matched = isRmRegion(r)
+        ? rawProjects.filter((p) => isRmRegion(p.region))
+        : (r.includes('los lagos') || r.includes('sur') || r.includes('region'))
+          ? rawProjects.filter((p) => p.region && !isRmRegion(p.region))
+          : rawProjects.filter((p) => normRegion(p.region).includes(r))
+      const matchedComunas = [...new Set(matched.map((p) => formatComuna((p.comuna || '').trim())).filter(Boolean))]
+      if (matchedComunas.length > 0) {
+        const nextFilters = {
+          comuna: matchedComunas,
+          tipologia: urlTipo,
+          proyecto: urlProyecto,
+          precio: urlPrecio,
+          orientacion: urlOrientacion,
+        }
+        setExternalPlanta(null)
+        setActiveProject(null)
+        setSearchFilters(nextFilters)
+        dispatch(setFilters({
+          ...nextFilters,
+          categoria: urlCategoria || 'todos',
+          hasSubmitted: true,
+        }))
+      }
+      return
+    }
 
     if (urlComuna || urlTipo || urlProyecto || urlPrecio || urlOrientacion || urlCategoria) {
       dispatch(setFilters({
@@ -71,7 +115,7 @@ export default function CotizadorGeneral() {
         hasSubmitted: !!(urlComuna || urlTipo || urlProyecto || urlPrecio || urlOrientacion),
       }))
     }
-  }, [searchParams, dispatch])
+  }, [searchParams, rawProjects, dispatch])
 
   const hasActiveFilters = Boolean(
     (Array.isArray(reduxFilters.comuna) ? reduxFilters.comuna.length : reduxFilters.comuna) ||
