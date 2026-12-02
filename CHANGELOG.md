@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.264] - 2026-12-02
+
+### Changed
+- `src/App.jsx`, `src/pages/CotizadorGeneral.jsx`, `src/components/sections/ProjectsCatalog.jsx`:
+  - Redirigidos los links `/proyectos?region=metropolitana` y `/proyectos?region=los-lagos` a `/cotizador?zona=santiago#proyectos` y `/cotizador?zona=sur#proyectos` para aterrizar directamente en la sección `#proyectos` (`ProjectsCatalog`).
+  - Agregado filtro de **Zona** (`Santiago` / `Sur de Chile`) en `ProjectsCatalog` conectado al campo `zona` de `/api/v1/proyectos` (con fallback a `region`), filtrando también las comunas disponibles por zona.
+
 ## [0.9.263] - 2026-12-02
 
 ### Fixed

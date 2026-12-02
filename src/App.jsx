@@ -104,7 +104,15 @@ function Home() {
 
 function ProyectosRedirect() {
   const { search, hash } = useLocation()
-  return <Navigate to={`/cotizador${search}${hash}`} replace />
+  const params = new URLSearchParams(search)
+  const rawRegion = params.get('region')
+  if (rawRegion && !params.get('zona')) {
+    const r = rawRegion.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+    params.delete('region')
+    params.set('zona', (r.includes('metropolitana') || r.includes('santiago') || r === 'rm') ? 'santiago' : 'sur')
+  }
+  const qs = params.toString()
+  return <Navigate to={`/cotizador${qs ? `?${qs}` : ''}${hash || '#proyectos'}`} replace />
 }
 
 export default function App() {

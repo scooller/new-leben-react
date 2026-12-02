@@ -29,26 +29,47 @@ function useInternalApiProjects(enabled) {
   return state
 }
 
+const ZONA_OPTIONS = [
+  { value: 'santiago', label: 'Santiago' },
+  { value: 'sur', label: 'Sur de Chile' },
+]
+
+function normalizeZoneParam(val) {
+  if (!val) return ''
+  const v = String(val).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  if (v === 'santiago' || v.includes('metropolitana') || v === 'rm') return 'santiago'
+  if (v === 'sur' || v.includes('sur') || v.includes('los-lagos') || v.includes('los lagos') || v.includes('region')) return 'sur'
+  return v
+}
+
+function getProjectZone(p) {
+  if (p?.zona) return normalizeZoneParam(p.zona)
+  if (p?.region) return normalizeZoneParam(p.region)
+  return ''
+}
+
 /** Build dynamic filter options from real API data */
-function useDynamicFilters(rawProjects) {
+function useDynamicFilters(rawProjects, activeZone) {
   return useMemo(() => {
     if (!rawProjects) return []
-    const comunas = [...new Set(rawProjects.map((p) => (p.comuna || 'Otros').trim()))].sort()
+    const scoped = activeZone ? rawProjects.filter((p) => getProjectZone(p) === activeZone) : rawProjects
+    const comunas = [...new Set(scoped.map((p) => (p.comuna || 'Otros').trim()))].sort()
     const tipologias = [...new Set(
-      rawProjects.flatMap((p) => (p.tipologias || []).map((t) => t.programa).filter((t) => t && t !== 'LOCAL'))
+      scoped.flatMap((p) => (p.tipologias || []).map((t) => t.programa).filter((t) => t && t !== 'LOCAL'))
     )].sort()
-    const rangos = getDynamicPriceRanges(rawProjects)
+    const rangos = getDynamicPriceRanges(scoped)
     return [
       { id: 'ubicacion', label: 'Ubicación', options: comunas },
       { id: 'tipo', label: 'Tipología', options: tipologias },
       { id: 'precio', label: 'Precio UF', options: rangos },
     ]
-  }, [rawProjects])
+  }, [rawProjects, activeZone])
 }
 
 /** Filter raw projects by searchParams and optionally group by comuna/zone */
 function useFilteredProjects(searchParams, rawProjects, groupByZone, category = 'todos') {
   return useMemo(() => {
+    const zona = normalizeZoneParam(searchParams.get('zona') || searchParams.get('region'))
     const ubicacion = searchParams.get('ubicacion') || searchParams.get('comuna')
     const tipo = searchParams.get('tipo') || searchParams.get('tipologia')
     const precio = searchParams.get('precio')
@@ -61,6 +82,7 @@ function useFilteredProjects(searchParams, rawProjects, groupByZone, category = 
     }
 
     const filtered = baseProjects.filter((p) => {
+      if (zona && getProjectZone(p) !== zona) return false
       if (ubicacion && !matchComuna(p.comuna, ubicacion)) return false
       if (tipo && !(p.tipologias || []).some((t) => matchTipologia(t.programa, tipo))) return false
       if (precio && !matchPrecio(p.precio_desde, precio)) return false
@@ -98,7 +120,8 @@ export default function ProjectsCatalog({
   const projectsLoading = externalLoading ?? (externalProjects ? false : internalFetch.loading)
   const projectsError = externalError ?? internalFetch.error
 
-  const dynamicFilters = useDynamicFilters(rawProjects)
+  const activeZone = normalizeZoneParam(searchParams.get('zona') || searchParams.get('region'))
+  const dynamicFilters = useDynamicFilters(rawProjects, activeZone)
   const { groups: filteredGroups, flat: filteredFlat, count: filteredCount } = useFilteredProjects(
     searchParams,
     rawProjects,
@@ -114,6 +137,24 @@ export default function ProjectsCatalog({
         {/* Filter bar */}
         <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between lb-filter-bar bg-white rounded-3 shadow-sm p-3 mb-4">
           <div className="d-flex flex-wrap gap-2 align-items-center flex-fill">
+            <select
+              className="form-select form-select-sm border-0 bg-transparent w-100 w-sm-auto"
+              aria-label="Zona"
+              value={activeZone}
+              onChange={(e) => {
+                const next = new URLSearchParams(searchParams)
+                next.delete('region')
+                next.delete('ubicacion')
+                if (e.target.value) next.set('zona', e.target.value)
+                else next.delete('zona')
+                setSearchParams(next)
+              }}
+            >
+              <option value="">Zona</option>
+              {ZONA_OPTIONS.map((z) => (
+                <option key={z.value} value={z.value}>{z.label}</option>
+              ))}
+            </select>
             {dynamicFilters.map((f) => (
               <select
                 key={f.id}
