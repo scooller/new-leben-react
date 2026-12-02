@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.261] - 2026-12-02
+
+### Fixed
+- `src/styles/components/_static-page.scss`, `src/pages/StaticPage.jsx`:
+  - Cambiado `padding: 0.5rem 0` por `padding-block: 0.5rem` en `.lb-anteriores-item` para no anular el gutter horizontal de Bootstrap `.col-12`, y agregadas utilidades `px-3 px-md-2 py-2 py-md-0` en `.lb-anteriores-info` para dar aire y alineación a los textos de "Proyectos Anteriores" en `/nosotros`.
+
+## [0.9.260] - 2026-12-02
+
+### Fixed
+- `src/styles/components/_proyecto-detalle.scss`:
+  - Elevado el stacking context (`z-index: 30`) de `.lb-proj-det-cot-filters-row` y `.lb-proj-det-cot-filters-col` por sobre `.lb-proj-det-cot-filter-actions-col` (`z-index: 10`) y las flechas del carrusel para que los dropdowns de filtros del cotizador siempre se muestren por encima de las etiquetas y controles.
+- `src/components/proyecto/Cotizador.jsx`:
+  - Corregida la condición de `showSkeleton` para mantenerse activa siempre que `isPendingFetch` esté en curso (evitando el flash de "Sin plantas encontradas" al pulsar "Buscar departamento" sin filtros).
+  - Reemplazado el estado de carga de plantas por un indicador visual con spinner y mensaje `"Buscando plantas..."`.
+
+## [0.9.259] - 2026-12-02
+
+### Fixed
+- `src/styles/components/_inn.scss`:
+  - Acotado `.nav { flex-wrap: nowrap; width: max-content; }` exclusivamente dentro de `.lb-inn-hero-tabs__inner` en `< 992px` y asegurado `width: 100%` en `.lb-inn-hero-tabs--stacked .nav`, corrigiendo el margen derecho vacío en la grilla de íconos de Espacios Comunes en mobile.
+
 ## [0.9.258] - 2026-12-02
 
 ### Changed

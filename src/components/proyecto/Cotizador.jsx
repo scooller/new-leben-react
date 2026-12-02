@@ -770,10 +770,9 @@ export default function Cotizador({
   // Respect urlPlantaId — if URL has a specific planta, never show empty state
   const showEmptyState = universal && !selection?.project && !urlPlantaId && !urlParams.slug && (!hasFilters || filteredPlantas.length === 0)
 
-  // Skeleton while fetching/searching — EXCEPT the initial no-filter state,
-  // where the empty-state message renders right away (no skeleton flash)
+  // Skeleton/loading while fetching or searching — always show while a real API fetch is in flight
   const isPendingFetch = loading || Boolean(targetUrl && targetUrl !== '__EMPTY__' && loadedUrl !== targetUrl)
-  const showSkeleton = (isPendingFetch || filtering) && !(showEmptyState && !hasFilters)
+  const showSkeleton = isPendingFetch || (filtering && !(showEmptyState && !hasFilters))
 
   // Current project key (id or slug) to load project gallery and brochure
   const currentProjectKey = useMemo(() => {
@@ -1129,7 +1128,7 @@ export default function Cotizador({
             <div className="d-flex align-items-center justify-content-between gap-2 gap-md-3 w-100 flex-wrap">
               <span className="badge text-bg-dark d-inline-flex align-items-center gap-1 lb-proj-det-filter-badge" {...hover(countIconRef)}>
                 <MapPinHouseIcon ref={countIconRef} size={14} />
-                {showSkeleton ? 'Buscando deptos…' : (isPendingFetch && !plantas.length) ? '…' : fetchError ? 'Error de carga' : !(universal || apiId) ? 'Filtros demo' : (universal && !hasFilters) ? '—' : `${filteredPlantas.length} depto${filteredPlantas.length !== 1 ? 's' : ''} encontrado${filteredPlantas.length !== 1 ? 's' : ''}`}
+                {showSkeleton ? 'Buscando plantas…' : (isPendingFetch && !plantas.length) ? '…' : fetchError ? 'Error de carga' : !(universal || apiId) ? 'Filtros demo' : (universal && !hasFilters) ? '—' : `${filteredPlantas.length} depto${filteredPlantas.length !== 1 ? 's' : ''} encontrado${filteredPlantas.length !== 1 ? 's' : ''}`}
               </span>
               <div className="d-flex align-items-center gap-2">
                 {onModifySearch && (
@@ -1219,7 +1218,11 @@ export default function Cotizador({
         {/* Floor plan card unificada */}
         <div className="col-lg-9 lb-proj-det-cot-plan-card">
           {showSkeleton ? (
-            <div className="lb-skeleton lb-proj-det-cot-skeleton w-100" />
+            <div className="lb-proj-det-cot-no-results text-center py-5 d-flex flex-column align-items-center justify-content-center bg-white rounded-3 border" style={{ minHeight: '380px' }}>
+              <div className="spinner-border text-danger mb-3" role="status" aria-hidden="true" />
+              <h5 className="fw-bold mb-1">Buscando plantas...</h5>
+              <p className="text-muted small mb-0">Consultando unidades disponibles…</p>
+            </div>
           ) : fetchError ? (
             <div className="lb-proj-det-cot-no-results text-center py-5 d-flex flex-column align-items-center justify-content-center bg-white rounded-3 border" style={{ minHeight: '380px' }}>
               <div className="rounded-circle bg-light p-3 mb-3 d-inline-flex">

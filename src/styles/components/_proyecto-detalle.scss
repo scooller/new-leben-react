@@ -287,11 +287,20 @@
   color: $lb-heading-color;
 }
 
+.lb-proj-det-cot-filters-row {
+  position: relative;
+  z-index: 30;
+}
+
 .lb-proj-det-cot-title-col,
-.lb-proj-det-cot-filters-col,
 .lb-proj-det-cot-filter-actions-col {
   position: relative;
   z-index: 10;
+}
+
+.lb-proj-det-cot-filters-col {
+  position: relative;
+  z-index: 30;
 }
 
 .lb-proj-det-cot-loading {

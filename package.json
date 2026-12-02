@@ -1,7 +1,7 @@
 {
   "name": "new-leben",
   "private": true,
-  "version": "0.9.258",
+  "version": "0.9.261",
   "type": "module",
   "scripts": {
     "dev": "vite",

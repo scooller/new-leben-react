@@ -204,7 +204,7 @@ export default function StaticPage({ slug: propSlug }) {
                       <div key={idx} className="col-12 lb-anteriores-item">
                         {item.fondo || item.logo ? (
                           <div className="row align-items-center gy-3">
-                            <div className="col-12 col-md-5 lb-anteriores-info">
+                            <div className="col-12 col-md-5 lb-anteriores-info px-3 px-md-2 py-2 py-md-0">
                               <h4 className="lb-anteriores-building text-uppercase">
                                 <strong>{item.building || item.name}</strong>
                               </h4>
