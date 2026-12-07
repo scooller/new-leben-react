@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.265] - 2026-12-07
+
+### Changed
+- `src/components/proyecto/RelatedProjects.jsx`:
+  - Actualizada la consulta de "Alternativas en" para obtener `tipo` y `comuna` del proyecto vía `/api/v1/proyectos/{id}?fields=id,comuna,tipo`, consultar proyectos que comparten `tipo` y `comuna` en `/api/v1/proyectos?comuna=...&tipo=...&fields=id`, y cargar sus plantas disponibles mediante `/api/v1/plantas?proyecto_id=...&disponible=1`.
+  - Corregido `proyecto_id` en navegación de "Cotizar" para usar `row._planta?.proyecto?.id || data.apiId` y limpieza de filas cuando no hay resultados.
+
 ## [0.9.264] - 2026-12-02
 
 ### Changed

@@ -21,49 +21,73 @@ export default function RelatedProjects({ data, onCotizar }) {
     navigate('/cotizador', {
       state: {
         planta: row._planta,
-        proyecto_id: data.apiId,
+        proyecto_id: row._planta?.proyecto?.id || data.apiId,
       },
     })
   }
+
+  const tipoKey = Array.isArray(data.tipo) ? data.tipo.filter(Boolean).join(',') : ''
 
   useEffect(() => {
     if (!data.apiId && !data.comuna) return
     let cancelled = false
     setLoading(true)
 
-    // Fetch by comuna (universal mode) or by single project
-    const baseParams = data.comuna
-      ? `comuna=${encodeURIComponent(data.comuna)}&disponible=1`
-      : `proyecto_id=${data.apiId}&disponible=1`
+    ;(async () => {
+      let comuna = data.comuna || ''
+      let tipos = tipoKey ? tipoKey.split(',') : []
 
-      ; (async () => {
-        const all = []
-        let pg = 1
-        while (true) {
-          const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=20&page=${pg}`)
-          if (cancelled || error || !Array.isArray(page)) break
-          all.push(...page)
-          if (page.length < 20 || all.filter((p) => p.is_available).length >= 3) break
-          pg++
-        }
+      if (data.apiId && (!tipos.length || !comuna)) {
+        const { data: proj } = await apiFetch(`/api/v1/proyectos/${data.apiId}?fields=id,comuna,tipo`)
         if (cancelled) return
-        setLoading(false)
-        const plantas = all.filter((p) => p.is_available).slice(0, 3)
-        if (!plantas.length) return
-        setRows(plantas
-          .map((p) => ({
-            proyecto: p.proyecto?.name || data.projectName,
-            nombre: `Dpto. ${p.name}`,
-            piso: p.piso,
-            ubicacion: ORIENTACION_LABELS[p.orientacion] || p.orientacion,
-            tipologia: formatPrograma(p.programa),
-            superficie: formatMeters(p.superficie_util),
-            precio: formatPriceUF(p.precio_lista),
-            _planta: p,
-          })))
-      })()
+        if (!comuna && proj?.comuna) comuna = proj.comuna
+        if (!tipos.length && Array.isArray(proj?.tipo)) tipos = proj.tipo.filter(Boolean)
+      }
+
+      let baseParams = ''
+      if (comuna && tipos.length) {
+        const q = new URLSearchParams({ comuna, tipo: tipos.join(','), fields: 'id', perPage: '100' })
+        const { data: matched } = await apiFetch(`/api/v1/proyectos?${q}`)
+        if (cancelled) return
+        const ids = Array.isArray(matched) ? matched.map((p) => p.id).filter(Boolean) : []
+        if (ids.length) baseParams = `proyecto_id=${ids.join(',')}&disponible=1`
+      }
+      if (!baseParams) {
+        baseParams = comuna
+          ? `comuna=${encodeURIComponent(comuna)}&disponible=1`
+          : `proyecto_id=${data.apiId}&disponible=1`
+      }
+
+      const all = []
+      let pg = 1
+      while (true) {
+        const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=20&page=${pg}`)
+        if (cancelled || error || !Array.isArray(page)) break
+        all.push(...page)
+        if (page.length < 20 || all.filter((p) => p.is_available).length >= 3) break
+        pg++
+      }
+      if (cancelled) return
+      setLoading(false)
+      const plantas = all.filter((p) => p.is_available).slice(0, 3)
+      if (!plantas.length) {
+        setRows([])
+        return
+      }
+      setRows(plantas
+        .map((p) => ({
+          proyecto: p.proyecto?.name || data.projectName,
+          nombre: `Dpto. ${p.name}`,
+          piso: p.piso,
+          ubicacion: ORIENTACION_LABELS[p.orientacion] || p.orientacion,
+          tipologia: formatPrograma(p.programa),
+          superficie: formatMeters(p.superficie_util),
+          precio: formatPriceUF(p.precio_lista),
+          _planta: p,
+        })))
+    })()
     return () => { cancelled = true }
-  }, [data.apiId, data.comuna, data.projectName])
+  }, [data.apiId, data.comuna, tipoKey, data.projectName])
 
   return (
     <section className="lb-proj-det-related py-4 py-md-5" id="relacionados">
