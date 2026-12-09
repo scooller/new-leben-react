@@ -55,7 +55,7 @@ function Navlink({ link, className }) {
   )
 
   const target = link.target || (link.href?.startsWith('http') ? '_blank' : undefined)
-  const rel = target === '_blank' ? 'noopener noreferrer' : undefined
+  const rel = target === '_blank' ? 'noopener' : undefined
 
   const handleClick = (e) => {
     if (to && to.includes('#')) {
@@ -141,7 +141,7 @@ function getPageLinks(pathname) {
   return []
 }
 
-export default function Navbar({ className = '', solid = false }) {
+export default function Navbar({ className = '', solid = false, mobileCotizarLink = null }) {
   const [scrolled, setScrolled] = useState(false)
   const [apiMainLinks, setApiMainLinks] = useState([])
   const [dropdownData, setDropdownData] = useState({ flat: [], groups: [] })
@@ -189,8 +189,12 @@ export default function Navbar({ className = '', solid = false }) {
     const cotizar = mainLinks.find(
       (l) => l.to === '/cotizador' || /cotizar/i.test(l.label || '')
     )
-    return [cotizar || { label: 'Cotizar', to: '/cotizador', featured: true }]
-  }, [mainLinks])
+    const base = cotizar || { label: 'Cotizar', to: '/cotizador', featured: true }
+    if (mobileCotizarLink) {
+      return [{ ...base, to: undefined, href: undefined, target: undefined, ...mobileCotizarLink }]
+    }
+    return [base]
+  }, [mainLinks, mobileCotizarLink])
   const menuLinks = dropdownData.flat
   const menuGroups = dropdownData.groups
 

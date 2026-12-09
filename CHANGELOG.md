@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-09
+
+### Changed
+- `src/components/layout/Navbar.jsx`, `src/pages/ProyectoDetalle.jsx`:
+  - Agregada prop opcional `mobileCotizarLink` en `Navbar` para que el botón **Cotizar** en mobile (`< lg`), únicamente dentro de un proyecto, abra `cotiza_url` (con UTMs vía `buildCotizaUrlWithUtms`) en nueva pestaña (`rel="noopener"`), o haga scroll suave a `#cotizador` si `cotiza_url` está vacía. Fuera de un proyecto mantiene navegación a `/cotizador`.
+
 ## [0.11.0] - 2026-12-09
 
 ### Added

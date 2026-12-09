@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback, memo } from 'react'
 import { useParams } from 'react-router-dom'
+import { buildCotizaUrlWithUtms } from '../lib/utmSession.js'
 import Carousel from 'bootstrap/js/dist/carousel'
 import { Fancybox } from '@fancyapps/ui'
 import Navbar from '../components/layout/Navbar.jsx'
@@ -710,10 +711,17 @@ export default function ProyectoDetalle() {
     return () => observer.disconnect()
   }, [projectTabs])
 
+  const rawProjectCotizaUrl = (currentProject?.cotiza_url || projectContent?.cotiza_url || '').trim()
+  const mobileCotizarLink = useMemo(() => (
+    rawProjectCotizaUrl
+      ? { href: buildCotizaUrlWithUtms(rawProjectCotizaUrl), target: '_blank' }
+      : { to: '#cotizador' }
+  ), [rawProjectCotizaUrl])
+
   if (contentLoading && !projectContent) {
     return (
       <>
-        <Navbar solid />
+        <Navbar solid mobileCotizarLink={mobileCotizarLink} />
         <main className="d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
           <PageLoader message="Cargando proyecto..." />
         </main>
@@ -728,7 +736,7 @@ export default function ProyectoDetalle() {
 
   return (
     <>
-      <Navbar />
+      <Navbar mobileCotizarLink={mobileCotizarLink} />
       <main className="lb-inn lb-project-detail" style={themeStyles}>
         {/* HERO */}
         <HeroShell
