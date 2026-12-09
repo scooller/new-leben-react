@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-09
+
+### Added
+- `src/lib/projectUtils.js`, `src/components/ProjectCard.jsx`:
+  - Soporte para `usar_pagina_web` (`usarPaginaWeb`) y `pagina_web` (`paginaWeb`) en todas las tarjetas `ProjectCard` (Home, `/cotizador` y `Alternatives`).
+  - Cuando el toggle "Activar link" está activo y existe URL en `pagina_web`, la tarjeta abre el enlace externo en nueva pestaña (`target="_blank" rel="noopener"`, preservando `Referer`) en lugar de `/proyectos/{slug}`.
+
 ## [0.10.0] - 2026-12-09
 
 ### Changed

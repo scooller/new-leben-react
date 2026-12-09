@@ -18,8 +18,18 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
     : images[project.image]
   const imgSrc = resolveUrl(rawImage)
 
-  const CardTag = onClick ? 'button' : Link
-  const cardProps = onClick ? { onClick: () => onClick(project) } : { to: link }
+  const rawExternal = project.usarPaginaWeb && typeof project.paginaWeb === 'string'
+    ? project.paginaWeb.trim()
+    : ''
+  const externalUrl = rawExternal
+    ? (/^https?:\/\//i.test(rawExternal) ? rawExternal : `https://${rawExternal}`)
+    : null
+
+  const useExternal = !onClick && !to && Boolean(externalUrl)
+  const CardTag = onClick ? 'button' : (useExternal ? 'a' : Link)
+  const cardProps = onClick
+    ? { onClick: () => onClick(project) }
+    : (useExternal ? { href: externalUrl, target: '_blank', rel: 'noopener' } : { to: link })
 
   return (
     <CardTag {...cardProps} className={`card lb-proj-card h-100 text-decoration-none ${className}`}>

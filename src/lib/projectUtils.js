@@ -80,6 +80,8 @@ export function mapApiProject(p) {
     entrega: etapaLabel(p.etapa),
     tipologia,
     precioDesde,
+    paginaWeb: p.pagina_web || '',
+    usarPaginaWeb: Boolean(p.usar_pagina_web),
     slug: p.name.toLowerCase().replace(/edificio\s+/i, '').replace(/\s+/g, '-'),
   }
 }
