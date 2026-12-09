@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-09
+
+### Changed
+- `src/components/sections/VideosSection.jsx`, `src/styles/components/_videos.scss`:
+  - Reemplazado el layout único de `#proyecto-del-mes` por una grilla Bootstrap de 3 columnas (`row-cols-1 row-cols-md-2 row-cols-lg-3 g-4`) reutilizando `ProjectCard` y `mapApiProject` (mismas tarjetas de `/cotizador`).
+  - Consulta dinámica a `/api/v1/proyectos?is_featured=1&perPage=100` y etiqueta superior desde `/api/v1/site-config` (`featured_project.month_label`).
+  - Oculta la sección completa cuando no existen proyectos destacados activos y elimina estilos/tweens obsoletos del layout anterior.
+
 ## [0.9.265] - 2026-12-07
 
 ### Changed
