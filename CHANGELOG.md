@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.1] - 2026-12-14
+
+### Fixed
+- `src/styles/components/_testimonials.scss`:
+  - Agregado `min-height: 550px` en `.widgetBPTL` y `.widgetBPTL iframe` (con `width: 100%; border: 0;`) para evitar scroll interno en el widget de testimonios Best Place to Live.
+
+## [0.13.0] - 2026-12-14
+
+### Changed
+- `src/components/sections/Testimonials.jsx`, `src/styles/components/_testimonials.scss`:
+  - Reemplazada la sección de testimonios por el widget oficial de Best Place to Live (`<article class="widgetBPTL">` + carga dinámica del script `https://widget.bestplacetolive.com/bptl/78cd295735a8` al final de `document.body` al montar la sección, con limpieza al desmontar para soportar navegación SPA).
+  - Eliminados fetch a `/api/v1/testimonials` y estilos obsoletos del banner/tarjetas anteriores.
+
 ## [0.12.0] - 2026-12-09
 
 ### Changed
