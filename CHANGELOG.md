@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-12-16
+
+### Added
+- `src/hooks/useTrackingConsent.js`, `.env.example`:
+  - Integrado Google Tag Manager Server-Side vía Stape (`stape_server_url`, Custom Loader `stape_container_id` y Cookie Keeper `_sbp` en Safari >= 16.4) leyendo `/api/v1/site-config` con fallback a variables `VITE_GTM_ID`, `VITE_STAPE_SERVER_URL`, `VITE_STAPE_CONTAINER_ID` y `VITE_STAPE_COOKIE_KEEPER`.
+  - Mantenido Google Consent Mode v2 (`denied` por defecto) y gestión de cookie `_sbp` condicionada a consentimiento (`analytics` o `marketing`) en cumplimiento con Ley 21.719.
+
 ## [0.13.1] - 2026-12-14
 
 ### Fixed
