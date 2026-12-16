@@ -138,7 +138,7 @@ export default function ProjectsCatalog({
         <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between lb-filter-bar bg-white rounded-3 shadow-sm p-3 mb-4">
           <div className="d-flex flex-wrap gap-2 align-items-center flex-fill">
             <select
-              className="form-select form-select-sm border-0 bg-transparent w-100 w-sm-auto"
+              className="form-select form-select-sm border-0 bg-transparent w-auto"
               aria-label="Zona"
               value={activeZone}
               onChange={(e) => {
@@ -158,7 +158,7 @@ export default function ProjectsCatalog({
             {dynamicFilters.map((f) => (
               <select
                 key={f.id}
-                className="form-select form-select-sm border-0 bg-transparent w-100 w-sm-auto"
+                className="form-select form-select-sm border-0 bg-transparent w-auto"
                 aria-label={f.label}
                 value={searchParams.get(f.id) || ''}
                 onChange={(e) => {

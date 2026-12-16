@@ -141,10 +141,32 @@ function getPageLinks(pathname) {
   return []
 }
 
+const MENU_MAIN_KEY = 'lb_nav_main_v1'
+const MENU_DROPDOWN_KEY = 'lb_nav_dropdown_v1'
+let memMainLinks = null
+let memDropdownData = null
+
+function readMenuCache(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? JSON.parse(raw) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function writeMenuCache(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // ignore quota/private mode
+  }
+}
+
 export default function Navbar({ className = '', solid = false, mobileCotizarLink = null }) {
   const [scrolled, setScrolled] = useState(false)
-  const [apiMainLinks, setApiMainLinks] = useState([])
-  const [dropdownData, setDropdownData] = useState({ flat: [], groups: [] })
+  const [apiMainLinks, setApiMainLinks] = useState(() => (memMainLinks ??= readMenuCache(MENU_MAIN_KEY, [])))
+  const [dropdownData, setDropdownData] = useState(() => (memDropdownData ??= readMenuCache(MENU_DROPDOWN_KEY, { flat: [], groups: [] })))
   const location = useLocation()
   const pageLinks = getPageLinks(location.pathname)
 
@@ -154,7 +176,10 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
     apiFetch('/api/v1/menus/header_main')
       .then(({ data, error }) => {
         if (!error && data?.items && Array.isArray(data.items) && isMounted) {
-          setApiMainLinks(data.items.map(formatLink))
+          const formatted = data.items.map(formatLink)
+          memMainLinks = formatted
+          writeMenuCache(MENU_MAIN_KEY, formatted)
+          setApiMainLinks(formatted)
         }
       })
       .catch(() => {})
@@ -174,7 +199,10 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
               flat.push(formatLink(item))
             }
           })
-          setDropdownData({ flat, groups })
+          const next = { flat, groups }
+          memDropdownData = next
+          writeMenuCache(MENU_DROPDOWN_KEY, next)
+          setDropdownData(next)
         }
       })
       .catch(() => {})
