@@ -162,6 +162,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
               ))}
             </div>
 
+            {/* Aun no implementado
             {agents.length > 0 && (
               <button
                 className="btn lb-inn-btn mt-3 px-4"
@@ -173,6 +174,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
                 AGENDA TU VISITA
               </button>
             )}
+            */}
           </div>
 
           {/* Right column - Info + Map */}
