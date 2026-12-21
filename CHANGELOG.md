@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.1] - 2026-12-21
+
+### Fixed
+- `src/pages/Invest.jsx`:
+  - `mergeInvestContent()` solo sobrescribe el Hero cuando el CMS trae sección `hero`, evitando regresión a textos antiguos (`Inversión Inmobiliaria Inteligente / Sin Pie`) si el backend aún no ejecuta el seeder nuevo.
+  - `openAdvisorsModal()` agrega fallback vía `/api/v1/proyectos?campos=id,name,slug,comuna,tipo` + `?include_asesores=1` para mostrar asesores de proyectos `invest` incluso antes de desplegar `GET /api/v1/asesores`.
+- `public/images/invest/hero-bg.jpg`:
+  - Reemplazada imagen del hero por versión limpia sin texto ni botón incrustados.
+
 ## [0.15.0] - 2026-12-21
 
 ### Changed

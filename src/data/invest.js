@@ -16,7 +16,7 @@ export const investData = {
     ctaHref: '#formulario',
     secondaryCtaText: 'Contáctenos para revisar los proyectos.',
     secondaryCtaHref: '#formulario',
-    backgroundImage: img('hero-bg.png'),
+    backgroundImage: img('hero-bg.jpg'),
   },
 
   // --- Stats Strip ---

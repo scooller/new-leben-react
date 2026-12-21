@@ -46,9 +46,9 @@ function mergeInvestContent(apiPage) {
 
   return {
     hero: {
-      title: heroSec?.title || apiPage.title || fallbackData.hero.title,
-      titleItalic: heroTexts.title_italic || apiPage.badge || fallbackData.hero.titleItalic,
-      subtitle: heroSec?.subtitle || apiPage.subtitle || fallbackData.hero.subtitle,
+      title: heroSec?.title || fallbackData.hero.title,
+      titleItalic: heroTexts.title_italic || fallbackData.hero.titleItalic,
+      subtitle: heroSec?.subtitle || fallbackData.hero.subtitle,
       ctaText: heroTexts.cta_text || fallbackData.hero.ctaText,
       ctaHref: heroTexts.cta_href || fallbackData.hero.ctaHref,
       secondaryCtaText: heroTexts.secondary_cta_text || fallbackData.hero.secondaryCtaText,
@@ -144,7 +144,7 @@ export default function Invest() {
       }
     })
 
-    apiFetch('/api/v1/proyectos?perPage=100').then(({ data: rows, error }) => {
+    apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order').then(({ data: rows, error }) => {
       if (!cancelled && !error && Array.isArray(rows)) {
         setApiProjects(rows)
       }
@@ -187,17 +187,70 @@ export default function Invest() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [showAdvisorsModal])
 
-  const openAdvisorsModal = () => {
+  const openAdvisorsModal = async () => {
     setShowAdvisorsModal(true)
     if (advisorsLoaded || advisorsLoading) return
     setAdvisorsLoading(true)
-    apiFetch('/api/v1/asesores?tipo=invest').then(({ data: rows, error }) => {
-      setAdvisorsLoading(false)
+
+    const { data: rows, error } = await apiFetch('/api/v1/asesores?tipo=invest')
+    if (!error && Array.isArray(rows) && rows.length > 0) {
+      setAdvisors(rows)
       setAdvisorsLoaded(true)
-      if (!error && Array.isArray(rows)) {
-        setAdvisors(rows)
+      setAdvisorsLoading(false)
+      return
+    }
+
+    // Fallback when /api/v1/asesores is not deployed yet: derive Invest advisors from projects with tipo 'invest'
+    const sourceProjects = apiProjects.length > 0
+      ? apiProjects
+      : ((await apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order')).data || [])
+
+    const investProjects = Array.isArray(sourceProjects)
+      ? sourceProjects.filter((p) => {
+          const tipos = Array.isArray(p.tipo) ? p.tipo : typeof p.tipo === 'string' ? [p.tipo] : []
+          return tipos.some((t) => String(t).toLowerCase() === 'invest')
+        })
+      : []
+
+    if (investProjects.length > 0) {
+      const results = await Promise.all(
+        investProjects.map((p) =>
+          apiFetch(`/api/v1/proyectos/${p.id}?include_asesores=1`).then(({ data: detail }) => ({
+            project: p,
+            asesores: Array.isArray(detail?.asesores) ? detail.asesores : [],
+          }))
+        )
+      )
+
+      const byKey = new Map()
+      for (const { project, asesores } of results) {
+        for (const a of asesores) {
+          const key = a.id || a.email || a.full_name || a.name
+          if (!key) continue
+          const existing = byKey.get(key)
+          const projEntry = { id: project.id, name: project.name, slug: project.slug, comuna: project.comuna }
+          if (existing) {
+            if (!existing.proyectos.some((ep) => ep.id === project.id)) {
+              existing.proyectos.push(projEntry)
+            }
+          } else {
+            byKey.set(key, {
+              id: a.id || key,
+              full_name: a.full_name || [a.first_name, a.last_name].filter(Boolean).join(' ') || a.name || '',
+              email: a.email || '',
+              whatsapp_owner: a.whatsapp_owner || a.phone || '',
+              whatsapp_url: a.whatsapp_url || null,
+              avatar_url: a.resolved_avatar_url || a.avatar_url || a.avatar || '',
+              proyectos: [projEntry],
+            })
+          }
+        }
       }
-    })
+      setAdvisors(Array.from(byKey.values()).sort((a, b) => a.full_name.localeCompare(b.full_name, 'es')))
+    }
+
+    setAdvisorsLoaded(true)
+    setAdvisorsLoading(false)
   }
 
   const communeOptions = useMemo(() => {
