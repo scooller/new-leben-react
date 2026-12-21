@@ -7,6 +7,7 @@ import NotFound from './NotFound.jsx'
 import TrabajaForm from '../components/TrabajaForm.jsx'
 import { staticPages, slugAliases } from '../data/staticPages.js'
 import { useSeo } from '../hooks/useSeo.js'
+import { usePageAssets } from '../hooks/usePageAssets.js'
 import { apiFetch } from '../lib/apiFetch.js'
 
 export default function StaticPage({ slug: propSlug }) {
@@ -15,6 +16,7 @@ export default function StaticPage({ slug: propSlug }) {
   const resolvedSlug = slugAliases[rawSlug] || rawSlug
   const page = staticPages[resolvedSlug]
   const [apiPage, setApiPage] = useState(null)
+  usePageAssets(apiPage)
 
   useEffect(() => {
     let isMounted = true

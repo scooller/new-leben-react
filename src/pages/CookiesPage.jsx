@@ -13,8 +13,10 @@ import Footer from '../components/layout/Footer.jsx'
 import { cookiesPageContent } from '../data/cookiesPageData.js'
 import { openCookieSettings } from '../store/slices/cookieSlice.js'
 import { useSeo } from '../hooks/useSeo.js'
+import { usePageAssets } from '../hooks/usePageAssets.js'
 
 export default function CookiesPage() {
+  usePageAssets('cookies')
   const dispatch = useDispatch()
   const { hero, responsible, sections } = cookiesPageContent
 

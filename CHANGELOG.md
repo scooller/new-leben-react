@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-21
+
+### Added
+- `src/hooks/usePageAssets.js`:
+  - Nuevo hook para inyectar dinámicamente `custom_css` (en `<head>`) y `custom_js` (en `<body>`) provenientes de `GET /api/v1/pages/{slug}`, con limpieza automática al desmontar o cambiar de página.
+- `src/pages/Invest.jsx`, `src/pages/StaticPage.jsx`, `src/pages/Brokers.jsx`, `src/pages/CookiesPage.jsx`, `src/App.jsx`:
+  - Integrado `usePageAssets` en todas las páginas administradas desde `/admin/content-pages`.
+
 ## [0.15.4] - 2026-12-21
 
 ### Changed

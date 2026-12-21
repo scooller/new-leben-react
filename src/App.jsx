@@ -6,6 +6,7 @@ import { setLoaded } from './store/slices/uiSlice.js'
 import { useGsapAnimations } from './hooks/useGsapAnimations.js'
 import { useTrackingConsent } from './hooks/useTrackingConsent.js'
 import { useSeo } from './hooks/useSeo.js'
+import { usePageAssets } from './hooks/usePageAssets.js'
 import { captureUtmParamsFromUrl, syncUtmConfigFromBackend } from './lib/utmSession.js'
 
 // Layout
@@ -38,6 +39,7 @@ const CookiesPage = lazy(() => import('./pages/CookiesPage.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 function Home() {
+  usePageAssets('home')
   useSeo({
     title: 'Departamentos y Proyectos en Venta en Chile',
     description: 'Venta de departamentos y proyectos residenciales en el sur de Chile y Santiago. Diseños sustentables, alta calidad y asesoría personalizada con Inmobiliaria Leben.',

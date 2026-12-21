@@ -16,6 +16,7 @@ import { Check, Mail, ChevronRight, ChevronLeft, Phone } from 'lucide-react'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import { useSeo } from '../hooks/useSeo.js'
+import { usePageAssets } from '../hooks/usePageAssets.js'
 import { BadgePercentIcon } from '../components/icons/badge-percent.jsx'
 import { HomeIcon } from '../components/icons/home.jsx'
 import { BellIcon } from '../components/icons/bell.jsx'
@@ -34,6 +35,7 @@ const benefitIcons = {
 
 export default function Brokers() {
   useGsapAnimations()
+  usePageAssets('brokers')
   useSeo({
     title: 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
     description: 'Únete al Círculo de Brokers de Leben y comercializa proyectos de alta gama en el sur de Chile y Santiago con soporte integral y atractivas comisiones.',

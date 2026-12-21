@@ -9,6 +9,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check, CheckCircle2, Presentation, Mail } from 'lucide-react'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { useSeo } from '../hooks/useSeo.js'
+import { usePageAssets } from '../hooks/usePageAssets.js'
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
@@ -128,6 +129,7 @@ export default function Invest() {
   const [advisorsLoading, setAdvisorsLoading] = useState(false)
 
   const data = useMemo(() => mergeInvestContent(apiPage), [apiPage])
+  usePageAssets(apiPage)
 
   useSeo({
     title: apiPage?.seo?.title || 'Inversión Inmobiliaria y Departamentos con Rentabilidad | Inmobiliaria Leben',
