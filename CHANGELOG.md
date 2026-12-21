@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-21
+
+### Changed
+- `src/pages/Invest.jsx`, `src/data/invest.js`, `src/styles/components/_invest.scss`, `public/images/invest/*`:
+  - Actualizado diseño completo de `/invest` según Figma `2448:4` reutilizando `HeroShell`, `Navbar`, `Footer`, `ScrollAnim`, `Turnstile`, `WhatsAppIcon` y utilidades Bootstrap 5.
+  - Textos dinámicos cargados desde `GET /api/v1/pages/invest` (CMS `/content-pages`) con fallback local en `src/data/invest.js`.
+  - Corregido canal del formulario a `channel: 'investor'` y agregado filtro dinámico `Comuna` -> `Proyecto` desde `/api/v1/proyectos`.
+  - Botón **QUIERO ASESORARME AHORA** abre modal Bootstrap con selector de asesores Invest (`GET /api/v1/asesores?tipo=invest`) y contacto directo por WhatsApp/correo.
+  - Descargadas 7 imágenes actualizadas desde Figma (`hero-bg.png`, `value-prop.gif`, `advisory.png`, `smart-banner.jpg`, `step-1.jpg`, `step-2.jpg`, `step-3.jpg`).
+
+### Removed
+- Eliminadas secciones no presentes en el nuevo diseño Figma (`#proyectos` y `#faq`), estados asociados y reglas CSS `.lb-invest-card`.
+
 ## [0.14.3] - 2026-12-21
 
 ### Fixed

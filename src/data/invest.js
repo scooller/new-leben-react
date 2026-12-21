@@ -1,5 +1,6 @@
 // ============================================================
-// Invest Page Data — from Figma "Invest" (node 2260:1044)
+// Invest Page Fallback Data — aligned with Figma "Invest" (node 2448:4)
+// Overridden dynamically at runtime by GET /api/v1/pages/invest
 // ============================================================
 
 const img = (name) => `${import.meta.env.BASE_URL}images/invest/${name}`
@@ -7,49 +8,68 @@ const img = (name) => `${import.meta.env.BASE_URL}images/invest/${name}`
 export const investData = {
   // --- Hero Section ---
   hero: {
-    eyebrow: 'LEBEN INVEST, INVIERTE INTELIGENTE',
-    title: 'Te ayudamos a tener tu nuevo depto de inversión <b class="text-danger">SIN PIE*</b>',
+    title: 'Compra sin iva',
+    titleItalic: 'depto de inversión sin pie*',
     subtitle:
-      '*Compra sin pie es solo para créditos con 90% de aprobación. En Leben Invest tu inversión es segura.',
-    ctaText: 'QUIERO INVERTIR',
+      'Compra sin pie es solo para créditos con 90% de aprobación.\nEn Leben Invest tu inversión es segura.',
+    ctaText: 'Quiero invertir',
     ctaHref: '#formulario',
-    backgroundImage: img('hero-bg.jpg'),
-    quickBadges: [
-      { label: '4TO Bptl', href: '#oportunidad' },
-      { label: 'COTIZAR', href: '/cotizador' },
-      { label: 'BROKER', href: '/brokers' },
-      { label: 'CLIENTES', href: '/login' },
-    ],
+    secondaryCtaText: 'Contáctenos para revisar los proyectos.',
+    secondaryCtaHref: '#formulario',
+    backgroundImage: img('hero-bg.png'),
   },
+
+  // --- Stats Strip ---
+  stats: [
+    {
+      eyebrow: 'OPCIONES DE INVERSIÓN',
+      title: 'Te ayudamos con el Pie',
+      footnote: null,
+    },
+    {
+      eyebrow: 'UNIDADES DISPONIBLES',
+      title: 'Proyectos entrega inmediata y futura',
+      footnote: null,
+    },
+    {
+      eyebrow: 'SELLO LEBEN',
+      title: 'Asesoría personalizada',
+      footnote: null,
+    },
+    {
+      eyebrow: 'FINANCIAMIENTO',
+      title: '60 Cuotas',
+      footnote: 'Sin interés directo con Leben',
+    },
+  ],
 
   // --- Value Prop Section ---
   valueProp: {
-    eyebrow: 'Oportunidad Única',
-    title: 'Es el último momento de aprovechar las <span class="text-danger">mejores promociones</span> para hacer la inversión de tu vida',
+    eyebrow: 'OPORTUNIDAD ÚNICA',
+    title: 'Las <span class="text-danger fw-bold">mejores promociones</span> para hacer la inversión de tu vida',
     description:
       'Leben Invest es el área de Inversiones de Leben, con condiciones y beneficios exclusivos para inversionistas como tú.',
     prompt: '¿Por qué invertir con Leben Invest?',
-    image: img('value-prop.jpg'),
+    image: img('value-prop.gif'),
     items: [
       {
-        icon: 'percent',
-        text: 'Te ayudamos con el 10% de tu Pie.',
+        title: 'Te ayudamos con el 10% de tu Pie.',
+        footnote: null,
       },
       {
-        icon: 'calendar',
-        text: 'El resto págalo hasta 60 cuotas sin interés.',
+        title: 'El resto págalo hasta 60 cuotas sin interés.',
+        footnote: null,
       },
       {
-        icon: 'shield-check',
-        text: 'Arriendo garantizado* hasta 36 meses.',
+        title: 'Arriendo garantizado* hasta 36 meses.',
         footnote: '*Exclusivo para proyectos en la región metropolitana.',
       },
     ],
   },
 
-  // --- Services / Lead Form Section ---
+  // --- Lead Form Section ---
   leadForm: {
-    title: '¿Listo para invertir en un depto. con 0% pie?',
+    title: '¿Listo para invertir en un depto sin pie?',
     subtitle: 'Completa tus datos para comenzar a explorar opciones',
     rentOptions: [
       'Menos de $1.000.000',
@@ -59,86 +79,35 @@ export const investData = {
       'Sobre $3.500.000',
     ],
     submitText: 'Enviar',
-    disclaimer: 'Al enviar aceptas que un asesor experto de Leben Invest se comunique contigo para evaluar tu perfil.',
   },
 
   // --- Expert Advisory Section ---
   advisory: {
-    eyebrow: 'Soporte Profesional',
+    eyebrow: 'SOPORTE PROFESIONAL',
     title: 'Asesoría experta para decisiones inteligentes',
     description:
       'Invertir en propiedades no tiene que ser estresante. Nuestro equipo multidisciplinario evalúa constantemente las tendencias de mercado en Chile para entregarte alternativas sólidas y de bajo riesgo.',
-    image: img('advisory.jpg'),
+    image: img('advisory.png'),
     cards: [
       {
-        icon: 'trending-up',
         title: 'Expertos en Análisis Financiero',
         description:
           'Nuestro equipo no solo evalúa proyectos, sino que también optimiza las decisiones de inversión en función de tus objetivos.',
       },
       {
-        icon: 'briefcase',
         title: 'Asesoramiento Integral',
         description:
           'Desde la selección del inmueble hasta la administración del arriendo, ofrecemos un servicio llave en mano que reduce tu carga operativa y maximiza tu retorno.',
       },
       {
-        icon: 'building',
         title: 'Acceso a Proyectos Exclusivos',
         description:
           'Trabajamos con desarrolladores que ofrecen propiedades con alta demanda de arriendo y excelente proyección de valorización.',
       },
       {
-        icon: 'check-circle',
         title: 'Simplicidad y Eficiencia',
         description:
           'Nos encargamos de todos los detalles para que tu experiencia sea fluida, desde la compra hasta la generación de ingresos pasivos.',
-      },
-    ],
-  },
-
-  // --- Featured Projects Section (editorial headings only; items loaded from /api/v1/proyectos) ---
-  projects: {
-    title: 'En Leben tenemos las mejores oportunidades para invertir',
-    filters: ['TODOS', 'SANTIAGO', 'REGIONES'],
-  },
-
-  // --- Investment Process Section ---
-  process: {
-    title: 'Te ayudamos a invertir sin complicarte',
-    subtitle: 'Nuestro proceso de inversión está diseñado para que cada paso sea eficiente y muy claro.',
-    steps: [
-      {
-        number: '1',
-        title: 'Asesoría personalizada para inversionistas',
-        description:
-          'Desde el primer momento, analizamos tu perfil financiero y objetivos para encontrar la mejor oportunidad de inversión.',
-        image: img('step-1.jpg'),
-        icon: 'users',
-      },
-      {
-        number: '2',
-        title: 'Selección de propiedades con alta rentabilidad',
-        description:
-          'Elegimos departamentos en ubicaciones estratégicas con alta demanda para arriendo, garantizando plusvalía y retorno de inversión.',
-        image: img('step-2.jpg'),
-        icon: 'search',
-      },
-      {
-        number: '3',
-        title: 'Gestión de financiamiento sin complicaciones',
-        description:
-          'Te acompañamos en la búsqueda del mejor crédito hipotecario y gestionamos convenios con bancos y entidades financieras.',
-        image: img('step-3.jpg'),
-        icon: 'building',
-      },
-      {
-        number: '4',
-        title: 'Firma y entrega de tu propiedad',
-        description:
-          'Nos aseguramos de que todo el proceso legal y administrativo sea fluido, para que empieces a generar ingresos desde el día uno.',
-        image: img('step-4.jpg'),
-        icon: 'file-text',
       },
     ],
   },
@@ -151,71 +120,33 @@ export const investData = {
       '* COMPRA SIN PIE ES SOLO PARA CRÉDITOS CON 90% DE APROBACIÓN. EXCLUSIVO PARA PROYECTOS EN LA REGIÓN METROPOLITANA.',
     description:
       'Invertir nunca fue tan fácil: deptos. con opción 0 pie y pago en 60 cuotas. Tú recibes el arriendo desde el primer día.',
-    ctaText: 'Quiero asesorarme ahora',
-    ctaHref: '#formulario',
+    ctaText: 'QUIERO ASESORARME AHORA',
     image: img('smart-banner.jpg'),
   },
 
-  // --- FAQ Section ---
-  faq: {
-    eyebrow: 'Soporte',
-    title: 'Preguntas frecuentes de nuestros inversionistas',
-    items: [
+  // --- Investment Process Section (3 stacked cards) ---
+  process: {
+    title: 'Te ayudamos a invertir sin complicarte',
+    subtitle: 'Nuestro proceso de inversión está diseñado para que cada paso sea eficiente y muy claro.',
+    steps: [
       {
-        question: '¿Qué es el Cap rate?',
-        answer:
-          'El Capitalization Rate (Cap Rate) es la tasa de rentabilidad anual que genera una propiedad de inversión a través de sus arriendos en relación a su valor de compra. Se calcula dividiendo el ingreso operacional neto anual entre el precio de la propiedad.',
+        title: 'Asesoría experta y personalizada',
+        description:
+          'Te acompañamos en cada etapa de tu inversión para que tomes decisiones informadas y estratégicas. Analizamos tu capacidad de ahorro y proyección financiera para definir cuánto capital necesitas y cuántas propiedades puedes adquirir según tus objetivos. Además, evaluamos indicadores clave de rentabilidad como el Cap Rate y te guiamos para optimizar aspectos tributarios fundamentales, incluyendo el IVA inmobiliario.',
+        image: img('step-1.jpg'),
       },
       {
-        question: '2. ¿Cuál es el beneficio de la 55bis?',
-        answer:
-          'El artículo 55 bis de la Ley de Impuesto a la Renta permite a las personas naturales rebajar los intereses pagados por créditos hipotecarios de su base imponible de impuesto global complementario, generando una devolución o disminución tributaria significativa.',
+        title: 'Acceso a proyectos exclusivos',
+        description:
+          'Ponemos a tu disposición una selección de propiedades pensadas para maximizar tu patrimonio y rentabilidad a largo plazo. Accede a alternativas que cumplen con las características de vivienda DFL-2, permitiéndote aprovechar importantes beneficios tributarios mientras construyes o haces crecer tu cartera de inversión inmobiliaria con total respaldo.',
+        image: img('step-2.jpg'),
       },
       {
-        question: '3. ¿Qué es el IVA inmobiliario?',
-        answer:
-          'Es el impuesto que grava la venta habitual de bienes inmuebles nuevos construidos por empresas inmobiliarias o constructoras. En Chile está incorporado en el valor final de venta y cuenta con créditos especiales para el comprador según la normativa vigente.',
-      },
-      {
-        question: '4. ¿Cuánto debo tener ahorrado para invertir?',
-        answer:
-          'Con el modelo Leben Invest puedes acceder a opciones con 0% pie o pagar el pie en hasta 60 cuotas sin interés, lo que te permite iniciar tu inversión inmobiliaria con un ahorro inicial mínimo comparado con el mercado tradicional.',
-      },
-      {
-        question: '5. ¿Cuántas propiedades puedo comprar?',
-        answer:
-          'No existe un límite legal en la cantidad de propiedades que puedes adquirir. El límite lo determina tu capacidad de endeudamiento y sujeto de crédito ante las instituciones financieras. Nuestro equipo te asesora para estructurar compras escalables.',
-      },
-      {
-        question: '¿Qué es un crédito hipotecario?',
-        answer:
-          'Es un préstamo a mediano o largo plazo (generalmente entre 15 y 30 años) otorgado por un banco o entidad financiera para comprar una propiedad, donde el propio inmueble queda como garantía (hipoteca) hasta la cancelación de la deuda.',
-      },
-      {
-        question: '¿Cuáles son los requisitos para un crédito hipotecario?',
-        answer:
-          'Tener renta líquida acorde al dividendo proyectado (generalmente el dividendo no debe superar el 25% al 30% de tu sueldo), antigüedad laboral mínima de 1 año, buen historial comercial (sin Dicom) y nacionalidad chilena o residencia definitiva.',
-      },
-      {
-        question: '¿Qué implica un crédito hipotecario?',
-        answer:
-          'Implica el compromiso mensual de pago del dividendo, el cual incluye amortización de capital, intereses asociados y seguros obligatorios de desgravamen e incendio con sismo. En propiedades para inversión, el arriendo cubre habitualmente este compromiso.',
-      },
-      {
-        question: '¿Qué es una tasa de interés?',
-        answer:
-          'Es el costo del dinero prestado expresado en un porcentaje anual. En Chile los créditos hipotecarios suelen estructurarse en UF con tasa fija, mixta o variable, siendo la tasa fija la más recomendada para inversionistas por su previsibilidad.',
-      },
-      {
-        question: '10. ¿Qué se entiende por vivienda DFL-2?',
-        answer:
-          'Es una propiedad habitacional con superficie útil no superior a 140 m². Otorga beneficios tributarios como 50% de descuento en el pago de contribuciones durante años determinados y exención del pago de impuesto a la renta por arriendos para las primeras dos viviendas DFL-2.',
+        title: 'Gestión de crédito hipotecario',
+        description:
+          'Simplificamos el proceso de financiamiento para que inviertas con claridad y seguridad. Te orientamos desde el inicio, explicándote qué implica asumir un crédito hipotecario, cómo incide la tasa de interés y cuáles son los requisitos para calificar. Además, te ayudamos a estructurar tu financiamiento para aprovechar beneficios tributarios clave como el artículo 55 bis, optimizando así el costo real de tu inversión.',
+        image: img('step-3.jpg'),
       },
     ],
-    bottomCta: {
-      text: '¿Tienes más dudas? Hablemos con confianza',
-      btnText: 'Quiero invertir',
-      href: '#formulario',
-    },
   },
 }
