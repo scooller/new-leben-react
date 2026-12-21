@@ -24,6 +24,9 @@
    - Official geographic scope is strictly **"el sur de Chile y Santiago"** (specifically Puerto Varas, Frutillar / Llanquihue en el sur, y Santiago / Región Metropolitana).
    - In all copy, SEO, Open Graph, Twitter cards, LLM manifests, API schemas, and marketing texts, always summarize coverage strictly as **"el sur de Chile y Santiago"**.
    - Specific project names and locations MUST ONLY come directly from live database / API queries (`/api/v1/proyectos`). Assuming unconfirmed cities is a severe violation.
+9. **API-First & CMS-First (Critical Architecture Rule)** — ALL editable content, hero images, texts, menus, projects, prices, and advisors MUST always come from the backend API / CMS (`/api/v1/pages/{slug}`, `/api/v1/proyectos`, `/api/v1/asesores`, etc.) whenever possible.
+   - NEVER ignore or overwrite live API/CMS fields (such as `hero.image_url`, section `title`/`subtitle`/`content`, or `data.items`) with hardcoded static values. Static data is allowed ONLY as an initial fallback when the API field is absent/null.
+   - Always resolve relative CMS/Curator image URLs with `resolveApiUrl()` and render WYSIWYG `content` directly from the API.
 
 ***
 
