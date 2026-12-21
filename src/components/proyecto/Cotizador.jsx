@@ -98,7 +98,7 @@ const DEFAULT_COTIZADOR_DATA = Object.freeze({
   mapImage: null,
   floorPlan: { thumbnails: [] },
   details: [],
-  pricing: { label: 'Precio', price: 'UF -', shareLabel: 'Compartir' },
+  pricing: { label: 'Precio', price: null, shareLabel: 'Compartir' },
   ctaText: 'Cotizar',
 })
 
@@ -127,7 +127,7 @@ function plantaToDetails(p) {
     ],
     pricing: {
       label: 'Precio',
-      price: formatPriceUF(p.precio_final || p.precio_lista),
+      price: formatPriceUF(p.precio_final) || formatPriceUF(p.precio_lista),
     },
     floorPlanImage,
   }
@@ -871,7 +871,7 @@ export default function Cotizador({
       return {
         ...safeActiveData,
         details: safeActiveData.details?.length ? safeActiveData.details : DEFAULT_EMPTY_DETAILS,
-        pricing: { label: 'Precio', price: 'UF -', shareLabel: 'Compartir' },
+        pricing: { label: 'Precio', price: null, shareLabel: 'Compartir' },
         floorPlan: {
           image: safeActiveData.floorPlan?.image || PLACEHOLDER_FLOORPLAN,
           thumbnails: safeActiveData.floorPlan?.thumbnails || [],
@@ -883,7 +883,7 @@ export default function Cotizador({
       return {
         ...safeActiveData,
         details: DEFAULT_EMPTY_DETAILS,
-        pricing: { ...safeActiveData.pricing, price: 'UF -' },
+        pricing: { ...safeActiveData.pricing, price: null },
         floorPlan: {
           image: PLACEHOLDER_FLOORPLAN,
           thumbnails: [],
@@ -1363,17 +1363,19 @@ export default function Cotizador({
           {/* Pricing */}
           <ScrollAnim as="div" className="lb-proj-det-cot-pricing mt-4">
             <div className="row align-items-end">
-              <div className="col-md d-flex d-md-block align-items-baseline justify-content-between gap-2 mb-2 mb-md-0">
-                <span className="lb-proj-det-cot-price-label">
-                  {displayData.pricing?.label || 'Precio'}
-                  <span className="d-md-none">:</span>
-                </span>
-                <div className="lb-proj-det-cot-price-row d-flex justify-content-between align-items-center">
-                  <h2 className="lb-proj-det-cot-price mb-0">{displayData.pricing?.price || 'UF -'}</h2>
+              {displayData.pricing?.price && (
+                <div className="col-md d-flex d-md-block align-items-baseline justify-content-between gap-2 mb-2 mb-md-0">
+                  <span className="lb-proj-det-cot-price-label">
+                    {displayData.pricing?.label || 'Precio'}
+                    <span className="d-md-none">:</span>
+                  </span>
+                  <div className="lb-proj-det-cot-price-row d-flex justify-content-between align-items-center">
+                    <h2 className="lb-proj-det-cot-price mb-0">{displayData.pricing.price}</h2>
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="col-md">
-                {cotizaUrl && activePlanta ? (
+                {cotizaUrl && activePlanta && displayData.pricing?.price ? (
                   <a
                     href={cotizaUrl}
                     target="_blank"

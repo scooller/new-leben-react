@@ -13,7 +13,6 @@ import Navbar from './components/layout/Navbar.jsx'
 import Footer from './components/layout/Footer.jsx'
 import Loader from './components/Loader.jsx'
 import PageLoader from './components/PageLoader.jsx'
-import ChatWidget from './components/ChatWidget.jsx'
 import CookieConsentModal from './components/cookies/CookieConsentModal.jsx'
 import CookieSettingsTrigger from './components/cookies/CookieSettingsTrigger.jsx'
 import AnnouncementModal from './components/announcement/AnnouncementModal.jsx'
@@ -222,7 +221,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-      <ChatWidget />
       <CookieConsentModal />
       <CookieSettingsTrigger />
       <AnnouncementModal />

@@ -1,7 +1,7 @@
 import { useSelector, useDispatch } from 'react-redux'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { logout } from '../store/slices/authSlice.js'
+import { logoutUser } from '../store/slices/authSlice.js'
 import { images } from '../data/content.js'
 import { Bell, LogOut, Home, Menu, X } from 'lucide-react'
 import PerfilComprador from './PerfilComprador.jsx'
@@ -20,7 +20,8 @@ export default function Perfil() {
 
   if (!user) return <Navigate to="/login" replace />
 
-  const isBroker = user.role === 'broker'
+  const isBroker = user.role === 'broker' || user.user_type === 'broker'
+  const displayName = user.name || user.email || 'Usuario'
 
   const compradorTabs = ['Mis Datos', 'Mi Propiedad', 'Estado de Avance', 'Documentos', 'Noticias', 'Mensajería']
   const brokerTabs = ['Mis Datos', 'Mi Categoría', 'Mis Ventas', 'Comisiones', 'Eventos', 'Recursos', 'Ranking']
@@ -28,8 +29,8 @@ export default function Perfil() {
 
   const unreadCount = user.notifications?.filter((n) => n.unread).length || 0
 
-  const handleLogout = () => {
-    dispatch(logout())
+  const handleLogout = async () => {
+    await dispatch(logoutUser())
     navigate('/')
   }
 
@@ -47,13 +48,13 @@ export default function Perfil() {
         <div className="lb-perfil__user-block">
           <div className="lb-perfil__avatar">
             {user.avatar ? (
-              <img src={user.avatar} alt={user.name} />
+              <img src={user.avatar} alt={displayName} />
             ) : (
-              <span>{user.name.charAt(0)}</span>
+              <span>{displayName.charAt(0).toUpperCase()}</span>
             )}
           </div>
           <div className="lb-perfil__user-info">
-            <p className="lb-perfil__user-name" data-bs-toggle="tooltip" data-bs-title={user.name}>{user.name}</p>
+            <p className="lb-perfil__user-name" data-bs-toggle="tooltip" data-bs-title={displayName}>{displayName}</p>
             <span className={`lb-perfil__user-role lb-perfil__user-role--${user.role}`}>
               {isBroker ? 'Broker' : 'Comprador'}
             </span>

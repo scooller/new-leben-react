@@ -40,7 +40,8 @@ export default function Brokers() {
     canonical: '/brokers',
   })
   const [portalData, setPortalData] = useState(null)
-  const [activeEventTab, setActiveEventTab] = useState(data.events.tabs[0].id)
+  const [portalError, setPortalError] = useState(null)
+  const [activeEventTab, setActiveEventTab] = useState('')
   const [eventSlideIndex, setEventSlideIndex] = useState(0)
   const [formData, setFormData] = useState({})
   const [categoryIndex, setCategoryIndex] = useState(0)
@@ -49,45 +50,62 @@ export default function Brokers() {
     let isMounted = true
     apiFetch('/api/v1/brokers/portal')
       .then(({ data: res, error }) => {
-        if (!error && res && isMounted) {
-          setPortalData(res)
+        if (!isMounted) return
+        if (error || !res) {
+          setPortalData(null)
+          setPortalError(error || 'Sin información disponible')
+          return
         }
+        setPortalData(res)
+        setPortalError(null)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (isMounted) setPortalError('Sin información disponible')
+      })
     return () => {
       isMounted = false
     }
   }, [])
 
-  // Alliances from API or fallback to static data
+  // Alliances strictly from API (no static fallback)
   const alliancesLogos = useMemo(() => {
-    if (portalData?.alliances && portalData.alliances.length > 0) {
-      return portalData.alliances.map((a) => ({
-        name: a.name,
-        logo: a.image_url ? resolveApiUrl(a.image_url) : '',
-        url: a.url,
-      }))
-    }
-    return data.alliances.logos
+    if (!Array.isArray(portalData?.alliances)) return []
+    return portalData.alliances.map((a) => ({
+      name: a.name,
+      logo: a.image_url ? resolveApiUrl(a.image_url) : '',
+      url: a.url,
+    })).filter((a) => a.logo)
   }, [portalData])
 
-  // Events / Galleries from API or fallback
+  // Events / Galleries strictly from API (no static fallback)
   const { eventTabs, eventGalleries } = useMemo(() => {
-    if (portalData?.galleries && portalData.galleries.length > 0) {
-      const tabs = portalData.galleries.map((g) => ({
-        id: String(g.year || g.title).toLowerCase().replace(/\s+/g, '-'),
-        label: g.title,
-      }))
-      const galleriesMap = {}
-      portalData.galleries.forEach((g) => {
-        const tabId = String(g.year || g.title).toLowerCase().replace(/\s+/g, '-')
-        galleriesMap[tabId] = (g.items || [])
-          .map((item) => (item.image_url ? resolveApiUrl(item.image_url) : ''))
-          .filter(Boolean)
-      })
-      return { eventTabs: tabs, eventGalleries: galleriesMap }
+    if (!Array.isArray(portalData?.galleries) || portalData.galleries.length === 0) {
+      return { eventTabs: [], eventGalleries: {} }
     }
-    return { eventTabs: data.events.tabs, eventGalleries: data.events.gallery }
+    const tabs = portalData.galleries.map((g) => ({
+      id: String(g.year || g.title).toLowerCase().replace(/\s+/g, '-'),
+      label: g.title,
+    }))
+    const galleriesMap = {}
+    portalData.galleries.forEach((g) => {
+      const tabId = String(g.year || g.title).toLowerCase().replace(/\s+/g, '-')
+      galleriesMap[tabId] = (g.items || [])
+        .map((item) => (item.image_url ? resolveApiUrl(item.image_url) : ''))
+        .filter(Boolean)
+    })
+    return { eventTabs: tabs, eventGalleries: galleriesMap }
+  }, [portalData])
+
+  const kamManager = useMemo(() => {
+    const b = portalData?.broker
+    if (!b) return null
+    const cleanPhone = String(b.phone || '').replace(/\D/g, '')
+    return {
+      name: b.name,
+      role: 'Key Account Manager Brokers',
+      email: b.email || '',
+      whatsappUrl: cleanPhone ? `https://wa.me/${cleanPhone}` : '',
+    }
   }, [portalData])
 
   useEffect(() => {
@@ -372,29 +390,33 @@ export default function Brokers() {
                         {data.kam.definition}
                       </p>
                     </div>
-                    {data.kam.manager && (
+                    {kamManager && (
                       <div className="col-lg-5 ps-lg-4">
                         <div className="d-flex flex-column">
                           <span className="text-muted small text-uppercase fw-bold" style={{ fontSize: '0.75rem' }}>KAM a cargo</span>
-                          <span className="fw-bold text-dark fs-6">{data.kam.manager.name}</span>
-                          <span className="text-muted small mb-2">{data.kam.manager.role}</span>
+                          <span className="fw-bold text-dark fs-6">{kamManager.name}</span>
+                          <span className="text-muted small mb-2">{kamManager.role}</span>
                           <div className="d-flex flex-wrap gap-2">
-                            <a
-                              href={data.kam.manager.whatsappUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-3"
-                            >
-                              <Phone size={13} />
-                              <span>WhatsApp</span>
-                            </a>
-                            <a
-                              href={`mailto:${data.kam.manager.email}`}
-                              className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 rounded-pill px-3"
-                            >
-                              <Mail size={13} />
-                              <span>Email</span>
-                            </a>
+                            {kamManager.whatsappUrl && (
+                              <a
+                                href={kamManager.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-3"
+                              >
+                                <Phone size={13} />
+                                <span>WhatsApp</span>
+                              </a>
+                            )}
+                            {kamManager.email && (
+                              <a
+                                href={`mailto:${kamManager.email}`}
+                                className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 rounded-pill px-3"
+                              >
+                                <Mail size={13} />
+                                <span>Email</span>
+                              </a>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -510,7 +532,8 @@ export default function Brokers() {
         </section>
 
         {/* ======================= EVENTS ======================= */}
-        <section className="py-4 py-md-5 bg-white" id="eventos">
+        {eventTabs.length > 0 && (
+          <section className="py-4 py-md-5 bg-white" id="eventos">
           <div className="container py-lg-4">
             <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
               <p className="lb-eyebrow">{data.events.eyebrow}</p>
@@ -602,31 +625,38 @@ export default function Brokers() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ======================= ALLIANCES ======================= */}
-        <section className="py-4 py-md-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
-          <div className="container py-lg-3">
-            <ScrollAnim animation="fade-up" className="text-center mb-4">
-              <p className="lb-eyebrow mb-0">{data.alliances.title}</p>
-            </ScrollAnim>
-          </div>
-
-          <div className="lb-brokers-alliances-marquee py-2">
-            <div className="lb-brokers-alliances-track">
-              {[...alliancesLogos, ...alliancesLogos].map((item, i) => (
-                <div key={i} className="lb-brokers-alliance-item d-flex align-items-center justify-content-center px-4">
-                  <img
-                    src={item.logo}
-                    alt={item.name}
-                    className="img-fluid"
-                    style={{ maxHeight: '60px', maxWidth: '160px', objectFit: 'contain' }}
-                    loading="lazy"
-                  />
-                </div>
-              ))}
+        {alliancesLogos.length > 0 ? (
+          <section className="py-4 py-md-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
+            <div className="container py-lg-3">
+              <ScrollAnim animation="fade-up" className="text-center mb-4">
+                <p className="lb-eyebrow mb-0">{data.alliances.title}</p>
+              </ScrollAnim>
             </div>
-          </div>
-        </section>
+
+            <div className="lb-brokers-alliances-marquee py-2">
+              <div className="lb-brokers-alliances-track">
+                {[...alliancesLogos, ...alliancesLogos].map((item, i) => (
+                  <div key={i} className="lb-brokers-alliance-item d-flex align-items-center justify-content-center px-4">
+                    <img
+                      src={item.logo}
+                      alt={item.name}
+                      className="img-fluid"
+                      style={{ maxHeight: '60px', maxWidth: '160px', objectFit: 'contain' }}
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : portalError ? (
+          <section className="py-4 border-top bg-white">
+            <div className="container text-center text-muted small">Sin información de eventos o alianzas disponible.</div>
+          </section>
+        ) : null}
       </main>
       <Footer />
     </>

@@ -55,9 +55,11 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
           {project.tipologia && (
             <span className="lb-proj-info text-muted small">{project.tipologia}</span>
           )}
-          <span className="lb-proj-price small fw-semibold">
-            Desde {project.precioDesde || 'UF 0'}
-          </span>
+          {project.precioDesde && (
+            <span className="lb-proj-price small fw-semibold">
+              Desde {project.precioDesde}
+            </span>
+          )}
         </div>
       </div>
       <div className="card-footer lb-proj-bottom d-flex align-items-center justify-content-end p-3 p-md-4">

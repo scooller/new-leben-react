@@ -16,9 +16,9 @@ export default function Alternatives({ data }) {
         if (!cancelled) setCards([])
         return
       }
-      const SUR_COMUNAS = ['PUERTO VARAS', 'VALDIVIA', 'PUERTO MONTT']
       const others = all.filter((p) => p.name !== data.excludeName)
-      const picks = others.filter((p) => SUR_COMUNAS.includes((p.comuna || '').trim().toUpperCase())).slice(0, 3)
+      const surProjects = others.filter((p) => String(p.zona || '').trim().toLowerCase() === 'sur')
+      const picks = (surProjects.length ? surProjects : others).slice(0, 3)
       setCards(picks.map(mapApiProject))
       setTitle('¿Buscas otras opciones?')
     })

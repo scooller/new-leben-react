@@ -6,25 +6,11 @@ import { HouseHeartIcon } from '../icons/house-heart.jsx'
 import { hover } from '../icons/animated-icon.jsx'
 import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
 
-const fallbackPhoto = `${import.meta.env.BASE_URL}images/inn/RAPC_EXT_Elevacioen-Tarde_Media16.jpg`
-const fallbackVideo = `${import.meta.env.BASE_URL}video/maria gracia.mp4`
-
-const resolveMedia = (url, fallback) => {
-  if (!url || typeof url !== 'string' || !url.trim()) return fallback
+const resolveMedia = (url) => {
+  if (!url || typeof url !== 'string' || !url.trim()) return null
   const trimmed = url.trim()
-  if (trimmed.startsWith('/storage/') || trimmed.startsWith('storage/')) return fallback
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed
   return resolveApiUrl(trimmed)
-}
-
-const defaultContent = {
-  title: 'María Gracia en',
-  titleHighlight: 'Leben',
-  text: 'La creadora de contenido y conductora María Gracia Subercaseaux visitó junto a su marido Waldemar Méndez nuestro proyecto INN en Puerto Varas y quedó maravillada con sus espacios interiores, terminaciones, diseño y la calidez de los ambientes. Una visita muy especial que nos permite mostrar cómo este edificio no solo propone departamentos frente al lago, sino una nueva forma de disfrutar el sur con sofisticación.',
-  photo: fallbackPhoto,
-  video: fallbackVideo,
-  buttonText: 'Ver proyecto INN',
-  buttonLink: '/proyectos/inn',
 }
 
 export default function ProjectOfMonthSection() {
@@ -50,14 +36,19 @@ export default function ProjectOfMonthSection() {
         return
       }
 
+      if (!newsConfig && !homeSection) {
+        setApiData(null)
+        return
+      }
+
       setApiData({
-        title: newsConfig?.title || homeSection?.title,
-        titleHighlight: newsConfig?.title_highlight || homeSection?.data?.title_highlight,
-        text: newsConfig?.description || newsConfig?.text || homeSection?.data?.description || homeSection?.data?.text,
-        photo_url: newsConfig?.photo_url || homeSection?.data?.photo_url,
-        video_url: newsConfig?.video_url || homeSection?.data?.video_url,
-        button_text: newsConfig?.button_text || homeSection?.data?.button_text,
-        button_link: newsConfig?.button_link || homeSection?.data?.button_link,
+        title: newsConfig?.title || homeSection?.title || '',
+        titleHighlight: newsConfig?.title_highlight || homeSection?.data?.title_highlight || '',
+        text: newsConfig?.description || newsConfig?.text || homeSection?.data?.description || homeSection?.data?.text || '',
+        photo_url: newsConfig?.photo_url || homeSection?.data?.photo_url || null,
+        video_url: newsConfig?.video_url || homeSection?.data?.video_url || null,
+        button_text: newsConfig?.button_text || homeSection?.data?.button_text || '',
+        button_link: newsConfig?.button_link || homeSection?.data?.button_link || '',
       })
     }).catch(() => {})
 
@@ -67,17 +58,16 @@ export default function ProjectOfMonthSection() {
   }, [])
 
   const content = useMemo(() => {
-    if (!isEnabled) return null
-    if (!apiData) return defaultContent
+    if (!isEnabled || !apiData || (!apiData.title && !apiData.text)) return null
 
     return {
-      title: apiData.title || defaultContent.title,
-      titleHighlight: apiData.titleHighlight || defaultContent.titleHighlight,
-      text: apiData.text || defaultContent.text,
-      photo: resolveMedia(apiData.photo_url, fallbackPhoto),
-      video: resolveMedia(apiData.video_url, fallbackVideo),
-      buttonText: apiData.button_text || defaultContent.buttonText,
-      buttonLink: apiData.button_link || defaultContent.buttonLink,
+      title: apiData.title,
+      titleHighlight: apiData.titleHighlight,
+      text: apiData.text,
+      photo: resolveMedia(apiData.photo_url),
+      video: resolveMedia(apiData.video_url),
+      buttonText: apiData.button_text,
+      buttonLink: apiData.button_link,
     }
   }, [isEnabled, apiData])
 

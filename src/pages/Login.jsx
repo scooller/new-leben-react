@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { login } from '../store/slices/authSlice.js'
+import { loginUser } from '../store/slices/authSlice.js'
 import { images } from '../data/content.js'
 import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { useBsTooltips } from '../hooks/useBsTooltips.js'
@@ -10,6 +10,7 @@ export default function Login() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const error = useSelector((s) => s.auth.error)
+  const loading = useSelector((s) => s.auth.loading)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,16 +20,7 @@ export default function Login() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    dispatch(login({ email, password }))
-    // Redirect handled by the `if (user)` check below on re-render
-  }
-
-  const fillDemo = (role) => {
-    const creds = role === 'comprador'
-      ? { email: 'comprador@demo.cl', password: 'demo123' }
-      : { email: 'broker@demo.cl', password: 'demo123' }
-    setEmail(creds.email)
-    setPassword(creds.password)
+    dispatch(loginUser({ email, password }))
   }
 
   // Redirect if login succeeds
@@ -91,26 +83,11 @@ export default function Login() {
             </button>
           </label>
 
-          <button type="submit" className="btn btn-success d-flex align-items-center justify-content-center gap-2 fw-semibold py-2">
-            Ingresar
+          <button type="submit" disabled={loading} className="btn btn-success d-flex align-items-center justify-content-center gap-2 fw-semibold py-2">
+            {loading ? 'Ingresando...' : 'Ingresar'}
             <ArrowRight size={18} />
           </button>
         </form>
-
-        <div className="lb-login__demo">
-          <p className="lb-login__demo-label">Accesos demo rápidos:</p>
-          <div className="lb-login__demo-buttons">
-            <button type="button" onClick={() => fillDemo('comprador')} className="btn btn-outline-success btn-sm">
-              Cliente
-            </button>
-            <button type="button" onClick={() => fillDemo('broker')} className="btn btn-outline-success btn-sm">
-              Broker
-            </button>
-          </div>
-          <p className="lb-login__demo-hint">
-            Clave demo: <code>demo123</code>
-          </p>
-        </div>
 
         <Link to="/" className="lb-login__back">← Volver al sitio</Link>
       </div>

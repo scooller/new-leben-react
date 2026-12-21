@@ -82,7 +82,7 @@ export default function RelatedProjects({ data, onCotizar }) {
           ubicacion: ORIENTACION_LABELS[p.orientacion] || p.orientacion,
           tipologia: formatPrograma(p.programa),
           superficie: formatMeters(p.superficie_util),
-          precio: formatPriceUF(p.precio_lista),
+          precio: formatPriceUF(p.precio_final) || formatPriceUF(p.precio_lista),
           _planta: p,
         })))
     })()
@@ -133,21 +133,23 @@ export default function RelatedProjects({ data, onCotizar }) {
                   <td className="d-none d-lg-table-cell">{row.ubicacion}</td>
                   <td className="d-none d-lg-table-cell">{row.tipologia}</td>
                   <td className="d-none d-lg-table-cell">{row.superficie}</td>
-                  <td className="d-none d-lg-table-cell">{row.precio}</td>
+                  <td className="d-none d-lg-table-cell">{row.precio || ''}</td>
                   <td>
-                    <button
-                      className="lb-proj-det-table-link btn btn-link text-decoration-none p-0 border-0"
-                      onClick={() => handleCotizar(row)}
-                    >
-                      Cotizar
-                      <img
-                        src={`${import.meta.env.BASE_URL}images/icons/arrow-right.svg`}
-                        alt=""
-                        width="14"
-                        height="14"
-                        loading="lazy"
-                      />
-                    </button>
+                    {row.precio && (
+                      <button
+                        className="lb-proj-det-table-link btn btn-link text-decoration-none p-0 border-0"
+                        onClick={() => handleCotizar(row)}
+                      >
+                        Cotizar
+                        <img
+                          src={`${import.meta.env.BASE_URL}images/icons/arrow-right.svg`}
+                          alt=""
+                          width="14"
+                          height="14"
+                          loading="lazy"
+                        />
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

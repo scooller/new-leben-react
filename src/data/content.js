@@ -60,32 +60,6 @@ export const diferenciadores = [
 export const searchFilters = {
   title1: 'Descubre',
   title2: ' nuestros proyectos',
-  filters: [
-    {
-      id: 'ubicacion',
-      label: 'Ubicación',
-      placeholder: 'Todas',
-      options: ['Santiago Centro', 'La Florida', 'Providencia', 'Las Condes'],
-    },
-    {
-      id: 'tipo',
-      label: 'Tipo',
-      placeholder: 'Todos',
-      options: ['1-2 Dormitorios', '2-3 Dormitorios'],
-    },
-    {
-      id: 'precio',
-      label: 'Precio UF',
-      placeholder: 'Todos',
-      options: ['Hasta 3.000 UF', '3.000-6.000 UF', '6.000+ UF'],
-    },
-    // {
-    //   id: 'estado',
-    //   label: 'Estado proyectos',
-    //   placeholder: 'Todos',
-    //   options: ['Inmediata'],
-    // },
-  ],
 }
 
 export const testimonials = {
@@ -137,14 +111,6 @@ export const projectOfMonthContent = {
 
 export const videosContent = {
   monthLabel: 'Proyecto destacado del mes',
-  countLabel: '06 Obras seleccionadas',
-  project: {
-    name: 'Edificio INN',
-    location: 'Puerto Varas, Chile',
-    price: '—',
-    mainImage: img('home/img1-main.jpg'),
-    sideImage: img('home/img1-right.jpg'),
-  },
   gallery: {
     title: 'Proyectos Leben',
     subtitle: 'Espacios que transforman la forma de vivir.',

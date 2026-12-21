@@ -98,30 +98,9 @@ export default function Diferenciadores() {
   const reduxFilters = useSelector((s) => s.filters)
   const isLoaded = useSelector((s) => s.ui.isLoaded)
 
-  const [comunaOptions, setComunaOptions] = useState([
-    'Independencia',
-    'La Florida',
-    'Providencia',
-    'Puerto Montt',
-    'Puerto Varas',
-    'Santiago',
-    'Valdivia',
-    'Ñuñoa',
-  ])
-
-  const [tipoOptions, setTipoOptions] = useState([
-    'Studio',
-    '1 Dorm',
-    '2 Dorm',
-    '3 Dorm',
-    '4+ Dorm',
-  ])
-
-  const [precioOptions, setPrecioOptions] = useState([
-    'Hasta 3.000 UF',
-    '3.000-5.000 UF',
-    '5.000+ UF',
-  ])
+  const [comunaOptions, setComunaOptions] = useState([])
+  const [tipoOptions, setTipoOptions] = useState([])
+  const [precioOptions, setPrecioOptions] = useState([])
 
   const sectionRef = useRef(null)
 

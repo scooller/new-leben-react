@@ -14,11 +14,29 @@ export function formatNumber(val, maxDecimals = 2) {
   })
 }
 
-/** Format UF price rounded without decimals as 'UF 3.129' or 'UF 0' */
+/** Parse a positive finite numeric price or return null */
+export function parseValidPrice(val) {
+  if (val === null || val === undefined || val === '') return null
+  const num = typeof val === 'number' ? val : Number(val)
+  if (!Number.isFinite(num) || num <= 0) return null
+  return num
+}
+
+const clpFormatter = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' })
+const ufFormatter = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 })
+
+/** Format CLP currency only when price exists and is > 0; otherwise null */
+export function formatPriceCLP(val) {
+  const num = parseValidPrice(val)
+  if (num === null) return null
+  return clpFormatter.format(num)
+}
+
+/** Format UF price rounded without decimals as 'UF 3.129'; returns null if invalid or <= 0 */
 export function formatPriceUF(val) {
-  const num = typeof val === 'number' ? val : parseFloat(val)
-  if (!num || isNaN(num)) return 'UF 0'
-  return `UF ${formatNumber(Math.round(num), 0)}`
+  const num = parseValidPrice(val)
+  if (num === null) return null
+  return `UF ${ufFormatter.format(Math.round(num))}`
 }
 
 /** Format surface in m² with up to 2 decimal places */
@@ -65,11 +83,8 @@ export function tipologiaSummary(tipologias) {
 
 /** Map raw API project → ProjectCard props */
 export function mapApiProject(p) {
-  const valid = (p.tipologias || []).filter((t) => t.programa && t.programa !== 'LOCAL' && t.tipo_producto !== 'LOCAL')
   const tipologia = tipologiaSummary(p.tipologias)
-  const minTip = valid.filter((t) => t.precio_desde).map((t) => t.precio_desde)
-  const desde = minTip.length ? Math.min(...minTip) : p.precio_desde
-  const precioDesde = desde ? formatPriceUF(desde) : 'UF 0'
+  const precioDesde = formatPriceUF(p.precio_desde)
   return {
     id: p.id,
     _raw: p,
@@ -241,9 +256,9 @@ export function matchTipologia(programa, filter) {
 
 /** Calculate dynamic UF price ranges based on actual project data */
 export function getDynamicPriceRanges(projects = []) {
-  const precios = (projects || []).map((p) => parseFloat(p.precio_desde)).filter((p) => p > 0)
+  const precios = (projects || []).map((p) => parseValidPrice(p.precio_desde)).filter((p) => p !== null)
   if (!precios.length) {
-    return ['Hasta 3.000 UF', '3.000-5.000 UF', '5.000+ UF']
+    return []
   }
   const min = Math.min(...precios)
   const max = Math.max(...precios)

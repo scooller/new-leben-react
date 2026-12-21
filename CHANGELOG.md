@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.3] - 2026-12-21
+
+### Fixed
+- `src/lib/projectUtils.js`, `src/components/ProjectCard.jsx`, `src/components/proyecto/Cotizador.jsx`, `src/components/proyecto/RelatedProjects.jsx`, `src/pages/ProyectoDetalle.jsx`:
+  - Eliminados todos los fallbacks de precio (`UF 0`, `UF -`) y cálculos cliente sobre `tipologias`; "Precio desde" consume exclusivamente `precio_desde` (`> 0`) del backend y unidades consumen `precio_final`/`precio_lista` (`> 0`). Si falta precio, se oculta y se bloquea acción de cotizar/reservar.
+- `src/pages/Invest.jsx`, `src/data/invest.js`, `src/components/sections/Diferenciadores.jsx`, `src/components/proyecto/Alternatives.jsx`, `src/components/sections/ProjectOfMonthSection.jsx`:
+  - Eliminados proyectos, comunas, rangos UF y contenido comercial hardcodeados; `Invest` consume `/api/v1/proyectos` y envía leads reales a `POST /api/v1/contact-submissions`.
+- `src/store/slices/authSlice.js`, `src/pages/Login.jsx`, `src/pages/Perfil.jsx`, `src/pages/PerfilBroker.jsx`, `src/pages/PerfilComprador.jsx`:
+  - Reemplazada autenticación mock (`mockUsers`) por `POST /api/v1/login` y `POST /api/v1/logout`; eliminados precios, gráficos, ventas, ranking y chat hardcodeados en perfiles.
+- `src/pages/Brokers.jsx`, `src/data/brokers.js`, `src/components/TrabajaForm.jsx`, `src/App.jsx`, `src/data/content.js`:
+  - Eliminados fallbacks estáticos de eventos/alianzas/KAM en Brokers, conectado `TrabajaForm` a `POST /api/v1/contact-submissions` (sin `setTimeout` simulado) y desmontado `ChatWidget` mock de producción.
+
+### Removed
+- Eliminados archivos mock/muertos: `src/data/users.js`, `src/data/projects.js` y `src/components/proyecto/CotizadorForm.jsx`.
+
 ## [0.14.2] - 2026-12-16
 
 ### Fixed

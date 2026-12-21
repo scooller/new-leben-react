@@ -2,7 +2,7 @@
 // Invest Page — from Figma "Invest" (node 2260:1044)
 // ============================================================
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -12,6 +12,8 @@ import Footer from '../components/layout/Footer.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { investData as data } from '../data/invest.js'
+import { apiFetch } from '../lib/apiFetch.js'
+import { mapApiProject, formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import { useSeo } from '../hooks/useSeo.js'
 
@@ -39,6 +41,9 @@ export default function Invest() {
 
   const [activeFilter, setActiveFilter] = useState('SANTIAGO')
   const [openFaqIndex, setOpenFaqIndex] = useState(0)
+  const [apiProjects, setApiProjects] = useState(null)
+  const [projectsLoading, setProjectsLoading] = useState(true)
+  const [projectsError, setProjectsError] = useState(null)
   const [formData, setFormData] = useState({
     nombre: '',
     apellido: '',
@@ -49,11 +54,30 @@ export default function Invest() {
     comuna: '',
     proyecto: '',
   })
+  const [formSubmitting, setFormSubmitting] = useState(false)
   const [formSubmitted, setFormSubmitted] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState(null)
   const [formError, setFormError] = useState('')
 
   const heroBgRef = useRef(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setProjectsLoading(true)
+    apiFetch('/api/v1/proyectos?perPage=100').then(({ data: rows, error }) => {
+      if (cancelled) return
+      if (error || !Array.isArray(rows)) {
+        setApiProjects(null)
+        setProjectsError(error || 'No se pudieron cargar los proyectos.')
+        setProjectsLoading(false)
+        return
+      }
+      setApiProjects(rows)
+      setProjectsError(null)
+      setProjectsLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -82,7 +106,7 @@ export default function Invest() {
     if (formError) setFormError('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (!validateRut(formData.rut)) {
@@ -106,14 +130,62 @@ export default function Invest() {
     }
 
     setFormError('')
+    setFormSubmitting(true)
+    const { error } = await apiFetch('/api/v1/contact-submissions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        channel: 'invest',
+        fields: {
+          name: formData.nombre,
+          apellido: formData.apellido,
+          rut: formData.rut,
+          email: formData.email,
+          phone: `+56${formData.telefono}`,
+          rango_renta: formData.renta,
+          comuna: formData.comuna,
+          proyecto: formData.proyecto,
+        },
+        turnstile_token: turnstileToken,
+      }),
+    })
+    setFormSubmitting(false)
+
+    if (error) {
+      setFormError('No pudimos enviar tu solicitud en este momento. Intenta nuevamente.')
+      return
+    }
+
     setFormSubmitted(true)
-    setTimeout(() => setFormSubmitted(false), 5000)
   }
 
-  const filteredProjects =
-    activeFilter === 'TODOS'
-      ? data.projects.items
-      : data.projects.items.filter((p) => p.region === activeFilter)
+  const communeOptions = useMemo(() => {
+    if (!Array.isArray(apiProjects)) return []
+    return [...new Set(apiProjects.map((p) => formatComuna((p.comuna || '').trim())).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'es'))
+  }, [apiProjects])
+
+  const projectOptions = useMemo(() => {
+    if (!Array.isArray(apiProjects)) return []
+    return sortProjectsByCustomOrder(apiProjects).map((p) => p.name).filter(Boolean)
+  }, [apiProjects])
+
+  const filteredProjects = useMemo(() => {
+    if (!Array.isArray(apiProjects)) return []
+    const mapped = sortProjectsByCustomOrder(apiProjects).map((raw) => {
+      const card = mapApiProject(raw)
+      const isSantiago = String(raw.zona || raw.region || '').toLowerCase().includes('santiago')
+        || String(raw.zona || raw.region || '').toLowerCase().includes('metropolitana')
+      return {
+        ...card,
+        regionGroup: isSantiago ? 'SANTIAGO' : 'REGIONES',
+        href: `/proyectos/${card.slug}`,
+      }
+    })
+    return activeFilter === 'TODOS'
+      ? mapped
+      : mapped.filter((p) => p.regionGroup === activeFilter)
+  }, [apiProjects, activeFilter])
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex((prev) => (prev === idx ? null : idx))
@@ -336,8 +408,8 @@ export default function Invest() {
                       required
                     >
                       <option value="">Comuna donde quieres invertir</option>
-                      {data.leadForm.communes.map((c, i) => (
-                        <option key={i} value={c}>
+                      {communeOptions.map((c) => (
+                        <option key={c} value={c}>
                           {c}
                         </option>
                       ))}
@@ -354,8 +426,8 @@ export default function Invest() {
                       required
                     >
                       <option value="">Proyecto</option>
-                      {data.leadForm.projects.map((p, i) => (
-                        <option key={i} value={p}>
+                      {projectOptions.map((p) => (
+                        <option key={p} value={p}>
                           {p}
                         </option>
                       ))}
@@ -372,8 +444,8 @@ export default function Invest() {
                   </div>
 
                   <div className="col-md-4 d-flex align-items-end">
-                    <button type="submit" className="btn btn-danger w-100 fw-bold py-2 rounded-2 shadow-sm">
-                      {data.leadForm.submitText}
+                    <button type="submit" disabled={formSubmitting} className="btn btn-danger w-100 fw-bold py-2 rounded-2 shadow-sm">
+                      {formSubmitting ? 'Enviando...' : data.leadForm.submitText}
                     </button>
                   </div>
                 </div>
@@ -442,43 +514,60 @@ export default function Invest() {
               </div>
             </div>
 
-            <div className="row g-4 mt-1">
-              {filteredProjects.map((p, i) => {
-                const isBlanco = p.tag.toLowerCase().includes('blanco')
-                return (
-                  <div key={p.id} className="col-md-6 col-lg-3">
-                    <ScrollAnim animation="fade-up" delay={0.08 * i} className="card h-100 border-0 rounded-3 overflow-hidden shadow-sm lb-invest-card">
-                      <div className="lb-invest-card__image-container">
-                        <img src={p.image} alt={p.title} className="lb-invest-card__image" />
-                      </div>
+            {projectsLoading ? (
+              <p className="text-center text-muted py-4">Cargando proyectos...</p>
+            ) : projectsError ? (
+              <p className="text-center text-danger py-4">No se pudieron cargar los proyectos disponibles.</p>
+            ) : filteredProjects.length === 0 ? (
+              <p className="text-center text-muted py-4">Sin proyectos disponibles para esta zona.</p>
+            ) : (
+              <div className="row g-4 mt-1">
+                {filteredProjects.map((p, i) => {
+                  const tag = p.entrega || ''
+                  const isBlanco = tag.toLowerCase().includes('blanco')
+                  return (
+                    <div key={p.id || p.slug} className="col-md-6 col-lg-3">
+                      <ScrollAnim animation="fade-up" delay={0.08 * i} className="card h-100 border-0 rounded-3 overflow-hidden shadow-sm lb-invest-card">
+                        {p.image && (
+                          <div className="lb-invest-card__image-container">
+                            <img src={p.image} alt={p.name} className="lb-invest-card__image" />
+                          </div>
+                        )}
 
-                      <div
-                        className={`badge rounded-0 py-2 w-100 text-center fw-semibold text-white ${isBlanco ? 'bg-secondary' : 'bg-danger'}`}
-                      >
-                        {p.tag}
-                      </div>
+                        {tag && (
+                          <div
+                            className={`badge rounded-0 py-2 w-100 text-center fw-semibold text-white ${isBlanco ? 'bg-secondary' : 'bg-danger'}`}
+                          >
+                            {tag}
+                          </div>
+                        )}
 
-                      <div className="card-body p-3 d-flex flex-column">
-                        <h3 className="card-title h6 fw-semibold text-dark mb-1">{p.title}</h3>
-                        <p className="text-muted small d-flex align-items-center mb-1">
-                          <MapPin size={13} className="me-1 text-danger flex-shrink-0" />
-                          <span>{p.location}</span>
-                        </p>
-                        <p className="small text-secondary mb-2">{p.typology}</p>
-                        <div className="h5 fw-bold text-dark mt-auto mb-0">{p.price}</div>
-                      </div>
+                        <div className="card-body p-3 d-flex flex-column">
+                          <h3 className="card-title h6 fw-semibold text-dark mb-1">{p.name}</h3>
+                          {(p.location || p.comuna) && (
+                            <p className="text-muted small d-flex align-items-center mb-1">
+                              <MapPin size={13} className="me-1 text-danger flex-shrink-0" />
+                              <span>{p.location || p.comuna}</span>
+                            </p>
+                          )}
+                          {p.tipologia && <p className="small text-secondary mb-2">{p.tipologia}</p>}
+                          {p.precioDesde && (
+                            <div className="h5 fw-bold text-dark mt-auto mb-0">Desde {p.precioDesde}</div>
+                          )}
+                        </div>
 
-                      <div className="card-footer bg-transparent border-top p-3">
-                        <Link to={p.href} className="d-flex align-items-center justify-content-between text-decoration-none text-dark fw-semibold small lb-invest-card__action-link">
-                          <span>Conocer proyecto</span>
-                          <ArrowRight size={14} />
-                        </Link>
-                      </div>
-                    </ScrollAnim>
-                  </div>
-                )
-              })}
-            </div>
+                        <div className="card-footer bg-transparent border-top p-3">
+                          <Link to={p.href} className="d-flex align-items-center justify-content-between text-decoration-none text-dark fw-semibold small lb-invest-card__action-link">
+                            <span>Conocer proyecto</span>
+                            <ArrowRight size={14} />
+                          </Link>
+                        </div>
+                      </ScrollAnim>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         </section>
 

@@ -9,6 +9,7 @@ import {
   Briefcase,
 } from 'lucide-react'
 import Turnstile from './common/Turnstile.jsx'
+import { apiFetch } from '../lib/apiFetch.js'
 import {
   CHILE_REGIONS,
   formatRut,
@@ -113,7 +114,7 @@ export default function TrabajaForm() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     // Required fields check
@@ -175,11 +176,36 @@ export default function TrabajaForm() {
     setErrorMessage('')
     setIsSubmitting(true)
 
-    // Simulate submission / hook to API
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setIsSubmitted(true)
-    }, 1000)
+    const { error } = await apiFetch('/api/v1/contact-submissions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        channel: 'trabaja',
+        fields: {
+          name: formData.nombre,
+          apellido: formData.apellido,
+          rut: formData.rut,
+          phone: `+56${formData.telefono}`,
+          email: formData.email,
+          region: formData.regiondedomicilio,
+          titulo: formData.tituloprofesionaltecnico,
+          ultimo_cargo: formData.ultimocargodesempenado,
+          ultima_empresa: formData.ultimaempresa,
+          experiencia: formData.experiencia,
+          linkedin: formData.linkedin,
+          cv_filename: formData.cargarcv?.name || '',
+          message: formData.brevesintesisdetuexperiencialaboral,
+        },
+        turnstile_token: turnstileToken,
+      }),
+    })
+
+    setIsSubmitting(false)
+    if (error) {
+      setErrorMessage('No pudimos enviar tu postulación en este momento. Intenta nuevamente.')
+      return
+    }
+    setIsSubmitted(true)
   }
 
   const handleReset = () => {

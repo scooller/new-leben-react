@@ -48,7 +48,7 @@ import {
   WarehouseWavesIcon,
 } from '../components/icons/amenities.jsx'
 import { apiFetch } from '../lib/apiFetch.js'
-import { formatPriceUF } from '../lib/projectUtils.js'
+import { formatPriceUF, parseValidPrice } from '../lib/projectUtils.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { resolveUrl } from '../lib/resolveUrl.js'
 import PageLoader from '../components/PageLoader.jsx'
@@ -366,7 +366,9 @@ export default function ProyectoDetalle() {
   // --- METADATOS Y SCHEMA DINÁMICOS (SEO) ---
   const projectName = currentProject?.name || projectContent?.name || (cleanSlug ? cleanSlug.toUpperCase() : 'Proyecto')
   const comuna = currentProject?.comuna || projectContent?.comuna || ''
-  const precioDesde = currentProject?.precio_desde ? `Desde UF ${currentProject.precio_desde}` : ''
+  const precioDesdeNum = parseValidPrice(currentProject?.precio_desde)
+  const precioDesdeFormatted = formatPriceUF(precioDesdeNum)
+  const precioDesde = precioDesdeFormatted ? `Desde ${precioDesdeFormatted}` : ''
   const seoTitle = selectedPlanta
     ? `Planta ${selectedPlanta.name || ''} — Edificio ${projectName}${comuna ? ` en ${comuna}` : ''}`
     : `Edificio ${projectName}${comuna ? ` en ${comuna}` : ''} — Departamentos en Venta`
@@ -402,17 +404,17 @@ export default function ProyectoDetalle() {
         addressCountry: 'CL',
         streetAddress: currentProject?.direccion || undefined,
       },
-      ...(currentProject?.precio_desde ? {
+      ...(precioDesdeNum !== null ? {
         offers: {
           '@type': 'AggregateOffer',
           priceCurrency: 'CLF',
-          lowPrice: currentProject.precio_desde,
+          lowPrice: precioDesdeNum,
           offerCount: currentProject?.total_unidades || undefined,
           availability: 'https://schema.org/InStock',
         },
       } : {}),
     }
-  }, [currentProject, projectContent, projectName, seoDesc, cleanSlug, seoImage, comuna])
+  }, [currentProject, projectContent, projectName, seoDesc, cleanSlug, seoImage, comuna, precioDesdeNum])
 
   useSeo({
     title: seoTitle,
@@ -481,12 +483,11 @@ export default function ProyectoDetalle() {
   // Barra de especificaciones técnicas (INFO)
   const infoList = useMemo(() => {
     const raw = projectContent?.technical_info?.length ? projectContent.technical_info : []
-    const precio = currentProject?.precio_desde
-      ? formatPriceUF(currentProject.precio_desde)
-      : null
-    if (!precio) return raw
-    return raw.map((item) => (item.id === 'precio' ? { ...item, value: precio } : item))
-  }, [projectContent, currentProject])
+    if (!precioDesdeFormatted) {
+      return raw.filter((item) => item.id !== 'precio')
+    }
+    return raw.map((item) => (item.id === 'precio' ? { ...item, value: precioDesdeFormatted } : item))
+  }, [projectContent, precioDesdeFormatted])
 
   // 1. Proyecto
   const [activeSlide, setActiveSlide] = useState(0)
