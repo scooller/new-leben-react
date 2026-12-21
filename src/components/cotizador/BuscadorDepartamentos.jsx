@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { MapPin, Building2, Home, Compass, Search, ChevronDown, Check, ArrowRightLeft } from 'lucide-react'
-import { sortProjectsByCustomOrder, ORIENTACION_LABELS, filterProjectsByCategory } from '../../lib/projectUtils.js'
+import { sortProjectsByCustomOrder, ORIENTACION_LABELS, filterProjectsByCategory, formatComuna } from '../../lib/projectUtils.js'
 
 const CATEGORY_TABS = [
   { id: 'todos', label: 'Departamentos' },
@@ -48,7 +48,7 @@ export default function BuscadorDepartamentos({
   const [activeCategory, setActiveCategory] = useState(() => initialFilters.categoria || initialFilters.tab || 'todos')
   const [intentPill, setIntentPill] = useState('todos')
   const resolveFirst = (val) => Array.isArray(val) ? (val[0] || '') : (val || '')
-  const [comuna, setComuna] = useState(() => resolveFirst(initialFilters.comuna))
+  const [comuna, setComuna] = useState(() => formatComuna(resolveFirst(initialFilters.comuna)))
   const [proyecto, setProyecto] = useState(initialFilters.proyecto || '')
   const [dormitorios, setDormitorios] = useState(() => normalizeDormValue(resolveFirst(initialFilters.tipologia)) || '')
   const [orientacion, setOrientacion] = useState(initialFilters.orientacion || '')
@@ -57,7 +57,7 @@ export default function BuscadorDepartamentos({
   const formRef = useRef(null)
 
   useEffect(() => {
-    if (initialFilters.comuna !== undefined) setComuna(resolveFirst(initialFilters.comuna))
+    if (initialFilters.comuna !== undefined) setComuna(formatComuna(resolveFirst(initialFilters.comuna)))
     if (initialFilters.proyecto !== undefined) setProyecto(initialFilters.proyecto || '')
     if (initialFilters.tipologia !== undefined) setDormitorios(normalizeDormValue(resolveFirst(initialFilters.tipologia)) || '')
     if (initialFilters.orientacion !== undefined) setOrientacion(initialFilters.orientacion || '')
@@ -85,7 +85,7 @@ export default function BuscadorDepartamentos({
   const comunasWithCount = useMemo(() => {
     const counts = {}
     filteredProjectsByIntent.forEach((p) => {
-      const c = (p.comuna || 'Otros').trim()
+      const c = formatComuna((p.comuna || 'Otros').trim())
       counts[c] = (counts[c] || 0) + 1
     })
     return Object.entries(counts)
@@ -148,7 +148,7 @@ export default function BuscadorDepartamentos({
     if (selectedProject) {
       const pObj = projects.find((p) => p.name === selectedProject)
       if (pObj?.comuna && !comuna) {
-        setComuna(pObj.comuna.trim())
+        setComuna(formatComuna(pObj.comuna.trim()))
       }
     }
     setOpenDropdown(null)
@@ -230,7 +230,7 @@ export default function BuscadorDepartamentos({
                   <MapPin size={22} className="text-danger" />
                 </div>
                 <div className="lb-buscador-route-text">
-                  <span className="lb-buscador-route-label">Comuna / Ubicación</span>
+                  <span className="lb-buscador-route-label">Comuna</span>
                   <span className={`lb-buscador-route-value ${!comuna ? 'is-placeholder' : ''}`}>
                     {comuna || 'Ingresa una comuna'}
                   </span>
@@ -426,7 +426,7 @@ export default function BuscadorDepartamentos({
 
       {/* 3. Comunas frecuentes */}
       {popularComunas.length > 0 && (
-        <div className="lb-buscador-search-quick">
+        <div className="lb-buscador-search-quick d-none">
           <span className="lb-buscador-quick-label">Comunas frecuentes:</span>
           <div className="lb-buscador-quick-chips">
             {popularComunas.map((cName) => (

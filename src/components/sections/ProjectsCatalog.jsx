@@ -5,7 +5,7 @@ import ScrollAnim from '../ScrollAnim.jsx'
 import ProjectCard from '../ProjectCard.jsx'
 import ProjectCardSkeleton from '../ProjectCardSkeleton.jsx'
 import { apiFetch } from '../../lib/apiFetch.js'
-import { groupByComuna, mapApiProject, sortProjectsByCustomOrder, matchTipologia, matchPrecio, matchComuna, filterProjectsByCategory, getDynamicPriceRanges } from '../../lib/projectUtils.js'
+import { groupByComuna, mapApiProject, sortProjectsByCustomOrder, matchTipologia, matchPrecio, matchComuna, formatComuna, filterProjectsByCategory, getDynamicPriceRanges } from '../../lib/projectUtils.js'
 import SplitTitle from '../SplitTitle.jsx'
 
 /** Fetch raw projects from API when not supplied by parent */
@@ -53,13 +53,13 @@ function useDynamicFilters(rawProjects, activeZone) {
   return useMemo(() => {
     if (!rawProjects) return []
     const scoped = activeZone ? rawProjects.filter((p) => getProjectZone(p) === activeZone) : rawProjects
-    const comunas = [...new Set(scoped.map((p) => (p.comuna || 'Otros').trim()))].sort()
+    const comunas = [...new Set(scoped.map((p) => formatComuna((p.comuna || 'Otros').trim())))].sort((a, b) => a.localeCompare(b, 'es'))
     const tipologias = [...new Set(
       scoped.flatMap((p) => (p.tipologias || []).map((t) => t.programa).filter((t) => t && t !== 'LOCAL'))
     )].sort()
     const rangos = getDynamicPriceRanges(scoped)
     return [
-      { id: 'ubicacion', label: 'Ubicación', options: comunas },
+      { id: 'comuna', label: 'Comuna', options: comunas },
       { id: 'tipo', label: 'Tipología', options: tipologias },
       { id: 'precio', label: 'Precio UF', options: rangos },
     ]
@@ -145,6 +145,7 @@ export default function ProjectsCatalog({
                 const next = new URLSearchParams(searchParams)
                 next.delete('region')
                 next.delete('ubicacion')
+                next.delete('comuna')
                 if (e.target.value) next.set('zona', e.target.value)
                 else next.delete('zona')
                 setSearchParams(next)
@@ -155,25 +156,31 @@ export default function ProjectsCatalog({
                 <option key={z.value} value={z.value}>{z.label}</option>
               ))}
             </select>
-            {dynamicFilters.map((f) => (
-              <select
-                key={f.id}
-                className="form-select form-select-sm border-0 bg-transparent w-auto"
-                aria-label={f.label}
-                value={searchParams.get(f.id) || ''}
-                onChange={(e) => {
-                  const next = new URLSearchParams(searchParams)
-                  if (e.target.value) next.set(f.id, e.target.value)
-                  else next.delete(f.id)
-                  setSearchParams(next)
-                }}
-              >
-                <option value="">{f.label}</option>
-                {f.options.map((opt) => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
-              </select>
-            ))}
+            {dynamicFilters.map((f) => {
+              const currentVal = f.id === 'comuna'
+                ? formatComuna(searchParams.get('comuna') || searchParams.get('ubicacion') || '')
+                : (searchParams.get(f.id) || '')
+              return (
+                <select
+                  key={f.id}
+                  className="form-select form-select-sm border-0 bg-transparent w-auto"
+                  aria-label={f.label}
+                  value={currentVal}
+                  onChange={(e) => {
+                    const next = new URLSearchParams(searchParams)
+                    if (f.id === 'comuna') next.delete('ubicacion')
+                    if (e.target.value) next.set(f.id, e.target.value)
+                    else next.delete(f.id)
+                    setSearchParams(next)
+                  }}
+                >
+                  <option value="">{f.label}</option>
+                  {f.options.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              )
+            })}
           </div>
 
           {hasFilters && (
