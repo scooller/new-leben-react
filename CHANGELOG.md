@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-12-21
+
+### Changed
+- `src/components/sections/CTASection.jsx`:
+  - Convertida sección `.lb-cta` en carrusel Bootstrap 5 alimentado desde `/api/v1/pages/home` (`banner_cta.data.items`) con soporte de imagen desktop + mobile (`<picture>`), enlace opcional (externo en nueva pestaña o interno con React Router), skeleton de carga y autoplay con pausa al hover.
+
 ## [0.16.2] - 2026-12-21
 
 ### Added
