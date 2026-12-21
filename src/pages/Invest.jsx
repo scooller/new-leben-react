@@ -30,37 +30,35 @@ function mergeInvestContent(apiPage) {
   )
 
   const heroSec = byKey.hero
-  const heroTexts = heroSec?.data?.texts || {}
   const statsItems = byKey.stats?.data?.items
   const vpSec = byKey.value_prop
-  const vpTexts = vpSec?.data?.texts || {}
   const vpItems = vpSec?.data?.items
   const formSec = byKey.lead_form
-  const formTexts = formSec?.data?.texts || {}
   const advSec = byKey.advisory
   const advItems = advSec?.data?.items
   const smartSec = byKey.smart_banner
-  const smartTexts = smartSec?.data?.texts || {}
   const procSec = byKey.process
   const procItems = procSec?.data?.items
 
   return {
     hero: {
       title: heroSec?.title || fallbackData.hero.title,
-      titleItalic: heroTexts.title_italic || fallbackData.hero.titleItalic,
-      subtitle: heroSec?.subtitle || fallbackData.hero.subtitle,
-      ctaText: heroTexts.cta_text || fallbackData.hero.ctaText,
-      ctaHref: heroTexts.cta_href || fallbackData.hero.ctaHref,
-      secondaryCtaText: heroTexts.secondary_cta_text || fallbackData.hero.secondaryCtaText,
-      secondaryCtaHref: heroTexts.secondary_cta_href || fallbackData.hero.secondaryCtaHref,
+      titleItalic: heroSec?.subtitle || fallbackData.hero.titleItalic,
+      contentHtml: heroSec?.content || null,
+      subtitle: fallbackData.hero.subtitle,
+      ctaText: heroSec?.data?.cta_text || fallbackData.hero.ctaText,
+      ctaHref: heroSec?.data?.cta_href || fallbackData.hero.ctaHref,
+      secondaryCtaText: fallbackData.hero.secondaryCtaText,
+      secondaryCtaHref: fallbackData.hero.secondaryCtaHref,
       backgroundImage: fallbackData.hero.backgroundImage,
     },
     stats: Array.isArray(statsItems) && statsItems.length > 0 ? statsItems : fallbackData.stats,
     valueProp: {
       eyebrow: vpSec?.eyebrow || fallbackData.valueProp.eyebrow,
       title: vpSec?.title || fallbackData.valueProp.title,
+      contentHtml: vpSec?.content || null,
       description: vpSec?.subtitle || fallbackData.valueProp.description,
-      prompt: vpTexts.prompt || fallbackData.valueProp.prompt,
+      prompt: fallbackData.valueProp.prompt,
       image: fallbackData.valueProp.image,
       items: Array.isArray(vpItems) && vpItems.length > 0 ? vpItems : fallbackData.valueProp.items,
     },
@@ -68,11 +66,12 @@ function mergeInvestContent(apiPage) {
       ...fallbackData.leadForm,
       title: formSec?.title || fallbackData.leadForm.title,
       subtitle: formSec?.subtitle || fallbackData.leadForm.subtitle,
-      submitText: formTexts.submit_text || fallbackData.leadForm.submitText,
+      submitText: formSec?.data?.cta_text || fallbackData.leadForm.submitText,
     },
     advisory: {
       eyebrow: advSec?.eyebrow || fallbackData.advisory.eyebrow,
       title: advSec?.title || fallbackData.advisory.title,
+      contentHtml: advSec?.content || null,
       description: advSec?.subtitle || fallbackData.advisory.description,
       image: fallbackData.advisory.image,
       cards: Array.isArray(advItems) && advItems.length > 0 ? advItems : fallbackData.advisory.cards,
@@ -80,9 +79,10 @@ function mergeInvestContent(apiPage) {
     smartBanner: {
       eyebrow: smartSec?.eyebrow || fallbackData.smartBanner.eyebrow,
       title: smartSec?.title || fallbackData.smartBanner.title,
-      disclaimer: smartTexts.disclaimer || fallbackData.smartBanner.disclaimer,
+      contentHtml: smartSec?.content || null,
+      disclaimer: fallbackData.smartBanner.disclaimer,
       description: smartSec?.subtitle || fallbackData.smartBanner.description,
-      ctaText: smartTexts.cta_text || fallbackData.smartBanner.ctaText,
+      ctaText: smartSec?.data?.cta_text || fallbackData.smartBanner.ctaText,
       image: fallbackData.smartBanner.image,
     },
     process: {
@@ -372,9 +372,17 @@ export default function Invest() {
               </ScrollAnim>
 
               <ScrollAnim animation="fade-up" delay={0.2}>
-                <p className="text-white text-opacity-90 mb-4" style={{ whiteSpace: 'pre-line', maxWidth: '520px' }}>
-                  {data.hero.subtitle}
-                </p>
+                {data.hero.contentHtml ? (
+                  <div
+                    className="text-white text-opacity-90 mb-4"
+                    style={{ maxWidth: '520px' }}
+                    dangerouslySetInnerHTML={{ __html: data.hero.contentHtml }}
+                  />
+                ) : (
+                  <p className="text-white text-opacity-90 mb-4" style={{ whiteSpace: 'pre-line', maxWidth: '520px' }}>
+                    {data.hero.subtitle}
+                  </p>
+                )}
               </ScrollAnim>
 
               <ScrollAnim animation="fade-up" delay={0.3}>
@@ -424,8 +432,17 @@ export default function Invest() {
                     className="h2 fw-semibold text-dark mb-3"
                     dangerouslySetInnerHTML={{ __html: data.valueProp.title }}
                   />
-                  <p className="text-secondary mb-3">{data.valueProp.description}</p>
-                  <p className="fw-semibold text-dark mb-4">{data.valueProp.prompt}</p>
+                  {data.valueProp.contentHtml ? (
+                    <div
+                      className="text-secondary mb-4"
+                      dangerouslySetInnerHTML={{ __html: data.valueProp.contentHtml }}
+                    />
+                  ) : (
+                    <>
+                      <p className="text-secondary mb-3">{data.valueProp.description}</p>
+                      <p className="fw-semibold text-dark mb-4">{data.valueProp.prompt}</p>
+                    </>
+                  )}
 
                   <div className="d-flex flex-column gap-3">
                     {data.valueProp.items.map((item, i) => (
@@ -669,7 +686,14 @@ export default function Invest() {
                 <ScrollAnim animation="fade-up" delay={0.15}>
                   <p className="lb-invest-eyebrow">{data.advisory.eyebrow}</p>
                   <h2 className="h2 fw-semibold text-dark mb-3">{data.advisory.title}</h2>
-                  <p className="text-secondary mb-4">{data.advisory.description}</p>
+                  {data.advisory.contentHtml ? (
+                    <div
+                      className="text-secondary mb-4"
+                      dangerouslySetInnerHTML={{ __html: data.advisory.contentHtml }}
+                    />
+                  ) : (
+                    <p className="text-secondary mb-4">{data.advisory.description}</p>
+                  )}
 
                   <div className="d-flex flex-column gap-3">
                     {data.advisory.cards.map((c, i) => (
@@ -679,7 +703,10 @@ export default function Invest() {
                         </div>
                         <div>
                           <h3 className="h6 fw-semibold text-dark mb-1">{c.title}</h3>
-                          <p className="small text-muted mb-0">{c.description}</p>
+                          <div
+                            className="small text-muted mb-0"
+                            dangerouslySetInnerHTML={{ __html: c.description || '' }}
+                          />
                         </div>
                       </div>
                     ))}
@@ -711,10 +738,19 @@ export default function Invest() {
                     className="display-6 fw-medium text-white mb-3"
                     dangerouslySetInnerHTML={{ __html: data.smartBanner.title }}
                   />
-                  <p className="small text-white text-opacity-75 mb-3" style={{ fontSize: '0.75rem' }}>
-                    {data.smartBanner.disclaimer}
-                  </p>
-                  <p className="text-white text-opacity-90 mb-4">{data.smartBanner.description}</p>
+                  {data.smartBanner.contentHtml ? (
+                    <div
+                      className="text-white text-opacity-90 mb-4"
+                      dangerouslySetInnerHTML={{ __html: data.smartBanner.contentHtml }}
+                    />
+                  ) : (
+                    <>
+                      <p className="small text-white text-opacity-75 mb-3" style={{ fontSize: '0.75rem' }}>
+                        {data.smartBanner.disclaimer}
+                      </p>
+                      <p className="text-white text-opacity-90 mb-4">{data.smartBanner.description}</p>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={openAdvisorsModal}
@@ -759,7 +795,10 @@ export default function Invest() {
 
                   <div className="card-body px-4 pt-4 pb-4 mt-2">
                     <h3 className="card-title h5 fw-bold text-dark mb-2">{st.title}</h3>
-                    <p className="card-text small text-secondary mb-0">{st.description}</p>
+                    <div
+                      className="card-text small text-secondary mb-0"
+                      dangerouslySetInnerHTML={{ __html: st.description || '' }}
+                    />
                   </div>
                 </ScrollAnim>
               ))}
