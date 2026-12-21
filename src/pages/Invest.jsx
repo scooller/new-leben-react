@@ -23,8 +23,41 @@ import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } fro
 
 gsap.registerPlugin(ScrollTrigger)
 
-function mergeInvestContent(apiPage) {
-  if (!apiPage || !Array.isArray(apiPage.sections)) return fallbackData
+const cleanHtml = (html) => {
+  if (!html || typeof html !== 'string') return null
+  const text = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+  return text ? html : null
+}
+
+function mergeInvestContent(apiPage, pageLoaded) {
+  if (!apiPage || !Array.isArray(apiPage.sections)) {
+    return {
+      ...fallbackData,
+      hero: {
+        ...fallbackData.hero,
+        backgroundImage: pageLoaded ? fallbackData.hero.backgroundImage : null,
+      },
+      valueProp: {
+        ...fallbackData.valueProp,
+        image: pageLoaded ? fallbackData.valueProp.image : null,
+      },
+      advisory: {
+        ...fallbackData.advisory,
+        image: pageLoaded ? fallbackData.advisory.image : null,
+      },
+      smartBanner: {
+        ...fallbackData.smartBanner,
+        image: pageLoaded ? fallbackData.smartBanner.image : null,
+      },
+      process: {
+        ...fallbackData.process,
+        steps: fallbackData.process.steps.map((s) => ({
+          ...s,
+          image: pageLoaded ? s.image : null,
+        })),
+      },
+    }
+  }
 
   const byKey = Object.fromEntries(
     apiPage.sections.filter((s) => s.is_active !== false).map((s) => [s.key, s])
@@ -41,28 +74,38 @@ function mergeInvestContent(apiPage) {
   const procSec = byKey.process
   const procItems = procSec?.data?.items
 
+  const heroContent = cleanHtml(heroSec?.content)
+  const vpContent = cleanHtml(vpSec?.content)
+  const advContent = cleanHtml(advSec?.content)
+  const smartContent = cleanHtml(smartSec?.content)
+
+  const resolveImg = (apiUrl, fallbackUrl) => {
+    if (!pageLoaded) return null
+    return apiUrl ? resolveApiUrl(apiUrl) : fallbackUrl
+  }
+
   return {
     hero: {
       title: heroSec?.title || fallbackData.hero.title,
-      titleItalic: heroSec?.subtitle || fallbackData.hero.titleItalic,
-      contentHtml: heroSec?.content || null,
+      titleItalic: heroSec?.subtitle && heroSec.subtitle !== fallbackData.hero.subtitle
+        ? heroSec.subtitle
+        : fallbackData.hero.titleItalic,
+      contentHtml: heroContent,
       subtitle: fallbackData.hero.subtitle,
       ctaText: heroSec?.data?.cta_text || fallbackData.hero.ctaText,
       ctaHref: heroSec?.data?.cta_href || fallbackData.hero.ctaHref,
       secondaryCtaText: fallbackData.hero.secondaryCtaText,
       secondaryCtaHref: fallbackData.hero.secondaryCtaHref,
-      backgroundImage: apiPage.hero?.image_url
-        ? resolveApiUrl(apiPage.hero.image_url)
-        : fallbackData.hero.backgroundImage,
+      backgroundImage: resolveImg(apiPage.hero?.image_url, fallbackData.hero.backgroundImage),
     },
     stats: Array.isArray(statsItems) && statsItems.length > 0 ? statsItems : fallbackData.stats,
     valueProp: {
       eyebrow: vpSec?.eyebrow || fallbackData.valueProp.eyebrow,
       title: vpSec?.title || fallbackData.valueProp.title,
-      contentHtml: vpSec?.content || null,
+      contentHtml: vpContent,
       description: vpSec?.subtitle || fallbackData.valueProp.description,
       prompt: fallbackData.valueProp.prompt,
-      image: fallbackData.valueProp.image,
+      image: resolveImg(vpSec?.data?.image_url, fallbackData.valueProp.image),
       items: Array.isArray(vpItems) && vpItems.length > 0 ? vpItems : fallbackData.valueProp.items,
     },
     leadForm: {
@@ -74,19 +117,19 @@ function mergeInvestContent(apiPage) {
     advisory: {
       eyebrow: advSec?.eyebrow || fallbackData.advisory.eyebrow,
       title: advSec?.title || fallbackData.advisory.title,
-      contentHtml: advSec?.content || null,
+      contentHtml: advContent,
       description: advSec?.subtitle || fallbackData.advisory.description,
-      image: fallbackData.advisory.image,
+      image: resolveImg(advSec?.data?.image_url, fallbackData.advisory.image),
       cards: Array.isArray(advItems) && advItems.length > 0 ? advItems : fallbackData.advisory.cards,
     },
     smartBanner: {
       eyebrow: smartSec?.eyebrow || fallbackData.smartBanner.eyebrow,
       title: smartSec?.title || fallbackData.smartBanner.title,
-      contentHtml: smartSec?.content || null,
+      contentHtml: smartContent,
       disclaimer: fallbackData.smartBanner.disclaimer,
       description: smartSec?.subtitle || fallbackData.smartBanner.description,
       ctaText: smartSec?.data?.cta_text || fallbackData.smartBanner.ctaText,
-      image: fallbackData.smartBanner.image,
+      image: resolveImg(smartSec?.data?.image_url, fallbackData.smartBanner.image),
     },
     process: {
       title: procSec?.title || fallbackData.process.title,
@@ -95,9 +138,12 @@ function mergeInvestContent(apiPage) {
         Array.isArray(procItems) && procItems.length > 0
           ? procItems.map((item, i) => ({
               ...item,
-              image: fallbackData.process.steps[i]?.image || fallbackData.process.steps[0].image,
+              image: resolveImg(item.image_url, fallbackData.process.steps[i]?.image || null),
             }))
-          : fallbackData.process.steps,
+          : fallbackData.process.steps.map((s) => ({
+              ...s,
+              image: pageLoaded ? s.image : null,
+            })),
     },
   }
 }
@@ -106,6 +152,7 @@ export default function Invest() {
   useGsapAnimations()
 
   const [apiPage, setApiPage] = useState(null)
+  const [pageLoaded, setPageLoaded] = useState(false)
   const [apiProjects, setApiProjects] = useState([])
   const [formData, setFormData] = useState({
     nombre: '',
@@ -128,7 +175,7 @@ export default function Invest() {
   const [advisorsLoaded, setAdvisorsLoaded] = useState(false)
   const [advisorsLoading, setAdvisorsLoading] = useState(false)
 
-  const data = useMemo(() => mergeInvestContent(apiPage), [apiPage])
+  const data = useMemo(() => mergeInvestContent(apiPage, pageLoaded), [apiPage, pageLoaded])
   usePageAssets(apiPage)
 
   useSeo({
@@ -143,9 +190,11 @@ export default function Invest() {
     let cancelled = false
 
     apiFetch('/api/v1/pages/invest').then(({ data: pageData, error }) => {
-      if (!cancelled && !error && pageData) {
+      if (cancelled) return
+      if (!error && pageData) {
         setApiPage(pageData)
       }
+      setPageLoaded(true)
     })
 
     apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order').then(({ data: rows, error }) => {
@@ -469,7 +518,9 @@ export default function Invest() {
 
               <div className="col-lg-6">
                 <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
-                  <img src={data.valueProp.image} alt="Oportunidad Única" className="img-fluid w-100 d-block" />
+                  {data.valueProp.image && (
+                    <img src={data.valueProp.image} alt="Oportunidad Única" className="img-fluid w-100 d-block" />
+                  )}
                 </ScrollAnim>
               </div>
             </div>
@@ -677,12 +728,14 @@ export default function Invest() {
             <div className="row align-items-center g-5">
               <div className="col-lg-6">
                 <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
-                  <img
-                    src={data.advisory.image}
-                    alt="Asesoría experta"
-                    className="img-fluid w-100 d-block"
-                    style={{ minHeight: '440px', objectFit: 'cover' }}
-                  />
+                  {data.advisory.image && (
+                    <img
+                      src={data.advisory.image}
+                      alt="Asesoría experta"
+                      className="img-fluid w-100 d-block"
+                      style={{ minHeight: '440px', objectFit: 'cover' }}
+                    />
+                  )}
                 </ScrollAnim>
               </div>
 
@@ -727,11 +780,13 @@ export default function Invest() {
             <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
               <div className="col-lg-5">
                 <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
-                  <img
-                    src={data.smartBanner.image}
-                    alt="Tranquilidad Total"
-                    className="w-100 h-100 object-fit-cover"
-                  />
+                  {data.smartBanner.image && (
+                    <img
+                      src={data.smartBanner.image}
+                      alt="Tranquilidad Total"
+                      className="w-100 h-100 object-fit-cover"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -787,8 +842,8 @@ export default function Invest() {
                   className="card border-0 rounded-4 overflow-hidden shadow-sm lb-invest-step"
                   style={{ backgroundColor: '#f5f8fc' }}
                 >
-                  <div className="position-relative" style={{ height: '160px' }}>
-                    <img src={st.image} alt={st.title} className="w-100 h-100 object-fit-cover" />
+                  <div className="position-relative bg-secondary bg-opacity-10" style={{ height: '160px' }}>
+                    {st.image && <img src={st.image} alt={st.title} className="w-100 h-100 object-fit-cover" />}
                     <div
                       className="position-absolute rounded-circle bg-danger text-white d-flex align-items-center justify-content-center shadow"
                       style={{ bottom: '-24px', left: '24px', width: '48px', height: '48px', zIndex: 2 }}

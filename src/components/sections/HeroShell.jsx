@@ -30,7 +30,7 @@ export default function HeroShell({
             fetchPriority="high"
             className={bgClassName}
           />
-        ) : (
+        ) : image ? (
           <img
             src={image}
             alt=""
@@ -38,7 +38,7 @@ export default function HeroShell({
             decoding="async"
             className={bgClassName}
           />
-        )}
+        ) : null}
         <div className={overlayClassName} />
       </div>
       {children}

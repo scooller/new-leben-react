@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.1] - 2026-12-21
+
+### Fixed
+- `src/components/sections/HeroShell.jsx`, `src/pages/Invest.jsx`:
+  - Eliminado flash de imagen estática antes de resolver `/api/v1/pages/invest`: el hero y las secciones no renderizan imagen hasta recibir respuesta de la API.
+  - Filtrado HTML vacío de TipTap (`<p></p>`) con `cleanHtml()` para que **Tranquilidad Total** y demás secciones siempre muestren sus textos/subtítulos cuando `content` está vacío.
+  - Imágenes de secciones (`value_prop`, `advisory`, `smart_banner`) e ítems de **Te ayudamos a invertir** (`process`) consumen `image_url` desde la API (`/api/v1/pages/invest`).
+
 ## [0.16.0] - 2026-12-21
 
 ### Added
