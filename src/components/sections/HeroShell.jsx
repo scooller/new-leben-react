@@ -38,7 +38,11 @@ export default function HeroShell({
             decoding="async"
             className={bgClassName}
           />
-        ) : null}
+        ) : (
+          <div className="placeholder-glow w-100 h-100" aria-hidden="true">
+            <span className="placeholder w-100 h-100 bg-secondary opacity-25 d-block" />
+          </div>
+        )}
         <div className={overlayClassName} />
       </div>
       {children}

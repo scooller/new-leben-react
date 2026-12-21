@@ -29,6 +29,39 @@ const cleanHtml = (html) => {
   return text ? html : null
 }
 
+function ImageWithSkeleton({ src, alt, className = '', style, minHeight = '320px', dark = false }) {
+  const [loadedSrc, setLoadedSrc] = useState(null)
+  const isLoaded = Boolean(src) && loadedSrc === src
+
+  return (
+    <div
+      className="position-relative w-100 h-100 overflow-hidden"
+      style={!isLoaded ? { minHeight } : undefined}
+    >
+      {!isLoaded && (
+        <div
+          className="placeholder-glow position-absolute top-0 start-0 w-100 h-100"
+          aria-hidden="true"
+        >
+          <span
+            className={`placeholder w-100 h-100 d-block ${dark ? 'bg-secondary opacity-25' : 'bg-secondary opacity-15'}`}
+          />
+        </div>
+      )}
+      {src && (
+        <img
+          src={src}
+          alt={alt}
+          className={className}
+          style={{ ...style, opacity: isLoaded ? 1 : 0, transition: 'opacity 0.25s ease' }}
+          onLoad={() => setLoadedSrc(src)}
+          onError={() => setLoadedSrc(src)}
+        />
+      )}
+    </div>
+  )
+}
+
 function mergeInvestContent(apiPage, pageLoaded) {
   if (!apiPage || !Array.isArray(apiPage.sections)) {
     return {
@@ -518,9 +551,12 @@ export default function Invest() {
 
               <div className="col-lg-6">
                 <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
-                  {data.valueProp.image && (
-                    <img src={data.valueProp.image} alt="Oportunidad Única" className="img-fluid w-100 d-block" />
-                  )}
+                  <ImageWithSkeleton
+                    src={data.valueProp.image}
+                    alt="Oportunidad Única"
+                    className="img-fluid w-100 d-block"
+                    minHeight="360px"
+                  />
                 </ScrollAnim>
               </div>
             </div>
@@ -728,14 +764,13 @@ export default function Invest() {
             <div className="row align-items-center g-5">
               <div className="col-lg-6">
                 <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
-                  {data.advisory.image && (
-                    <img
-                      src={data.advisory.image}
-                      alt="Asesoría experta"
-                      className="img-fluid w-100 d-block"
-                      style={{ minHeight: '440px', objectFit: 'cover' }}
-                    />
-                  )}
+                  <ImageWithSkeleton
+                    src={data.advisory.image}
+                    alt="Asesoría experta"
+                    className="img-fluid w-100 d-block"
+                    style={{ minHeight: '440px', objectFit: 'cover' }}
+                    minHeight="440px"
+                  />
                 </ScrollAnim>
               </div>
 
@@ -780,13 +815,13 @@ export default function Invest() {
             <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
               <div className="col-lg-5">
                 <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
-                  {data.smartBanner.image && (
-                    <img
-                      src={data.smartBanner.image}
-                      alt="Tranquilidad Total"
-                      className="w-100 h-100 object-fit-cover"
-                    />
-                  )}
+                  <ImageWithSkeleton
+                    src={data.smartBanner.image}
+                    alt="Tranquilidad Total"
+                    className="w-100 h-100 object-fit-cover"
+                    minHeight="420px"
+                    dark
+                  />
                 </div>
               </div>
 
@@ -842,8 +877,13 @@ export default function Invest() {
                   className="card border-0 rounded-4 overflow-hidden shadow-sm lb-invest-step"
                   style={{ backgroundColor: '#f5f8fc' }}
                 >
-                  <div className="position-relative bg-secondary bg-opacity-10" style={{ height: '160px' }}>
-                    {st.image && <img src={st.image} alt={st.title} className="w-100 h-100 object-fit-cover" />}
+                  <div className="position-relative" style={{ height: '160px' }}>
+                    <ImageWithSkeleton
+                      src={st.image}
+                      alt={st.title}
+                      className="w-100 h-100 object-fit-cover"
+                      minHeight="160px"
+                    />
                     <div
                       className="position-absolute rounded-circle bg-danger text-white d-flex align-items-center justify-content-center shadow"
                       style={{ bottom: '-24px', left: '24px', width: '48px', height: '48px', zIndex: 2 }}

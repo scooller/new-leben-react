@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.2] - 2026-12-21
+
+### Added
+- `src/components/sections/HeroShell.jsx`, `src/pages/Invest.jsx`:
+  - Agregado skeleton Bootstrap 5 (`placeholder-glow`) mientras cargan las imágenes del hero, secciones (`value_prop`, `advisory`, `smart_banner`) y tarjetas de proceso, con transición suave al completar `onLoad`.
+
 ## [0.16.1] - 2026-12-21
 
 ### Fixed
