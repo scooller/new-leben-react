@@ -50,7 +50,9 @@ function mergeInvestContent(apiPage) {
       ctaHref: heroSec?.data?.cta_href || fallbackData.hero.ctaHref,
       secondaryCtaText: fallbackData.hero.secondaryCtaText,
       secondaryCtaHref: fallbackData.hero.secondaryCtaHref,
-      backgroundImage: fallbackData.hero.backgroundImage,
+      backgroundImage: apiPage.hero?.image_url
+        ? resolveApiUrl(apiPage.hero.image_url)
+        : fallbackData.hero.backgroundImage,
     },
     stats: Array.isArray(statsItems) && statsItems.length > 0 ? statsItems : fallbackData.stats,
     valueProp: {
