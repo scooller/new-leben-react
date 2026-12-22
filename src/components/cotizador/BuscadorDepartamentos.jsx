@@ -92,8 +92,7 @@ export default function BuscadorDepartamentos({
     if (comuna) {
       list = list.filter((p) => (p.comuna || '').trim().toLowerCase() === comuna.trim().toLowerCase())
     }
-    const names = [...new Set(list.map((p) => p.name).filter(Boolean))]
-    return sortProjectsByCustomOrder(names)
+    return [...new Set(sortProjectsByCustomOrder(list).map((p) => p.name).filter(Boolean))]
   }, [filteredProjectsByIntent, comuna])
 
   // Available dormitorios filtered in cascade by selected project or comuna

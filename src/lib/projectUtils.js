@@ -130,57 +130,26 @@ export function groupByComuna(projects) {
   }))
 }
 
-export const PROJECT_DISPLAY_ORDER = [
-  'baum',
-  'mood',
-  'livingtown',
-  'argomedo',
-  'santo',
-  'indi',
-  'capitanes',
-  'suecia',
-  'bold',
-  'inn',
-  'indigo',
-  'nordico',
-  'parquegermania',
-]
-
-export function normalizeProjectName(name = '') {
-  return String(name)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/edificio\s+/i, '')
-    .replace(/[^a-z0-9]/g, '')
-    .trim()
+const getProjectSortOrder = (project) => {
+  const rawOrder = project?._raw?.sort_order ?? project?.sort_order
+  const num = Number(rawOrder)
+  return rawOrder !== null && rawOrder !== undefined && rawOrder !== '' && Number.isFinite(num)
+    ? num
+    : Number.MAX_SAFE_INTEGER
 }
 
-export function getProjectOrderRank(name = '', orderList = PROJECT_DISPLAY_ORDER) {
-  const norm = normalizeProjectName(name)
-  const idx = orderList.findIndex((target) => normalizeProjectName(target) === norm)
-  if (idx !== -1) return idx
-
-  // Fallback: check if target is an exact word in the project name
-  const words = String(name)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/edificio\s+/i, '')
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-
-  const wordIdx = orderList.findIndex((target) => words.includes(normalizeProjectName(target)))
-  return wordIdx === -1 ? 9999 : wordIdx
-}
-
-export function sortProjectsByCustomOrder(projects = [], orderList = PROJECT_DISPLAY_ORDER) {
+export function sortProjectsByCustomOrder(projects = []) {
   return [...projects].sort((a, b) => {
+    const orderA = getProjectSortOrder(a)
+    const orderB = getProjectSortOrder(b)
+    if (orderA !== orderB) return orderA - orderB
+
+    const idA = Number(a?._raw?.id ?? a?.id)
+    const idB = Number(b?._raw?.id ?? b?.id)
+    if (Number.isFinite(idA) && Number.isFinite(idB) && idA !== idB) return idA - idB
+
     const nameA = typeof a === 'string' ? a : (a?.name || a?.title || '')
     const nameB = typeof b === 'string' ? b : (b?.name || b?.title || '')
-    const rankA = getProjectOrderRank(nameA, orderList)
-    const rankB = getProjectOrderRank(nameB, orderList)
-    if (rankA !== rankB) return rankA - rankB
     return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' })
   })
 }

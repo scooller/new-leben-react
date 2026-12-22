@@ -644,7 +644,7 @@ export default function Cotizador({
       const afterComunaProjects = hasComunaFilter
         ? (projects || []).filter((p) => matchComuna(p.comuna, filters.comuna))
         : (projects || [])
-      const proyecto = sortProjectsByCustomOrder([...new Set(afterComunaProjects.map((p) => p.name).filter(Boolean))])
+      const proyecto = [...new Set(sortProjectsByCustomOrder(afterComunaProjects).map((p) => p.name).filter(Boolean))]
 
       // Step 3: tipologías + orientaciones filtered by selected proyecto (from plantas)
       const afterProyecto = filters.proyecto
