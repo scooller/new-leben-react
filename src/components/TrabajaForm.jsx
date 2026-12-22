@@ -21,6 +21,19 @@ import {
   validateLinkedInUrl,
 } from '../lib/chileUtils.js'
 
+// Helper local para evitar repetir col + label + invalid-feedback
+function FormField({ id, label, error, required = true, col = 'col-12 col-md-6', children }) {
+  return (
+    <div className={col}>
+      <label htmlFor={id} className="form-label small fw-semibold text-secondary">
+        {label} {required && <span className="text-danger">*</span>}
+      </label>
+      {children}
+      {error && <div className="invalid-feedback small">{error}</div>}
+    </div>
+  )
+}
+
 export default function TrabajaForm() {
   const [formData, setFormData] = useState({
     nombre: '',
@@ -271,10 +284,7 @@ export default function TrabajaForm() {
       <form onSubmit={handleSubmit} noValidate>
         <div className="row g-3">
           {/* Nombre y Apellido */}
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-nombre" className="form-label small fw-semibold text-secondary">
-              Nombre <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-nombre" label="Nombre" error={fieldErrors.nombre}>
             <input
               type="text"
               name="nombre"
@@ -286,13 +296,9 @@ export default function TrabajaForm() {
               onChange={handleChange}
               required
             />
-            {fieldErrors.nombre && <div className="invalid-feedback small">{fieldErrors.nombre}</div>}
-          </div>
+          </FormField>
 
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-apellido" className="form-label small fw-semibold text-secondary">
-              Apellido <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-apellido" label="Apellido" error={fieldErrors.apellido}>
             <input
               type="text"
               name="apellido"
@@ -304,14 +310,10 @@ export default function TrabajaForm() {
               onChange={handleChange}
               required
             />
-            {fieldErrors.apellido && <div className="invalid-feedback small">{fieldErrors.apellido}</div>}
-          </div>
+          </FormField>
 
           {/* RUT y Telefono (+56) */}
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-rut" className="form-label small fw-semibold text-secondary">
-              RUT <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-rut" label="RUT" error={fieldErrors.rut}>
             <input
               type="text"
               name="rut"
@@ -324,8 +326,7 @@ export default function TrabajaForm() {
               onBlur={handleRutBlur}
               required
             />
-            {fieldErrors.rut && <div className="invalid-feedback small">{fieldErrors.rut}</div>}
-          </div>
+          </FormField>
 
           <div className="col-12 col-md-6">
             <label htmlFor="tf-telefono" className="form-label small fw-semibold text-secondary">
@@ -352,10 +353,7 @@ export default function TrabajaForm() {
           </div>
 
           {/* Email y Region Selector */}
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-email" className="form-label small fw-semibold text-secondary">
-              Email <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-email" label="Email" error={fieldErrors.email}>
             <input
               type="email"
               inputMode="email"
@@ -369,13 +367,9 @@ export default function TrabajaForm() {
               onBlur={handleEmailBlur}
               required
             />
-            {fieldErrors.email && <div className="invalid-feedback small">{fieldErrors.email}</div>}
-          </div>
+          </FormField>
 
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-region" className="form-label small fw-semibold text-secondary">
-              Región de domicilio <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-region" label="Región de domicilio" error={fieldErrors.regiondedomicilio}>
             <select
               name="regiondedomicilio"
               id="tf-region"
@@ -391,14 +385,10 @@ export default function TrabajaForm() {
                 </option>
               ))}
             </select>
-            {fieldErrors.regiondedomicilio && <div className="invalid-feedback small">{fieldErrors.regiondedomicilio}</div>}
-          </div>
+          </FormField>
 
           {/* Titulo y Experiencia (anos) */}
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-titulo" className="form-label small fw-semibold text-secondary">
-              Título profesional / técnico <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-titulo" label="Título profesional / técnico" error={fieldErrors.tituloprofesionaltecnico}>
             <input
               type="text"
               name="tituloprofesionaltecnico"
@@ -409,13 +399,9 @@ export default function TrabajaForm() {
               onChange={handleChange}
               required
             />
-            {fieldErrors.tituloprofesionaltecnico && <div className="invalid-feedback small">{fieldErrors.tituloprofesionaltecnico}</div>}
-          </div>
+          </FormField>
 
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-experiencia" className="form-label small fw-semibold text-secondary">
-              Años de experiencia <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-experiencia" label="Años de experiencia" error={fieldErrors.experiencia}>
             <input
               type="number"
               inputMode="numeric"
@@ -429,14 +415,10 @@ export default function TrabajaForm() {
               onChange={handleChange}
               required
             />
-            {fieldErrors.experiencia && <div className="invalid-feedback small">{fieldErrors.experiencia}</div>}
-          </div>
+          </FormField>
 
           {/* Ultimo cargo y Ultima empresa */}
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-ultimocargo" className="form-label small fw-semibold text-secondary">
-              Último cargo desempeñado <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-ultimocargo" label="Último cargo desempeñado" error={fieldErrors.ultimocargodesempenado}>
             <input
               type="text"
               name="ultimocargodesempenado"
@@ -447,13 +429,9 @@ export default function TrabajaForm() {
               onChange={handleChange}
               required
             />
-            {fieldErrors.ultimocargodesempenado && <div className="invalid-feedback small">{fieldErrors.ultimocargodesempenado}</div>}
-          </div>
+          </FormField>
 
-          <div className="col-12 col-md-6">
-            <label htmlFor="tf-ultimaempresa" className="form-label small fw-semibold text-secondary">
-              Última empresa <span className="text-danger">*</span>
-            </label>
+          <FormField id="tf-ultimaempresa" label="Última empresa" error={fieldErrors.ultimaempresa}>
             <input
               type="text"
               name="ultimaempresa"
@@ -465,8 +443,7 @@ export default function TrabajaForm() {
               onChange={handleChange}
               required
             />
-            {fieldErrors.ultimaempresa && <div className="invalid-feedback small">{fieldErrors.ultimaempresa}</div>}
-          </div>
+          </FormField>
 
           {/* LinkedIn (opcional con mascara/normalizacion) */}
           <div className="col-12">

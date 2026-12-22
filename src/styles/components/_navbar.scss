@@ -171,22 +171,11 @@ body:has(.lb-not-found) .lb-navbar {
   }
 }
 
-.lb-nav-cta {
-  font-size: 0.8125rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.03125rem;
-  background: $lb-red !important;
-  border-color: $lb-red !important;
-
-  &:hover {
-    background: $lb-red-dark !important;
-    border-color: $lb-red-dark !important;
-  }
-}
-
 .lb-hamburger {
-  background: none !important;
-  border: none !important;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  background: none;
+  border: none;
   width: 2rem;
   height: 2rem;
   display: flex;
