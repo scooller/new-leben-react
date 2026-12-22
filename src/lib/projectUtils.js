@@ -1,8 +1,9 @@
 const etapaLabel = (etapa) =>
-  /venta|recepcion/.test(etapa) ? 'Entrega Futurta'
-    : /obra/.test(etapa) ? 'En Construcción'
-      : /terminacion/.test(etapa) ? 'Próxima Entrega'
-        : etapa
+  /permiso_edificacion/i.test(etapa) ? 'Venta en Blanco'
+    : /venta|recepcion/.test(etapa) ? 'Entrega Futura'
+      : /obra/.test(etapa) ? 'En Construcción'
+        : /terminacion/.test(etapa) ? 'Próxima Entrega'
+          : etapa
 
 /** Format number with Chilean locale and up to maxDecimals (default 2) */
 export function formatNumber(val, maxDecimals = 2) {
