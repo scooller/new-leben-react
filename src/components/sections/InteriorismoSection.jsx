@@ -110,7 +110,7 @@ export default function InteriorismoSection({
           </div>
 
           {designers.length > 0 && (
-            <div className="col-lg-7 d-flex flex-column gap-4">
+            <div className="col-lg-7 d-flex flex-column gap-4 mt-3">
               <div className={`d-flex designers g-4 h-100 ${namePosition === 'above' ? 'designers--above' : ''}`}>
                 {designers.map((designer, index) => {
                   const isAbove = namePosition === 'above'

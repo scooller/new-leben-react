@@ -220,7 +220,7 @@ export default function ProjectsCatalog({
         ) : groupByZone ? (
           <>
             {filteredGroups.map((group, gi) => (
-              <div className="d-flex flex-column gap-4" key={group.zone}>
+              <div className="d-flex flex-column gap-4 mt-3" key={group.zone}>
                 <ScrollAnim as="div" className="d-flex align-items-center justify-content-between" animation="fade-right" delay={gi * 0.1}>
                   <h2 className="mb-0 lb-group-zone">{group.zone}</h2>
                 </ScrollAnim>

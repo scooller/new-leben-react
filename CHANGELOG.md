@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.2] - 2026-12-22
+
+### Fixed
+- `src/components/common/Turnstile.jsx`: estabilizados `onVerify`/`onExpire`/`onError` en `useRef` para evitar que el widget de Cloudflare Turnstile se destruya y re-monte en cada render del formulario padre (eliminando errores repetidos de `postMessage` y `requestExtraParams`).
+
 ## [0.19.1] - 2026-12-22
 
 ### Fixed

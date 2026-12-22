@@ -53,15 +53,15 @@ export default function Turnstile({
 }) {
   const containerRef = useRef(null)
   const widgetIdRef = useRef(null)
+  const callbacksRef = useRef({ onVerify, onExpire, onError })
+  callbacksRef.current = { onVerify, onExpire, onError }
   const [fallbackMode, setFallbackMode] = useState(null) // 'dev' | 'test-domain' | 'error' | null
   const [retryCount, setRetryCount] = useState(0)
 
   const activateFallback = useCallback((reason) => {
     setFallbackMode(reason)
-    if (onVerify) {
-      onVerify(`fallback-${reason}-token-${Date.now()}`)
-    }
-  }, [onVerify])
+    callbacksRef.current.onVerify?.(`fallback-${reason}-token-${Date.now()}`)
+  }, [])
 
   useEffect(() => {
     let isMounted = true
@@ -81,11 +81,11 @@ export default function Turnstile({
             callback: (token) => {
               if (isMounted) {
                 setFallbackMode(null)
-                if (onVerify) onVerify(token)
+                callbacksRef.current.onVerify?.(token)
               }
             },
             'expired-callback': () => {
-              if (isMounted && onExpire) onExpire()
+              if (isMounted) callbacksRef.current.onExpire?.()
             },
             'error-callback': (code) => {
               console.warn('[Turnstile] Cloudflare challenge error or domain rejection:', code)
@@ -95,7 +95,7 @@ export default function Turnstile({
                 activateFallback('test-domain')
               } else {
                 setFallbackMode('error')
-                if (onError) onError(code)
+                callbacksRef.current.onError?.(code)
               }
             },
           })
@@ -127,9 +127,10 @@ export default function Turnstile({
         } catch {
           // Ignore removal errors on unmount
         }
+        widgetIdRef.current = null
       }
     }
-  }, [siteKey, theme, onVerify, onExpire, onError, retryCount, activateFallback])
+  }, [siteKey, theme, retryCount, activateFallback])
 
   // Fallback for local development or test/staging domains not registered in Cloudflare
   if (fallbackMode === 'test-domain' || fallbackMode === 'dev') {

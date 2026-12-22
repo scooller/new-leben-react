@@ -177,13 +177,13 @@ function mergeInvestContent(apiPage, pageLoaded) {
       steps:
         Array.isArray(procItems) && procItems.length > 0
           ? procItems.map((item, i) => ({
-              ...item,
-              image: resolveImg(item.image_url, fallbackData.process.steps[i]?.image || null),
-            }))
+            ...item,
+            image: resolveImg(item.image_url, fallbackData.process.steps[i]?.image || null),
+          }))
           : fallbackData.process.steps.map((s) => ({
-              ...s,
-              image: pageLoaded ? s.image : null,
-            })),
+            ...s,
+            image: pageLoaded ? s.image : null,
+          })),
     },
   }
 }
@@ -877,7 +877,7 @@ export default function Invest() {
               </p>
             </ScrollAnim>
 
-            <div className="mx-auto d-flex flex-column gap-4" style={{ maxWidth: '1076px' }}>
+            <div className="mx-auto d-flex flex-column gap-4 mt-3" style={{ maxWidth: '1076px' }}>
               {data.process.steps.map((st, i) => (
                 <ScrollAnim
                   key={i}
@@ -925,117 +925,117 @@ export default function Invest() {
       </main>
 
       {/* ======================= INVEST ADVISORS MODAL ======================= */}
-        <BsModal show={showAdvisorsModal} onHide={() => setShowAdvisorsModal(false)} labelledBy="lb-invest-advisors-title" dialogClassName="modal-dialog-centered modal-lg modal-dialog-scrollable" contentClassName="border-0 rounded-4 shadow-lg">
-              <div className="modal-header border-0 pb-0 px-4 pt-4">
-                <div>
-                  <p className="lb-invest-eyebrow mb-1">Leben Invest</p>
-                  <h2 id="lb-invest-advisors-title" className="modal-title h4 fw-bold text-dark">
-                    Elige tu asesor de inversión
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  className="btn-close"
-                  aria-label="Cerrar"
-                  onClick={() => setShowAdvisorsModal(false)}
-                />
-              </div>
+      <BsModal show={showAdvisorsModal} onHide={() => setShowAdvisorsModal(false)} labelledBy="lb-invest-advisors-title" dialogClassName="modal-dialog-centered modal-lg modal-dialog-scrollable" contentClassName="border-0 rounded-4 shadow-lg">
+        <div className="modal-header border-0 pb-0 px-4 pt-4">
+          <div>
+            <p className="lb-invest-eyebrow mb-1">Leben Invest</p>
+            <h2 id="lb-invest-advisors-title" className="modal-title h4 fw-bold text-dark">
+              Elige tu asesor de inversión
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="btn-close"
+            aria-label="Cerrar"
+            onClick={() => setShowAdvisorsModal(false)}
+          />
+        </div>
 
-              <div className="modal-body px-4 py-3">
-                {advisorsLoading ? (
-                  <div className="text-center py-5">
-                    <div className="spinner-border text-danger" role="status" />
-                    <p className="small text-secondary mt-3 mb-0">Cargando asesores Invest...</p>
-                  </div>
-                ) : advisors.length === 0 ? (
-                  <div className="text-center py-4">
-                    <p className="text-secondary mb-3">
-                      En este momento no hay asesores Invest disponibles para contacto directo. Completa el formulario y
-                      te contactaremos a la brevedad.
-                    </p>
-                    <a
-                      href="#formulario"
-                      onClick={() => setShowAdvisorsModal(false)}
-                      className="btn btn-danger rounded-pill px-4 fw-semibold"
-                    >
-                      Ir al formulario
-                    </a>
-                  </div>
-                ) : (
-                  <div className="row g-3">
-                    {advisors.map((advisor) => {
-                      const waHref = getAdvisorWhatsappHref(advisor)
-                      const avatarSrc = advisor.avatar_url ? resolveApiUrl(advisor.avatar_url) : ''
-                      return (
-                        <div key={advisor.id} className="col-md-6">
-                          <div className="card h-100 border rounded-3 shadow-sm p-3 d-flex flex-column justify-content-between">
-                            <div className="d-flex align-items-center gap-3 mb-3">
-                              {avatarSrc ? (
-                                <img
-                                  src={avatarSrc}
-                                  alt={advisor.full_name}
-                                  width={56}
-                                  height={56}
-                                  className="rounded-circle object-fit-cover flex-shrink-0"
-                                />
-                              ) : (
-                                <div
-                                  className="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                                  style={{ width: '56px', height: '56px' }}
-                                >
-                                  {getInitials(advisor.full_name)}
-                                </div>
-                              )}
-                              <div className="min-w-0">
-                                <h3 className="h6 fw-bold text-dark mb-1 text-truncate">{advisor.full_name}</h3>
-                                {advisor.email && (
-                                  <a
-                                    href={`mailto:${advisor.email}`}
-                                    className="small text-secondary text-decoration-none d-inline-flex align-items-center gap-1 text-truncate mw-100"
-                                  >
-                                    <Mail size={13} className="flex-shrink-0" />
-                                    <span className="text-truncate">{advisor.email}</span>
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-
-                            {Array.isArray(advisor.proyectos) && advisor.proyectos.length > 0 && (
-                              <div className="d-flex flex-wrap gap-1 mb-3">
-                                {advisor.proyectos.map((p) => (
-                                  <span key={p.id} className="badge text-bg-light border text-secondary fw-normal">
-                                    {p.name}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-
-                            {waHref ? (
-                              <a
-                                href={waHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-success btn-sm rounded-pill w-100 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold"
-                              >
-                                <WhatsAppIcon size={16} />
-                                <span>Hablar por WhatsApp</span>
-                              </a>
-                            ) : advisor.email ? (
-                              <a
-                                href={`mailto:${advisor.email}`}
-                                className="btn btn-danger btn-sm rounded-pill w-100 fw-semibold"
-                              >
-                                Contactar por correo
-                              </a>
-                            ) : null}
+        <div className="modal-body px-4 py-3">
+          {advisorsLoading ? (
+            <div className="text-center py-5">
+              <div className="spinner-border text-danger" role="status" />
+              <p className="small text-secondary mt-3 mb-0">Cargando asesores Invest...</p>
+            </div>
+          ) : advisors.length === 0 ? (
+            <div className="text-center py-4">
+              <p className="text-secondary mb-3">
+                En este momento no hay asesores Invest disponibles para contacto directo. Completa el formulario y
+                te contactaremos a la brevedad.
+              </p>
+              <a
+                href="#formulario"
+                onClick={() => setShowAdvisorsModal(false)}
+                className="btn btn-danger rounded-pill px-4 fw-semibold"
+              >
+                Ir al formulario
+              </a>
+            </div>
+          ) : (
+            <div className="row g-3">
+              {advisors.map((advisor) => {
+                const waHref = getAdvisorWhatsappHref(advisor)
+                const avatarSrc = advisor.avatar_url ? resolveApiUrl(advisor.avatar_url) : ''
+                return (
+                  <div key={advisor.id} className="col-md-6">
+                    <div className="card h-100 border rounded-3 shadow-sm p-3 d-flex flex-column justify-content-between">
+                      <div className="d-flex align-items-center gap-3 mb-3">
+                        {avatarSrc ? (
+                          <img
+                            src={avatarSrc}
+                            alt={advisor.full_name}
+                            width={56}
+                            height={56}
+                            className="rounded-circle object-fit-cover flex-shrink-0"
+                          />
+                        ) : (
+                          <div
+                            className="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                            style={{ width: '56px', height: '56px' }}
+                          >
+                            {getInitials(advisor.full_name)}
                           </div>
+                        )}
+                        <div className="min-w-0">
+                          <h3 className="h6 fw-bold text-dark mb-1 text-truncate">{advisor.full_name}</h3>
+                          {advisor.email && (
+                            <a
+                              href={`mailto:${advisor.email}`}
+                              className="small text-secondary text-decoration-none d-inline-flex align-items-center gap-1 text-truncate mw-100"
+                            >
+                              <Mail size={13} className="flex-shrink-0" />
+                              <span className="text-truncate">{advisor.email}</span>
+                            </a>
+                          )}
                         </div>
-                      )
-                    })}
+                      </div>
+
+                      {Array.isArray(advisor.proyectos) && advisor.proyectos.length > 0 && (
+                        <div className="d-flex flex-wrap gap-1 mb-3">
+                          {advisor.proyectos.map((p) => (
+                            <span key={p.id} className="badge text-bg-light border text-secondary fw-normal">
+                              {p.name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {waHref ? (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-success btn-sm rounded-pill w-100 d-inline-flex align-items-center justify-content-center gap-2 fw-semibold"
+                        >
+                          <WhatsAppIcon size={16} />
+                          <span>Hablar por WhatsApp</span>
+                        </a>
+                      ) : advisor.email ? (
+                        <a
+                          href={`mailto:${advisor.email}`}
+                          className="btn btn-danger btn-sm rounded-pill w-100 fw-semibold"
+                        >
+                          Contactar por correo
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
-                )}
-              </div>
-        </BsModal>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </BsModal>
 
       <Footer />
     </div>
