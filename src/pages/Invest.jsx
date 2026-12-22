@@ -421,9 +421,11 @@ export default function Invest() {
 
     if (error) {
       setFormError('No pudimos enviar tu solicitud en este momento. Intenta nuevamente.')
+      window.utmTagLeben?.track('form_error', { form: 'invest', reason: 'api_error' })
       return
     }
 
+    window.utmTagLeben?.track('form_submit', { form: 'invest', proyecto: formData.proyecto })
     setFormSubmitted(true)
   }
 

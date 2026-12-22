@@ -177,20 +177,24 @@ export default function Brokers() {
 
     if (formData.whatsapp && !validatePhone(formData.whatsapp)) {
       setFormError('Ingresa un teléfono o WhatsApp chileno válido (9 dígitos).')
+      window.utmTagLeben?.track('form_error', { form: 'brokers', reason: 'invalid_phone' })
       return
     }
 
     if (formData.email && !validateEmail(formData.email)) {
       setFormError('Ingresa un correo electrónico válido.')
+      window.utmTagLeben?.track('form_error', { form: 'brokers', reason: 'invalid_email' })
       return
     }
 
     if (!turnstileToken) {
       setFormError('Por favor, completa la verificación de seguridad Turnstile.')
+      window.utmTagLeben?.track('form_error', { form: 'brokers', reason: 'missing_turnstile' })
       return
     }
 
     setFormError('')
+    window.utmTagLeben?.track('form_submit', { form: 'brokers' })
     const msg = Object.entries(formData)
       .map(([k, v]) => `${k}: ${v}`)
       .join('\n')

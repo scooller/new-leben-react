@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-22
+
+### Added
+- `src/lib/utmSession.js`, `src/hooks/useUtmTagEngine.js`, `src/App.jsx`:
+  - Implementado motor completo **UTM Tag Leben** sincronizado desde `/api/v1/site-config` (`seo.utm_tag`) con paridad respecto al plugin `utm-tag-leben` v1.7.1: limpieza de URL sin recargar (`history.replaceState`), almacenamiento configurable (`cookie` con dominio/duración o `session`), parámetros extra, reglas de estandarización (texto y `regex:`, case-sensitive opcional), inyección automática en links/botones y formularios (`MutationObserver`), y marcajes de eventos personalizados con 24 eventos por defecto (`window.utmTagLeben.track()`, `window.utmTagLeben.getUTMs()`, `[data-utm-event]`, SPA `page_view`, y despacho a `gtag`, `fbq`, `ttq`, `clarity`, `dataLayer` y `utm-tag-leben:event`).
+- `src/components/sections/Recorridos360.jsx`, `src/components/proyecto/ProjectTeamAgents.jsx`, `src/components/proyecto/Cotizador.jsx`, `src/pages/Brokers.jsx`, `src/pages/Invest.jsx`:
+  - Conectados `data-utm-event` (`brochure_download`, `tour_virtual_click`, `cotizar_click`) y `window.utmTagLeben?.track()` (`schedule_visit`, `form_submit`, `form_error`).
+
 ## [0.19.2] - 2026-12-22
 
 ### Fixed

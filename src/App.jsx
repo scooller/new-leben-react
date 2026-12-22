@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setLoaded } from './store/slices/uiSlice.js'
 import { useGsapAnimations } from './hooks/useGsapAnimations.js'
 import { useTrackingConsent } from './hooks/useTrackingConsent.js'
+import { useUtmTagEngine } from './hooks/useUtmTagEngine.js'
 import { useSeo } from './hooks/useSeo.js'
 import { usePageAssets } from './hooks/usePageAssets.js'
 import { captureUtmParamsFromUrl, syncUtmConfigFromBackend } from './lib/utmSession.js'
@@ -119,6 +120,7 @@ function ProyectosRedirect() {
 export default function App() {
   useGsapAnimations()
   useTrackingConsent()
+  useUtmTagEngine()
 
   const dispatch = useDispatch()
 

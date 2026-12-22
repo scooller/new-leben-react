@@ -109,13 +109,14 @@ export default function Recorridos360({
               href={brochureUrl}
               target="_blank"
               rel="noreferrer"
+              data-utm-event="brochure_download"
               className="small text-decoration-none d-inline-flex align-items-center gap-1 fw-semibold"
               style={{ color: 'var(--lb-project-accent, #d9bc70)' }}
             >
               <span>Descargar Folleto (PDF)</span>
             </a>
           ) : <span />}
-          <a href={currentSrc} target="_blank" rel="noreferrer" className="small text-muted">
+          <a href={currentSrc} target="_blank" rel="noreferrer" data-utm-event="tour_virtual_click" className="small text-muted">
             Abrir {isImage(currentSrc) ? 'imagen' : 'recorrido 360'} en una nueva ventana ↗
           </a>
         </div>
@@ -127,6 +128,7 @@ export default function Recorridos360({
                 <li className="nav-item" key={tour.label || index} role="presentation">
                   <button
                     type="button"
+                    data-utm-event="tour_virtual_click"
                     className={`nav-link nav-link__border w-100 ${index === activeIndex ? 'active' : ''}`}
                     role="tab"
                     aria-selected={index === activeIndex}

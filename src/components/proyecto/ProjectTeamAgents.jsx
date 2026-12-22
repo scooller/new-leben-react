@@ -122,6 +122,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
     if (!agent) return
 
     const msg = `Hola ${agent.name}, quiero agendar una visita para el ${selectedDate} a las ${selectedTime}.`
+    window.utmTagLeben?.track('schedule_visit', { agent: agent.name, date: selectedDate, time: selectedTime })
     window.open(`https://wa.me/${agent.phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank')
     setShowModal(false)
     setSelectedDate('')

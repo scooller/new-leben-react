@@ -1378,6 +1378,7 @@ export default function Cotizador({
                     href={cotizaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-utm-event="cotizar_click"
                     className="btn btn-primary w-100 lb-proj-det-cot-cta text-decoration-none"
                   >
                     {displayData.ctaText || 'Cotizar'}
