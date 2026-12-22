@@ -1,7 +1,7 @@
 {
   "name": "new-leben",
   "private": true,
-  "version": "0.18.2",
+  "version": "0.18.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "build:all": "npm run lint && vite build",
     "preview": "vite preview",
     "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "check:css": "node tools/check-css-classes.mjs",
     "mcp": "node .agents/mcp/leben-cli.js",
     "map-editor": "python tools/map_pin_editor/main.py"
   },

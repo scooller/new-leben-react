@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.3] - 2026-12-22
+
+### Added
+- `tools/check-css-classes.mjs` y script `npm run check:css`: valida que toda clase en `className` exista en Bootstrap 5.3.3 o en el SCSS compilado (atrapa clases fantasma/Tailwind).
+- Regla ESLint `no-restricted-syntax` en `eslint.config.cjs` que bloquea modales manuales `modal d-block` (exige `BsModal`).
+
+### Changed
+- `AGENTS.md`: consolidada directiva 10 Bootstrap-first (eliminada 11 duplicada) con reglas concretas de `BsModal`, primitivos compartidos, fuente única de tokens SCSS y chequeo `check:css`.
+
 ## [0.18.2] - 2026-12-22
 
 ### Added

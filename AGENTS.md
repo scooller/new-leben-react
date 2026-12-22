@@ -32,12 +32,13 @@
    - Always resolve relative CMS/Curator image URLs with `resolveApiUrl()` and render WYSIWYG `content` directly from the API.
 10. **Bootstrap-first (MANDATORY)** — all UI must be built by reusing Bootstrap's native utility classes and components before creating any custom CSS or components.
 - Use grid first (`container`, `row`, `col-*`), plus Bootstrap spacing, flex, typography, color, border, shadow, and visibility utilities.
-- Reuse existing components: `btn`, `card`, `modal`, `navbar`, `dropdown`, `accordion`, `alert`, `badge`, `form-control`, `input-group`, `offcanvas`, `tooltip`, etc.
+- Reuse existing components: `btn`, `card`, `modal`, `navbar`, `dropdown`, `accordion`, `alert`, `badge`, `form-control`, `input-group`, `offcanvas`, `tooltip`, `progress`, etc.
+- **Modals:** ALWAYS reuse `src/components/common/BsModal.jsx` (native Bootstrap Modal). Never render manual `modal d-block` (enforced by ESLint).
+- **Shared primitives:** Reuse `src/components/common/` (`BsModal`, `EmptySection`, `Turnstile`) and `src/hooks/` (`useClickOutside`, `useBsTooltips`) before creating local copies.
+- **SCSS tokens:** Single source of truth in `src/styles/variables.scss` (imported before Bootstrap in `src/styles/main.scss` to feed `with (...)`). Never duplicate hex/radius values across layers.
+- **No phantom/Tailwind classes:** Bootstrap 5.3.3 does NOT include `pointer-events-none` (use `pe-none`), `left-0` (`start-0`), `text-opacity-90` (`75`), `opacity-15` (`25`), `shadow-xs` (`shadow-sm`), or `rounded-md-*`. Run `rtk npm run check:css` when adding classes.
 - Only create custom classes or components when Bootstrap does not cover the case. In that case, extend or modify the Bootstrap component instead of duplicating it.
-- Do NOT recreate with custom CSS anything Bootstrap already solves (buttons, cards, grids, modals, alerts, forms, spacing).
-- If the design requires changes, adjust Bootstrap SCSS variables (`$primary`, `$border-radius`, `$spacer`, etc.) or add minimal modifiers — never a parallel system.
 - Every new CSS rule must be justified: which Bootstrap component was attempted and why it was not enough.
-11. **Bootstrap-first is mandatory** — reuse Bootstrap classes and components before building custom UI. Extend or modify Bootstrap when the design requires it; never duplicate what already exists.
 
 ***
 

@@ -35,6 +35,20 @@ module.exports = [
         "error",
         { ignore: ["animation", "delay", "duration", "stagger"] },
       ],
+      // Guardrail Bootstrap-first: prohibir modales manuales (usar BsModal)
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/\\bmodal\\b.*\\bd-block\\b|\\bd-block\\b.*\\bmodal\\b/]",
+          message: "No usar 'modal d-block' manual. Reusar src/components/common/BsModal.jsx.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] TemplateElement[value.raw=/\\bmodal\\b.*\\bd-block\\b|\\bd-block\\b.*\\bmodal\\b/]",
+          message: "No usar 'modal d-block' manual. Reusar src/components/common/BsModal.jsx.",
+        },
+      ],
     },
   },
 ];
