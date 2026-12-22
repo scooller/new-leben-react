@@ -91,7 +91,7 @@ export default function StaticPage({ slug: propSlug }) {
                 <div className="mb-3 mb-md-5">
                   {apiPage.sections.map((sec) =>
                     sec.content && sec.is_active !== false ? (
-                      <div key={sec.key} className="fs-6 lh-base lh-md-lg text-secondary mb-4 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: sec.content }} />
+                      <div key={sec.key} className="fs-6 lh-base text-secondary mb-4 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: sec.content }} />
                     ) : null
                   )}
                 </div>
@@ -146,7 +146,7 @@ export default function StaticPage({ slug: propSlug }) {
                 <div className="row g-3 mb-5">
                   {page.steps.map((step, idx) => (
                     <div key={idx} className="col-12">
-                      <div className="p-4 bg-white border rounded-3 shadow-xs d-flex align-items-start gap-3">
+                      <div className="p-4 bg-white border rounded-3 shadow-sm d-flex align-items-start gap-3">
                         <span
                           className="badge bg-danger text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                           style={{ width: '32px', height: '32px', fontSize: '0.9rem' }}
@@ -162,7 +162,7 @@ export default function StaticPage({ slug: propSlug }) {
 
               {/* Callout (Retracto) */}
               {page.callout && (
-                <div className="alert alert-warning border-warning-subtle rounded-3 p-4 mb-5 shadow-xs">
+                <div className="alert alert-warning border-warning-subtle rounded-3 p-4 mb-5 shadow-sm">
                   <div className="d-flex align-items-start gap-3">
                     <CheckCircle2 size={24} className="text-warning flex-shrink-0 mt-1" />
                     <div>

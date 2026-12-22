@@ -275,7 +275,7 @@ export default function ProjectPanoramasModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="modal-content lb-inn-panoramas-modal border-0 rounded-0 rounded-md-4 overflow-hidden position-relative"
+          className="modal-content lb-inn-panoramas-modal border-0 rounded-0 overflow-hidden position-relative"
           data-bs-theme="dark"
           style={{
             backgroundImage: `url('${modalBg}')`,

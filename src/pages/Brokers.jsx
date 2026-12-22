@@ -214,7 +214,7 @@ export default function Brokers() {
                 className="lb-brokers-hero__title mb-0"
                 dangerouslySetInnerHTML={{ __html: data.hero.title }}
               />
-              <p className="lead text-white text-opacity-90 mb-0">{data.hero.subtitle}</p>
+              <p className="lead text-white text-opacity-75 mb-0">{data.hero.subtitle}</p>
               <div>
                 <a href={data.hero.ctaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow">
                   {data.hero.ctaText}

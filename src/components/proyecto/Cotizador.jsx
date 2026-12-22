@@ -4,6 +4,7 @@ import { Fancybox } from '@fancyapps/ui'
 import { Layers, Expand, Home, Sun, Compass, Maximize, ChevronLeft, ChevronRight, RotateCcw, ZoomIn, Building2, AlertCircle } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
+import BsModal from '../common/BsModal.jsx'
 // Carga diferida: WindowPanViewer para recorrer la vista con efecto ventana
 const WindowPanViewer = lazy(() => import('./WindowPanViewer.jsx'))
 import { apiFetch } from '../../lib/apiFetch.js'
@@ -1470,13 +1471,11 @@ export default function Cotizador({
     <section className={`lb-proj-det-cotizador pt-4 pb-1 pt-md-5 ${className}`.trim()} id="cotizador" ref={ref}>
       {content}
 
-      {showShare && createPortal(
-        <div className="modal d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="lb-share-title" onClick={() => setShowShare(false)}>
-          <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-content lb-share-modal">
+      {createPortal(
+        <BsModal show={showShare} onHide={() => setShowShare(false)} labelledBy="lb-share-title" dialogClassName="modal-dialog-centered modal-dialog-scrollable" contentClassName="lb-share-modal">
               <div className="modal-header border-0">
                 <h5 id="lb-share-title" className="modal-title">Compartir</h5>
-                <button type="button" className="btn-close" onClick={() => setShowShare(false)} aria-label="Cerrar" />
+                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" />
               </div>
               <div className="modal-body">
                 <div className="row g-3 text-center">
@@ -1496,9 +1495,7 @@ export default function Cotizador({
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>,
+        </BsModal>,
         document.body
       )}
 

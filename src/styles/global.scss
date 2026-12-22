@@ -173,6 +173,14 @@ body {
     animation: lb-modal-backdrop-in 0.28s ease-out forwards;
   }
 
+  // Modales con JS nativo de Bootstrap (BsModal): el backdrop lo pinta .modal-backdrop
+  &.lb-bs-modal {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: none;
+  }
+
   &.show .modal-dialog {
     animation: lb-modal-dialog-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     transform-origin: center center;
@@ -183,6 +191,16 @@ body {
   &.show .modal-dialog.modal-fullscreen {
     animation: lb-modal-fullscreen-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
+}
+
+.modal-backdrop {
+  --bs-backdrop-bg: #000;
+  --bs-backdrop-opacity: 0.78;
+}
+
+.modal-backdrop.show {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 @keyframes lb-modal-backdrop-in {

@@ -102,7 +102,7 @@ export default function CTASection() {
       <div className="container text-center p-0 lb-shadow-down">
         {!loaded ? (
           <div className="placeholder-glow w-100" style={{ aspectRatio: '17 / 5' }} aria-hidden="true">
-            <span className="placeholder w-100 h-100 bg-secondary opacity-15 d-block" />
+            <span className="placeholder w-100 h-100 bg-secondary opacity-25 d-block" />
           </div>
         ) : (
           <div

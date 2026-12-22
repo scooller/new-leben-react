@@ -145,7 +145,7 @@ export default function CookiesPage() {
                     <div className="row g-3 my-3">
                       {sec.categories.map((cat, idx) => (
                         <div key={idx} className="col-12">
-                          <div className="card border rounded-3 p-4 h-100 shadow-xs bg-white">
+                          <div className="card border rounded-3 p-4 h-100 shadow-sm bg-white">
                             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                               <h3 className="h6 fw-bold mb-0 text-dark d-flex align-items-center gap-2">
                                 <Lock size={16} className="text-danger" />
@@ -182,7 +182,7 @@ export default function CookiesPage() {
                       <div className="row g-3">
                         {sec.rights.map((r) => (
                           <div key={r.code} className="col-md-6 col-lg-4">
-                            <div className="card border-0 bg-light rounded-3 p-3 h-100 shadow-xs">
+                            <div className="card border-0 bg-light rounded-3 p-3 h-100 shadow-sm">
                               <span className="badge bg-danger bg-opacity-10 text-danger w-auto align-self-start mb-2 px-2 py-1">
                                 Derecho de {r.code}
                               </span>

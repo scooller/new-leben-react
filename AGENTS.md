@@ -7,7 +7,10 @@
 
 ## Mandatory Directives (EVERY session, no exceptions)
 
-1. **Ponytail always ON** — before writing ANY code, read `.agents/skills/ponytail/SKILL.md` (or `~/.copilot/installed-plugins/ponytail/ponytail/skills/ponytail/SKILL.md`) and apply it: simplest solution, YAGNI first, stdlib/native before deps, one line before fifty. Never over-engineer.
+1. **Ponytail MANDATORY (BLOCKING)** — before writing, modifying, or refactoring ANY code, you MUST read `.agents/skills/ponytail/SKILL.md` (or `~/.copilot/installed-plugins/ponytail/ponytail/skills/ponytail/SKILL.md`) and apply its rules: simplest solution, YAGNI first, stdlib/native before dependencies, one line before fifty. Never over-engineer.
+   - Without reading the Ponytail skill first, the agent MUST NOT generate code.
+   - If a solution needs more than the minimum complexity, the agent must explicitly justify it before implementing.
+   - This directive takes priority over any agent style or architecture preference.
 2. **Answer in caveman mode** — load `.agents/skills/caveman/SKILL.md` and respond with `/caveman` style: terse, compressed, technically complete. Less tokens, same accuracy.
 3. **Graphify before/after code** — `graphify-out/graph.json` exists, so:
    - BEFORE answering codebase questions: `rtk graphify query "<question>"`
@@ -27,6 +30,14 @@
 9. **API-First & CMS-First (Critical Architecture Rule)** — ALL editable content, hero images, texts, menus, projects, prices, and advisors MUST always come from the backend API / CMS (`/api/v1/pages/{slug}`, `/api/v1/proyectos`, `/api/v1/asesores`, etc.) whenever possible.
    - NEVER ignore or overwrite live API/CMS fields (such as `hero.image_url`, section `title`/`subtitle`/`content`, or `data.items`) with hardcoded static values. Static data is allowed ONLY as an initial fallback when the API field is absent/null.
    - Always resolve relative CMS/Curator image URLs with `resolveApiUrl()` and render WYSIWYG `content` directly from the API.
+10. **Bootstrap-first (MANDATORY)** — all UI must be built by reusing Bootstrap's native utility classes and components before creating any custom CSS or components.
+- Use grid first (`container`, `row`, `col-*`), plus Bootstrap spacing, flex, typography, color, border, shadow, and visibility utilities.
+- Reuse existing components: `btn`, `card`, `modal`, `navbar`, `dropdown`, `accordion`, `alert`, `badge`, `form-control`, `input-group`, `offcanvas`, `tooltip`, etc.
+- Only create custom classes or components when Bootstrap does not cover the case. In that case, extend or modify the Bootstrap component instead of duplicating it.
+- Do NOT recreate with custom CSS anything Bootstrap already solves (buttons, cards, grids, modals, alerts, forms, spacing).
+- If the design requires changes, adjust Bootstrap SCSS variables (`$primary`, `$border-radius`, `$spacer`, etc.) or add minimal modifiers — never a parallel system.
+- Every new CSS rule must be justified: which Bootstrap component was attempted and why it was not enough.
+11. **Bootstrap-first is mandatory** — reuse Bootstrap classes and components before building custom UI. Extend or modify Bootstrap when the design requires it; never duplicate what already exists.
 
 ***
 
@@ -57,18 +68,21 @@
 All agent personas are defined in `.agents/`. Each agent has a specific role and **must not** act outside its scope.
 
 ### 🔨 Builder — `.agents/cavecrew-builder.md`
+
 - Responsible for **writing, generating, and modifying code**.
 - Reads skills from `.agents/skills/` before implementing any feature.
 - Follows project workflows defined in `.agents/workflows/`.
 - Must check `.agents/docs/` for architectural decisions before coding.
 
 ### 🔍 Investigator — `.agents/cavecrew-investigator.md`
+
 - Responsible for **research, analysis, and information gathering**.
 - Reads `.agents/docs/` as primary source of truth.
 - Reports findings in structured Markdown format.
 - Does **not** modify code — only produces reports or recommendations.
 
 ### 🔎 Reviewer — `.agents/cavecrew-reviewer.md`
+
 - Responsible for **code review, quality assurance, and validation**.
 - Uses `.github/ISSUE_TEMPLATE/` to report issues found during review.
 - Triggers or references `.github/workflows/` for CI validation.
@@ -81,6 +95,7 @@ All agent personas are defined in `.agents/`. Each agent has a specific role and
 Agents must assume this repository may use a modern full-stack web development stack and should detect the actual implementation before making changes.
 
 ### Backend
+
 - PHP applications, especially Laravel-based architectures (`back-ileben`).
 - **API Environments:**
   - **Producción:** `https://admin.ileben.cl/` (Base API: `https://admin.ileben.cl/api/v1`)
@@ -89,6 +104,7 @@ Agents must assume this repository may use a modern full-stack web development s
 - REST API, webhook, and third-party service integrations.
 
 ### Frontend
+
 - JavaScript applications with Vite-based builds.
 - React for interactive UI components or SPA sections.
 - jQuery in legacy or mixed environments.
@@ -97,11 +113,13 @@ Agents must assume this repository may use a modern full-stack web development s
 - Graphify must be used as the standard graph, relationship, or visualization layer when the project requires graph-oriented structures or flows.
 
 ### Infrastructure and Tooling
+
 - GitHub for version control and collaboration.
 - GitHub Actions in `.github/workflows/` for CI/CD automation.
 - Command-line workflows, Bash-friendly operations, and environment-aware automation.
 
 ### Agent Guidance by Stack
+
 - If Laravel is detected, prefer Laravel conventions, service classes, validation layers, migrations, queues, and config-driven development.
 - If WordPress is detected, prefer hooks, template hierarchy, plugin/theme separation, and WordPress coding standards.
 - If React or Vite is detected, preserve the current component structure, build scripts, and asset pipeline.
@@ -125,9 +143,11 @@ Reusable skill modules are located in `.agents/skills/`.
 ## Workflows
 
 ### Agent Workflows — `.agents/workflows/`
+
 These define step-by-step processes agents should follow for common tasks (e.g., feature development, bug fixing, code review). Always prefer an existing workflow over improvising a process.
 
 ### GitHub Actions — `.github/workflows/`
+
 These are automated CI/CD pipelines. Agents **must not modify** these files unless explicitly instructed. Agents can **read** them to understand what validations run on PRs and commits.
 
 ***
@@ -135,6 +155,7 @@ These are automated CI/CD pipelines. Agents **must not modify** these files unle
 ## GitHub Issue Templates — `.github/ISSUE_TEMPLATE/`
 
 When an agent needs to report a bug, request a feature, or log a finding:
+
 1. Use the appropriate template from `.github/ISSUE_TEMPLATE/`.
 2. Fill all required fields — do not submit incomplete issues.
 3. Link the issue to the relevant workflow or skill if applicable.
@@ -173,12 +194,14 @@ The remote WordPress Leben MCP endpoint is configured and active for inspecting 
   - `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)` *(mandatory to bypass Cloudflare Turnstile)*
 
 ### Available Tools
+
 - **Content:** `wp_get_posts`, `wp_get_post_snapshot`, `wp_get_post_meta`, `wp_update_post_meta`, `wp_delete_post_meta`
 - **Taxonomies:** `wp_get_taxonomies`, `wp_get_terms`, `wp_create_term`, `wp_update_term`, `wp_delete_term`, `wp_get_post_terms`, `wp_add_post_terms`
 - **Media:** `wp_get_media`, `wp_upload_media`, `wp_upload_request`, `wp_update_media`, `wp_delete_media`, `wp_set_featured_image`
 - **AI Tools:** `mwai_vision`, `mwai_image`
 
 ### Quick Invocation Example
+
 ```bash
 # Load token from .env.local or environment
 export WP_MCP_TOKEN="$(grep WP_MCP_TOKEN .env.local | cut -d '=' -f2)"
@@ -197,7 +220,7 @@ curl -s -X POST \
 ## Quick Reference
 
 | Resource | Location | Purpose |
-|----------|----------|---------|
+| ---------- | ---------- | --------- |
 | Agent roles | `.agents/cavecrew-*.md` | Role definitions and instructions |
 | Reusable skills | `.agents/skills/` | Modular capabilities for agents |
 | Agent workflows | `.agents/workflows/` | Step-by-step task processes |

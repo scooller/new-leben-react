@@ -1,80 +1,33 @@
 // ============================================================
-// Utilidades propias de tamaño: w-N / h-N / max-w-N (paso 5)
-// Independientes de las utilidades w-*/h-*/mw-* de Bootstrap
-// Variantes responsivas: .w-{sm|md|lg|xl|xxl}-N (min-width,
-// mismo comportamiento que Bootstrap: aplican desde el breakpoint
-// hacia arriba). Breakpoints = defaults de Bootstrap.
+// Utilidades propias mínimas (las únicas usadas en JSX).
+// Bootstrap ya cubre w-25/50/75/100 y h-25/50/75/100.
 // ============================================================
 
-@for $i from 1 through 20 {
-  .w-#{$i * 5} {
-    width: ($i * 5%) !important;
+.max-w-80 {
+  max-width: 80% !important;
+}
+
+@media (min-width: 768px) {
+  .w-md-75 {
+    width: 75% !important;
   }
-  .h-#{$i * 5} {
-    height: ($i * 5%) !important;
-  }
-  .max-w-#{$i * 5} {
-    max-width: ($i * 5%) !important;
+
+  .w-md-80 {
+    width: 80% !important;
   }
 }
 
-$bp-list: (sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px);
-
-@each $bp, $min in $bp-list {
-  @media (min-width: $min) {
-    @for $i from 1 through 20 {
-      .w-#{$bp}-#{$i * 5} {
-        width: ($i * 5%) !important;
-      }
-      .h-#{$bp}-#{$i * 5} {
-        height: ($i * 5%) !important;
-      }
-    }
-  }
+// Utilidades que Bootstrap 5.3 no trae pero el JSX usa
+.cursor-pointer {
+  cursor: pointer;
 }
 
-// ============================================================
-// Ajuste responsivo global de espaciados en mobile (< 768px):
-// Cuando se usan utilidades estáticas grandes (py-4, py-5, p-4, p-5, etc.)
-// sin especificar prefijo responsivo (py-md-4, etc.), escalan
-// automáticamente a dimensiones proporcionadas y confortables para celular.
-// ============================================================
-@media (max-width: 767.98px) {
-  .py-4:not([class*='py-sm-']):not([class*='py-md-']):not([class*='py-lg-']) {
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-  }
-
-  .py-5:not([class*='py-sm-']):not([class*='py-md-']):not([class*='py-lg-']) {
-    padding-top: 1.5rem !important;
-    padding-bottom: 1.5rem !important;
-  }
-
-  .p-4:not([class*='p-sm-']):not([class*='p-md-']):not([class*='p-lg-']) {
-    padding: 1rem !important;
-  }
-
-  .p-5:not([class*='p-sm-']):not([class*='p-md-']):not([class*='p-lg-']) {
-    padding: 1.25rem !important;
-  }
-
-  .px-4:not([class*='px-sm-']):not([class*='px-md-']):not([class*='px-lg-']) {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
-  }
-
-  .px-5:not([class*='px-sm-']):not([class*='px-md-']):not([class*='px-lg-']) {
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
-  }
-
-  .my-4:not([class*='my-sm-']):not([class*='my-md-']):not([class*='my-lg-']) {
-    margin-top: 1.25rem !important;
-    margin-bottom: 1.25rem !important;
-  }
-
-  .my-5:not([class*='my-sm-']):not([class*='my-md-']):not([class*='my-lg-']) {
-    margin-top: 1.75rem !important;
-    margin-bottom: 1.75rem !important;
-  }
+.min-w-0 {
+  min-width: 0 !important;
 }
+
+.tracking-wider {
+  letter-spacing: 0.08em;
+}
+
+

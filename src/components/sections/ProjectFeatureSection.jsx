@@ -212,7 +212,7 @@ export default function ProjectFeatureSection({
 
 
               {showIndicators && slides.length > 0 && (
-                <div className="carousel-indicators position-absolute bottom-0 left-0 lb-inn-proyecto__indicators">
+                <div className="carousel-indicators position-absolute bottom-0 start-0 lb-inn-proyecto__indicators">
                   {slides.map((slide, index) => (
                     <button
                       type="button"

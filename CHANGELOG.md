@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-22
+
+### Added
+- `src/components/common/BsModal.jsx`: wrapper mínimo sobre el Modal nativo de Bootstrap (focus trap, Esc, scroll-lock, aria). Piloto en el modal *Compartir* de `Cotizador.jsx`.
+
+### Changed
+- `Login.jsx`: formulario migrado a `input-group` / `form-control` / `alert` con labels accesibles; eliminados `__form/__field/__error` de `_perfil.scss`.
+- `_utilities.scss`: eliminadas ~250 utilidades w/h/max-w sin uso; se conservan `max-w-80`, `w-md-75`, `w-md-80` y se añaden `cursor-pointer`, `min-w-0`, `tracking-wider`.
+- `global.scss`: estilos de `.modal-backdrop` y modificador `.lb-bs-modal`.
+
+### Fixed
+- Clases inexistentes en JSX: `pointer-events-none`→`pe-none`, `left-0`→`start-0`, `text-opacity-90`→`75`, `opacity-15`→`25`, `shadow-xs`→`shadow-sm`; removidos `lh-md-lg`, `col-l`, `col-r`, `rounded-md-4`, `d-lg-table-row-group`.
+
 ## [0.17.2] - 2026-12-22
 
 ### Changed

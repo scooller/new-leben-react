@@ -260,7 +260,7 @@ export default function WindowPanViewer({ planta = null }) {
 
       {/* Sombreado perimetral simulando marco / profundidad de ventanal */}
       <div
-        className="position-absolute top-0 start-0 w-100 h-100 pointer-events-none"
+        className="position-absolute top-0 start-0 w-100 h-100 pe-none"
         style={{
           boxShadow: 'inset 0 0 60px rgba(0,0,0,0.5)',
           background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.45) 100%)',

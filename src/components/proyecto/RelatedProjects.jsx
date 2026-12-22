@@ -99,7 +99,7 @@ export default function RelatedProjects({ data, onCotizar }) {
 
         <ScrollAnim as="div" className="mt-4" animation="fade-up" delay={0.1}>
           <table className="table table-hover lb-proj-det-table align-middle">
-            <thead className="d-lg-table-row-group">
+            <thead>
               <tr>
                 <th className="lb-proj-det-table-hdr">Proyecto</th>
                 <th className="lb-proj-det-table-hdr">Nombre</th>

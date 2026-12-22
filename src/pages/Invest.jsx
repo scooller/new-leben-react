@@ -44,7 +44,7 @@ function ImageWithSkeleton({ src, alt, className = '', style, minHeight = '320px
           aria-hidden="true"
         >
           <span
-            className={`placeholder w-100 h-100 d-block ${dark ? 'bg-secondary opacity-25' : 'bg-secondary opacity-15'}`}
+            className={`placeholder w-100 h-100 d-block ${dark ? 'bg-secondary opacity-25' : 'bg-secondary opacity-25'}`}
           />
         </div>
       )}
@@ -460,12 +460,12 @@ export default function Invest() {
               <ScrollAnim animation="fade-up" delay={0.2}>
                 {data.hero.contentHtml ? (
                   <div
-                    className="text-white text-opacity-90 mb-4"
+                    className="text-white text-opacity-75 mb-4"
                     style={{ maxWidth: '520px' }}
                     dangerouslySetInnerHTML={{ __html: data.hero.contentHtml }}
                   />
                 ) : (
-                  <p className="text-white text-opacity-90 mb-4" style={{ whiteSpace: 'pre-line', maxWidth: '520px' }}>
+                  <p className="text-white text-opacity-75 mb-4" style={{ whiteSpace: 'pre-line', maxWidth: '520px' }}>
                     {data.hero.subtitle}
                   </p>
                 )}
@@ -834,7 +834,7 @@ export default function Invest() {
                   />
                   {data.smartBanner.contentHtml ? (
                     <div
-                      className="text-white text-opacity-90 mb-4"
+                      className="text-white text-opacity-75 mb-4"
                       dangerouslySetInnerHTML={{ __html: data.smartBanner.contentHtml }}
                     />
                   ) : (
@@ -842,7 +842,7 @@ export default function Invest() {
                       <p className="small text-white text-opacity-75 mb-3" style={{ fontSize: '0.75rem' }}>
                         {data.smartBanner.disclaimer}
                       </p>
-                      <p className="text-white text-opacity-90 mb-4">{data.smartBanner.description}</p>
+                      <p className="text-white text-opacity-75 mb-4">{data.smartBanner.description}</p>
                     </>
                   )}
                   <button

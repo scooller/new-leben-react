@@ -66,66 +66,6 @@
     margin-bottom: 2rem;
   }
 
-  &__form {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    text-align: left;
-  }
-
-  &__field {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    padding: 0 0.875rem;
-    transition: border-color 0.2s;
-
-    &:focus-within {
-      border-color: $lb-green;
-    }
-
-    svg {
-      color: #999;
-      flex-shrink: 0;
-    }
-
-    input {
-      flex: 1;
-      border: none;
-      background: none;
-      padding: 0.75rem 0;
-      font-size: $lb-fs-md;
-      font-family: $font-primary;
-      outline: none;
-      color: $lb-dark;
-    }
-
-    .lb-login__pass-toggle {
-      border: none;
-      background: none;
-      padding: 0;
-      display: inline-flex;
-      color: #999;
-
-      &:hover {
-        color: $lb-green;
-      }
-    }
-  }
-
-  &__error {
-    background: rgba($lb-red, 0.1);
-    color: $lb-red;
-    border-radius: 4px;
-    padding: 0.5rem 0.75rem;
-    font-size: $lb-fs-sm;
-  }
-
-
-
   &__demo {
     margin-top: 2rem;
     padding-top: 1.5rem;
