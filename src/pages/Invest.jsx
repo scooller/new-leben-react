@@ -13,6 +13,7 @@ import { usePageAssets } from '../hooks/usePageAssets.js'
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
+import ProjectsCatalog from '../components/sections/ProjectsCatalog.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
@@ -28,6 +29,11 @@ const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
   const text = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
   return text ? html : null
+}
+
+const isInvestProject = (p) => {
+  const tipos = Array.isArray(p?.tipo) ? p.tipo : typeof p?.tipo === 'string' ? [p.tipo] : []
+  return tipos.some((t) => String(t).trim().toLowerCase() === 'invest')
 }
 
 function ImageWithSkeleton({ src, alt, className = '', style, minHeight = '320px', dark = false }) {
@@ -188,6 +194,8 @@ export default function Invest() {
   const [apiPage, setApiPage] = useState(null)
   const [pageLoaded, setPageLoaded] = useState(false)
   const [apiProjects, setApiProjects] = useState([])
+  const [projectsLoading, setProjectsLoading] = useState(true)
+  const [projectsError, setProjectsError] = useState(null)
   const [formData, setFormData] = useState({
     nombre: '',
     apellido: '',
@@ -231,10 +239,15 @@ export default function Invest() {
       setPageLoaded(true)
     })
 
-    apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order').then(({ data: rows, error }) => {
-      if (!cancelled && !error && Array.isArray(rows)) {
+    apiFetch('/api/v1/proyectos?perPage=100').then(({ data: rows, error }) => {
+      if (cancelled) return
+      if (!error && Array.isArray(rows)) {
         setApiProjects(rows)
+        setProjectsError(null)
+      } else if (error) {
+        setProjectsError(error)
       }
+      setProjectsLoading(false)
     })
 
     return () => {
@@ -265,6 +278,8 @@ export default function Invest() {
     return () => ctx.revert()
   }, [])
 
+  const investProjects = useMemo(() => apiProjects.filter(isInvestProject), [apiProjects])
+
   const openAdvisorsModal = async () => {
     setShowAdvisorsModal(true)
     if (advisorsLoaded || advisorsLoading) return
@@ -284,10 +299,7 @@ export default function Invest() {
       : ((await apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order')).data || [])
 
     const investProjects = Array.isArray(sourceProjects)
-      ? sourceProjects.filter((p) => {
-          const tipos = Array.isArray(p.tipo) ? p.tipo : typeof p.tipo === 'string' ? [p.tipo] : []
-          return tipos.some((t) => String(t).toLowerCase() === 'invest')
-        })
+      ? sourceProjects.filter(isInvestProject)
       : []
 
     if (investProjects.length > 0) {
@@ -896,6 +908,15 @@ export default function Invest() {
             </div>
           </div>
         </section>
+
+        {/* ======================= INVEST PROJECTS CATALOG ======================= */}
+        <ProjectsCatalog
+          id="proyectos-invest"
+          className="pt-5"
+          projects={investProjects}
+          loading={projectsLoading}
+          error={projectsError}
+        />
       </main>
 
       {/* ======================= INVEST ADVISORS MODAL ======================= */}
