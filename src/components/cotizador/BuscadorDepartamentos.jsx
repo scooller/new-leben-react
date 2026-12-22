@@ -207,7 +207,7 @@ export default function BuscadorDepartamentos({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="lb-buscador-card-body">
+        <form onSubmit={handleSubmit} className="lb-utm-form lb-buscador-card-body">
           {/* Top Row: Origin & Destination style box (Comuna + Proyecto) */}
           <div className="lb-buscador-route-box">
             {/* Ubicación / Comuna */}

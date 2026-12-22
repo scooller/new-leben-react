@@ -45,7 +45,7 @@ export default function Login() {
         <h1 className="lb-login__title">Portal de Clientes</h1>
         <p className="lb-login__subtitle">Ingresa para ver tu información</p>
 
-        <form onSubmit={handleSubmit} className="d-flex flex-column gap-3 text-start">
+        <form onSubmit={handleSubmit} className="lb-utm-form d-flex flex-column gap-3 text-start">
           {error && <div className="alert alert-danger py-2 px-3 small mb-0" role="alert">{error}</div>}
 
           <div>

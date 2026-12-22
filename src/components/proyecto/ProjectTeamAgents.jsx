@@ -214,7 +214,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
                 <h5 id="lb-schedule-title" className="modal-title fw-bold">Agenda tu Visita</h5>
                 <button type="button" className="btn-close" onClick={() => setShowModal(false)} aria-label="Cerrar"></button>
               </div>
-              <form onSubmit={handleSchedule}>
+              <form onSubmit={handleSchedule} className="lb-utm-form">
                 <div className="modal-body">
                   <div className="mb-3">
                     <label htmlFor="schedule-agent" className="form-label small text-muted">Asesor</label>

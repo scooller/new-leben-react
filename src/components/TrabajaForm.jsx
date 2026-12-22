@@ -281,7 +281,7 @@ export default function TrabajaForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} className="lb-utm-form" noValidate>
         <div className="row g-3">
           {/* Nombre y Apellido */}
           <FormField id="tf-nombre" label="Nombre" error={fieldErrors.nombre}>

@@ -596,7 +596,7 @@ export default function Invest() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} className="lb-utm-form">
                 <div className="row g-3">
                   {/* Row 1 */}
                   <div className="col-md-4">

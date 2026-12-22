@@ -97,7 +97,7 @@ export default function ChatWidget() {
 
             {/* Footer — input */}
             <div className="card-footer p-2 bg-white">
-              <form className="d-flex gap-2 w-100" onSubmit={send}>
+              <form className="lb-utm-form d-flex gap-2 w-100" onSubmit={send}>
                 <input
                   type="text"
                   className="form-control"

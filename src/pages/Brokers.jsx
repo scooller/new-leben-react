@@ -471,7 +471,7 @@ export default function Brokers() {
                   <span>{formError}</span>
                 </div>
               )}
-              <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+              <form onSubmit={handleSubmit} className="lb-utm-form d-flex flex-column gap-3">
                 <div className="row g-3">
                   {data.registration.fields.map((field) => (
                     <div key={field.name} className={field.col === 2 ? 'col-md-6' : 'col-12'}>
