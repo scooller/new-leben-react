@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.5] - 2026-12-22
+
+### Changed
+- `src/pages/Brokers.jsx`, `src/data/brokers.js`, `src/styles/components/_brokers.scss`: reemplazados los rangos de ventas en UF y nota al pie de la sección KAM por 3 columnas descriptivas (`Broker Silver`, `Broker Gold`, `Broker Black`) usando grid nativo de Bootstrap (`row-cols-1 row-cols-md-3`).
+
 ## [0.20.4] - 2026-12-22
 
 ### Changed

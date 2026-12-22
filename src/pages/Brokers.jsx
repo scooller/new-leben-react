@@ -98,17 +98,23 @@ export default function Brokers() {
     return { eventTabs: tabs, eventGalleries: galleriesMap }
   }, [portalData])
 
-  const kamManager = useMemo(() => {
-    const b = portalData?.broker
-    if (!b) return null
-    const cleanPhone = String(b.phone || '').replace(/\D/g, '')
-    return {
-      name: b.name,
-      role: 'Key Account Manager Brokers',
-      email: b.email || '',
-      whatsappUrl: cleanPhone ? `https://wa.me/${cleanPhone}` : '',
-    }
-  }, [portalData])
+  // const kamManager = useMemo(() => {
+  //   const b = portalData?.broker
+  //   if (!b) return null
+  //   const cleanPhone = String(b.phone || '').replace(/\D/g, '')
+  //   return {
+  //     name: b.name,
+  //     role: 'Key Account Manager Brokers',
+  //     email: b.email || '',
+  //     whatsappUrl: cleanPhone ? `https://wa.me/${cleanPhone}` : '',
+  //   }
+  // }, [portalData])
+  const kamManager = {
+    name: 'José Gonzales',
+    role: 'Jefe kam Venta Externa',
+    email: 'jgonzalez@ileben.cl',
+    whatsappUrl: 'https://wa.me/56939113307',
+  }
 
   useEffect(() => {
     if (eventTabs.length > 0 && !eventTabs.some((t) => t.id === activeEventTab)) {
@@ -208,6 +214,7 @@ export default function Brokers() {
         {/* ======================= HERO ======================= */}
         <HeroShell
           className="lb-brokers-hero container-fluid position-relative d-flex align-items-center"
+          bgClassName="object-pos-top"
           image={data.hero.backgroundImage}
           bgWrapClassName="lb-brokers-hero__bg"
           overlayClassName="lb-brokers-hero__overlay"
@@ -439,16 +446,15 @@ export default function Brokers() {
                   </div>
                 ))}
               </div>
-              <div className="d-flex flex-wrap justify-content-center align-items-center gap-4">
+              <div className="row row-cols-1 row-cols-md-3 g-4 w-100 text-start" style={{ maxWidth: '860px' }}>
                 {data.kam.tiers.map((tier, i) => (
-                  <span key={i} className="d-flex align-items-center gap-2 small fw-semibold text-secondary">
-                    <span className={`lb-brokers-kam__dot lb-brokers-kam__dot--${i}`} />
-                    {tier.subtitle}
-                    {i < data.kam.tiers.length - 1 && <span className="ms-2 text-muted fw-bold">→</span>}
-                  </span>
+                  <div key={i} className="col">
+                    <p className="small text-secondary lh-base mb-0">
+                      Ser <strong className="fst-italic text-dark">{tier.highlight}</strong> {tier.description}
+                    </p>
+                  </div>
                 ))}
               </div>
-              <p className="small fw-bold text-secondary text-uppercase tracking-wider mt-2 mb-0">{data.kam.footnote}</p>
             </ScrollAnim>
           </div>
         </section>
@@ -540,97 +546,97 @@ export default function Brokers() {
         {/* ======================= EVENTS ======================= */}
         {eventTabs.length > 0 && (
           <section className="py-4 py-md-5 bg-white" id="eventos">
-          <div className="container py-lg-4">
-            <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
-              <p className="lb-eyebrow">{data.events.eyebrow}</p>
-              <SplitTitle as="h2" text={data.events.title} className="lb-brokers-section-title" />
-            </ScrollAnim>
+            <div className="container py-lg-4">
+              <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
+                <p className="lb-eyebrow">{data.events.eyebrow}</p>
+                <SplitTitle as="h2" text={data.events.title} className="lb-brokers-section-title" />
+              </ScrollAnim>
 
-            <ScrollAnim animation="scale" delay={0.1} className="d-flex justify-content-center flex-wrap gap-2 my-4">
-              {eventTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  className={`btn rounded-pill px-4 py-2 fw-bold ${tab.id === activeEventTab ? 'btn-danger shadow-sm' : 'btn-light text-secondary'}`}
-                  onClick={() => handleEventTabChange(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </ScrollAnim>
-
-            {/* 3-by-3 Carousel with Controls */}
-            <div className="position-relative px-md-5 my-4">
-              {totalEventSlides > 1 && (
-                <>
+              <ScrollAnim animation="scale" delay={0.1} className="d-flex justify-content-center flex-wrap gap-2 my-4">
+                {eventTabs.map((tab) => (
                   <button
-                    type="button"
-                    className="btn btn-danger position-absolute top-50 start-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
-                    style={{ width: '44px', height: '44px' }}
-                    onClick={handlePrevEvent}
-                    aria-label="Anterior"
+                    key={tab.id}
+                    className={`btn rounded-pill px-4 py-2 fw-bold ${tab.id === activeEventTab ? 'btn-danger shadow-sm' : 'btn-light text-secondary'}`}
+                    onClick={() => handleEventTabChange(tab.id)}
                   >
-                    <ChevronLeft size={22} strokeWidth={2.5} />
+                    {tab.label}
                   </button>
+                ))}
+              </ScrollAnim>
 
-                  <button
-                    type="button"
-                    className="btn btn-danger position-absolute top-50 end-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
-                    style={{ width: '44px', height: '44px' }}
-                    onClick={handleNextEvent}
-                    aria-label="Siguiente"
-                  >
-                    <ChevronRight size={22} strokeWidth={2.5} />
-                  </button>
-                </>
-              )}
-
-              <div className="row g-4 justify-content-center">
-                {currentEventPhotos
-                  .slice(eventSlideIndex * 3, eventSlideIndex * 3 + 3)
-                  .map((src, i) => (
-                    <div key={i} className="col-12 col-md-4">
-                      <div
-                        className="rounded-4 overflow-hidden shadow-sm h-100"
-                        style={{ height: '260px', transition: 'transform 0.25s ease' }}
-                      >
-                        <img
-                          src={src}
-                          alt={`Evento Broker ${activeEventTab} - ${eventSlideIndex * 3 + i + 1}`}
-                          className="w-100 h-100 object-fit-cover d-block"
-                          loading="lazy"
-                        />
-                      </div>
-                    </div>
-                  ))}
-              </div>
-
-              {/* Pagination Dots */}
-              {totalEventSlides > 1 && (
-                <div className="d-flex justify-content-center align-items-center gap-1 mt-4 pt-2">
-                  {Array.from({ length: totalEventSlides }).map((_, idx) => (
+              {/* 3-by-3 Carousel with Controls */}
+              <div className="position-relative px-md-5 my-4">
+                {totalEventSlides > 1 && (
+                  <>
                     <button
-                      key={idx}
                       type="button"
-                      className="btn p-0 border-0 bg-transparent d-inline-flex align-items-center justify-content-center"
-                      style={{ minWidth: '44px', minHeight: '44px' }}
-                      onClick={() => setEventSlideIndex(idx)}
-                      aria-label={`Ir a grupo ${idx + 1}`}
+                      className="btn btn-danger position-absolute top-50 start-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
+                      style={{ width: '44px', height: '44px' }}
+                      onClick={handlePrevEvent}
+                      aria-label="Anterior"
                     >
-                      <span
-                        className={`d-block rounded-pill ${idx === eventSlideIndex ? 'bg-danger' : 'bg-secondary bg-opacity-25'}`}
-                        style={{
-                          width: idx === eventSlideIndex ? '26px' : '10px',
-                          height: '10px',
-                          transition: 'all 0.25s ease',
-                        }}
-                      />
+                      <ChevronLeft size={22} strokeWidth={2.5} />
                     </button>
-                  ))}
+
+                    <button
+                      type="button"
+                      className="btn btn-danger position-absolute top-50 end-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
+                      style={{ width: '44px', height: '44px' }}
+                      onClick={handleNextEvent}
+                      aria-label="Siguiente"
+                    >
+                      <ChevronRight size={22} strokeWidth={2.5} />
+                    </button>
+                  </>
+                )}
+
+                <div className="row g-4 justify-content-center">
+                  {currentEventPhotos
+                    .slice(eventSlideIndex * 3, eventSlideIndex * 3 + 3)
+                    .map((src, i) => (
+                      <div key={i} className="col-12 col-md-4">
+                        <div
+                          className="rounded-4 overflow-hidden shadow-sm h-100"
+                          style={{ height: '260px', transition: 'transform 0.25s ease' }}
+                        >
+                          <img
+                            src={src}
+                            alt={`Evento Broker ${activeEventTab} - ${eventSlideIndex * 3 + i + 1}`}
+                            className="w-100 h-100 object-fit-cover d-block"
+                            loading="lazy"
+                          />
+                        </div>
+                      </div>
+                    ))}
                 </div>
-              )}
+
+                {/* Pagination Dots */}
+                {totalEventSlides > 1 && (
+                  <div className="d-flex justify-content-center align-items-center gap-1 mt-4 pt-2">
+                    {Array.from({ length: totalEventSlides }).map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className="btn p-0 border-0 bg-transparent d-inline-flex align-items-center justify-content-center"
+                        style={{ minWidth: '44px', minHeight: '44px' }}
+                        onClick={() => setEventSlideIndex(idx)}
+                        aria-label={`Ir a grupo ${idx + 1}`}
+                      >
+                        <span
+                          className={`d-block rounded-pill ${idx === eventSlideIndex ? 'bg-danger' : 'bg-secondary bg-opacity-25'}`}
+                          style={{
+                            width: idx === eventSlideIndex ? '26px' : '10px',
+                            height: '10px',
+                            transition: 'all 0.25s ease',
+                          }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
         )}
 
         {/* ======================= ALLIANCES ======================= */}

@@ -12,7 +12,7 @@ export const brokersData = {
       'Transfórmate en un nuevo Broker de Leben y crece con nosotros maximizando tus ingresos con las mejores herramientas del mercado.',
     ctaText: 'Postula ahora',
     ctaHref: '#registro',
-    backgroundImage: img('brokers-hero.jpg'),
+    backgroundImage: img('Banner-broker-1440x806.jpg'),
   },
 
   // --- Beneficios Intro ---
@@ -118,11 +118,25 @@ export const brokersData = {
     text: '¿Cómo mantenerme o subir de categoría? Asesórate con tu KAM',
     definition: 'Un KAM (Key Account Manager) de brokers gestiona y hace crecer la relación comercial con corredores o agencias externas que actúan como canal de venta.',
     tiers: [
-      { label: 'SILVER', subtitle: 'VENTAS HASTA UF 10.000', minUF: 0, maxUF: 10000 },
-      { label: 'GOLD', subtitle: 'VENTAS SOBRE DE UF 10.000', minUF: 10000, maxUF: 15000 },
-      { label: 'BLACK', subtitle: 'VENTAS SOBRE UF 15.000', minUF: 15000, maxUF: null },
+      {
+        label: 'SILVER',
+        highlight: 'Broker Silver',
+        description:
+          'significa estar en el camino correcto: estás aprendiendo, cerrando tus primeras oportunidades y construyendo la base de una carrera sólida. Con foco y constancia, avanzar al próximo nivel está más cerca de lo que imaginas.',
+      },
+      {
+        label: 'GOLD',
+        highlight: 'Broker Gold',
+        description:
+          'demuestra tu compromiso y la pasión con la que impulsas cada proyecto. Estás muy cerca de escalar y este es el momento de afinar tus estrategias, aprovechar cada herramienta y dar el siguiente paso hacia la categoría más alta.',
+      },
+      {
+        label: 'BLACK',
+        highlight: 'Broker Black',
+        description:
+          'es el reflejo de constancia, estrategia y resultados sobresalientes. Este nivel no solo reconoce tu trayectoria, sino también tu capacidad de mantenerte en la cima.',
+      },
     ],
-    footnote: 'TODAS LAS VENTAS EN UN PERIODO DE 3 MESES',
   },
 
   // --- Registration Form ---
