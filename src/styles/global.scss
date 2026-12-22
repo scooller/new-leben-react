@@ -90,6 +90,7 @@ html {
 }
 
 @media (pointer: coarse) {
+
   .lb-proj-det-filter-btn,
   .lb-filter-pill,
   .lb-inn-hero-tabs__inner .nav-link,
@@ -115,6 +116,7 @@ html {
 }
 
 @media (hover: none) {
+
   .lb-img-trigger:hover .lb-img-interactive,
   .lb-img-trigger:hover .lb-img-interactive.lb-bg-interactive {
     transform: none;
@@ -250,6 +252,13 @@ a {
 
   &:hover {
     color: $lb-red-dark;
+  }
+}
+
+// object fit position
+@each $pos in center, top, bottom, left, right {
+  .object-pos-#{$pos} {
+    object-position: $pos !important;
   }
 }
 

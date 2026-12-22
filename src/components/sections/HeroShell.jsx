@@ -11,7 +11,7 @@ export default function HeroShell({
   poster,
   image,
   bgWrapClassName = '',
-  bgClassName = '',
+  bgClassName = 'object-fit-cover',
   overlayClassName = '',
   children,
   ...rest

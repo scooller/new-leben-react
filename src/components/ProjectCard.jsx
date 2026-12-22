@@ -10,6 +10,9 @@ import { resolveUrl } from '../lib/resolveUrl.js'
  * @param {string} [className] - extra classes on the card root
  */
 export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proyecto', className = '' }) {
+  const capitalize = (str = '') =>
+    str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
+
   const link = to || `/proyectos/${project.slug || project.name.toLowerCase().replace(/\s+/g, '-').replace(/edificio-/i, '')}`
 
   // Support both key-based images (from content.js) and full URL paths (from projects.js)
@@ -37,13 +40,13 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
         <div className="lb-proj-img-wrap position-relative">
           <img src={imgSrc} alt={project.name} className="card-img-top lb-proj-img d-block" loading="lazy" decoding="async" />
           {project.entrega && (
-            <span className="badge bg-danger lb-proj-badge position-absolute top-0 start-0 m-2">
-              {project.entrega}
+            <span className="badge bg-danger lb-proj-badge position-absolute top-0 start-0 m-2 text-capitalize">
+              {capitalize(project.entrega)}
             </span>
           )}
           {project.comuna && (
             <span className="badge bg-secondary lb-proj-badge position-absolute top-0 end-0 m-2 text-capitalize">
-              {project.comuna.toLowerCase()}
+              {capitalize(project.comuna.toLowerCase())}
             </span>
           )}
         </div>

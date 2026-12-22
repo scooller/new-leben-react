@@ -12,7 +12,7 @@ const CATEGORY_TABS = [
 
 const INTENT_PILLS = [
   { id: 'todos', label: 'Todos los proyectos' },
-  { id: 'entrega_inmediata', label: 'Entrega inmediata' },
+  { id: 'entrega_inmediata', label: 'Entrega Inmediata' },
   { id: 'construccion', label: 'En construcción' },
 ]
 
