@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react'
 import Carousel from 'bootstrap/js/dist/carousel'
+import BsModal from '../common/BsModal.jsx'
 import { Fancybox } from '@fancyapps/ui'
 import { resolveUrl } from '../../lib/resolveUrl.js'
 
@@ -158,9 +159,8 @@ function CarFrontIcon({ size = 16, className = '' }) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      className={`d-inline-block flex-shrink-0 align-text-bottom ${className}`.trim()}
       aria-hidden="true"
-      style={{ display: 'inline-block', verticalAlign: '-2px', flexShrink: 0 }}
     >
       <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
       <circle cx="7" cy="17" r="2" />
@@ -233,13 +233,11 @@ export default function ProjectPanoramasModal({
     carouselInstance.current?.next()
   }, [])
 
-  // Manejo de teclado (Escape y flechas)
+  // Navegación con flechas (Escape y scroll-lock los maneja BsModal)
   useEffect(() => {
     if (!show) return
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose()
-      } else if (e.key === 'ArrowLeft') {
+      if (e.key === 'ArrowLeft') {
         handlePrevSlide()
       } else if (e.key === 'ArrowRight') {
         handleNextSlide()
@@ -247,40 +245,19 @@ export default function ProjectPanoramasModal({
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [show, onClose, handlePrevSlide, handleNextSlide])
-
-  // Bloqueo de scroll con clase estándar modal-open de Bootstrap
-  useEffect(() => {
-    document.body.classList.toggle('modal-open', Boolean(show))
-    return () => {
-      document.body.classList.remove('modal-open')
-    }
-  }, [show])
-
-  if (!show) return null
+  }, [show, handlePrevSlide, handleNextSlide])
 
   return (
-    <div
-      className={`modal fade ${show ? 'show d-block' : ''}`}
+    <BsModal
       id="projectPanoramasModal"
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="panoramasModalTitle"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(8px)' }}
-      onClick={onClose}
+      show={show}
+      onHide={onClose}
+      labelledBy="panoramasModalTitle"
+      dialogClassName="modal-fullscreen"
+      contentClassName="lb-inn-panoramas-modal border-0 rounded-0 overflow-hidden position-relative"
+      contentTheme="dark"
+      contentStyle={{ backgroundImage: `url('${modalBg}')` }}
     >
-      <div
-        className="modal-dialog modal-fullscreen"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div
-          className="modal-content lb-inn-panoramas-modal border-0 rounded-0 overflow-hidden position-relative"
-          data-bs-theme="dark"
-          style={{
-            backgroundImage: `url('${modalBg}')`,
-          }}
-        >
           {/* Overlay oscuro para legibilidad sobre fondo */}
           <div className="lb-inn-panoramas-modal__backdrop-filter" />
 
@@ -423,8 +400,6 @@ export default function ProjectPanoramasModal({
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+    </BsModal>
   )
 }

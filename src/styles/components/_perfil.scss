@@ -593,19 +593,14 @@
   }
 
   &__progress-bar {
-    height: 10px;
-    background: #f0f0f0;
-    border-radius: 5px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
+    --bs-progress-height: 10px;
+    --bs-progress-bg: #f0f0f0;
+    --bs-progress-border-radius: 5px;
   }
 
   &__progress-fill {
-    height: 100%;
     background: linear-gradient(90deg, $lb-green, lighten($lb-green, 10%));
     border-radius: 5px;
-    transition: width 0.6s ease;
   }
 
   &__progress-value {

@@ -97,7 +97,7 @@ export default function RelatedProjects({ data, onCotizar }) {
           <SplitTitle as='h2' text={`Alternativas en ${data.projectName}`} />
         </div>
 
-        <ScrollAnim as="div" className="mt-4" animation="fade-up" delay={0.1}>
+        <ScrollAnim as="div" className="mt-4 table-responsive" animation="fade-up" delay={0.1}>
           <table className="table table-hover lb-proj-det-table align-middle">
             <thead>
               <tr>

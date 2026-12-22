@@ -20,6 +20,7 @@ import { investData as fallbackData } from '../data/invest.js'
 import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
 import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
+import BsModal from '../components/common/BsModal.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -263,15 +264,6 @@ export default function Invest() {
     })
     return () => ctx.revert()
   }, [])
-
-  useEffect(() => {
-    if (!showAdvisorsModal) return undefined
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setShowAdvisorsModal(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showAdvisorsModal])
 
   const openAdvisorsModal = async () => {
     setShowAdvisorsModal(true)
@@ -907,20 +899,7 @@ export default function Invest() {
       </main>
 
       {/* ======================= INVEST ADVISORS MODAL ======================= */}
-      {showAdvisorsModal && (
-        <div
-          className="modal fade show d-block"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-          tabIndex="-1"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="lb-invest-advisors-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowAdvisorsModal(false)
-          }}
-        >
-          <div className="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <div className="modal-content border-0 rounded-4 shadow-lg">
+        <BsModal show={showAdvisorsModal} onHide={() => setShowAdvisorsModal(false)} labelledBy="lb-invest-advisors-title" dialogClassName="modal-dialog-centered modal-lg modal-dialog-scrollable" contentClassName="border-0 rounded-4 shadow-lg">
               <div className="modal-header border-0 pb-0 px-4 pt-4">
                 <div>
                   <p className="lb-invest-eyebrow mb-1">Leben Invest</p>
@@ -1030,10 +1009,7 @@ export default function Invest() {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+        </BsModal>
 
       <Footer />
     </div>

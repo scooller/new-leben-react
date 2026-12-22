@@ -4,6 +4,7 @@ import { WhatsAppIcon } from '../icons/whatsapp.jsx'
 import { apiFetch } from '../../lib/apiFetch.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
+import BsModal from '../common/BsModal.jsx'
 
 /**
  * Project Team Agents section — standard canonical contact section
@@ -207,10 +208,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
       </div>
 
       {/* Modal para agendar */}
-      {showModal && (
-        <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }} tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="lb-schedule-title">
-          <div className="modal-dialog modal-dialog-centered modal-fullscreen-sm-down modal-dialog-scrollable">
-            <div className="modal-content border-0 shadow">
+        <BsModal show={showModal} onHide={() => setShowModal(false)} labelledBy="lb-schedule-title" dialogClassName="modal-dialog-centered modal-fullscreen-sm-down modal-dialog-scrollable" contentClassName="border-0 shadow">
               <div className="modal-header border-0 pb-0">
                 <h5 id="lb-schedule-title" className="modal-title fw-bold">Agenda tu Visita</h5>
                 <button type="button" className="btn-close" onClick={() => setShowModal(false)} aria-label="Cerrar"></button>
@@ -264,10 +262,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
                   <button type="submit" className="btn btn-primary" disabled={!selectedDate || !selectedTime}>Confirmar vía WhatsApp</button>
                 </div>
               </form>
-            </div>
-          </div>
-        </div>
-      )}
+        </BsModal>
     </section>
   )
 }

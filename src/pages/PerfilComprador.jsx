@@ -3,16 +3,7 @@ import {
   TrendingUp, CheckCircle2, Circle, Clock,
 } from 'lucide-react'
 import { formatPriceUF } from '../lib/projectUtils.js'
-
-function EmptySection({ message = 'Sin información disponible' }) {
-  return (
-    <div className="lb-dashboard__section">
-      <div className="lb-dashboard__card text-center py-5">
-        <p className="lb-dashboard__muted mb-0">{message}</p>
-      </div>
-    </div>
-  )
-}
+import EmptySection from '../components/common/EmptySection.jsx'
 
 export default function PerfilComprador({ user, activeTab }) {
   const p = user?.property || null
@@ -124,8 +115,15 @@ export default function PerfilComprador({ user, activeTab }) {
             <div className="lb-dashboard__card">
               <h4 className="lb-dashboard__card-title"><TrendingUp size={20} /> Progreso de obra</h4>
               <div className="lb-dashboard__progress">
-                <div className="lb-dashboard__progress-bar">
-                  <div className="lb-dashboard__progress-fill" style={{ width: `${prog.percent}%` }} />
+                <div
+                  className="progress lb-dashboard__progress-bar"
+                  role="progressbar"
+                  aria-valuenow={prog.percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Progreso de obra"
+                >
+                  <div className="progress-bar lb-dashboard__progress-fill" style={{ width: `${prog.percent}%` }} />
                 </div>
                 <span className="lb-dashboard__progress-value">{prog.percent}%</span>
               </div>

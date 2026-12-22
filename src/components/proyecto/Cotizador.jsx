@@ -8,6 +8,7 @@ import BsModal from '../common/BsModal.jsx'
 // Carga diferida: WindowPanViewer para recorrer la vista con efecto ventana
 const WindowPanViewer = lazy(() => import('./WindowPanViewer.jsx'))
 import { apiFetch } from '../../lib/apiFetch.js'
+import { useClickOutside } from '../../hooks/useClickOutside.js'
 import { buildCotizaUrlWithUtms } from '../../lib/utmSession.js'
 import { resolveUrl } from '../../lib/resolveUrl.js'
 import { ORIENTACION_LABELS, sortProjectsByCustomOrder, matchTipologia, matchPrecio, matchComuna, formatComuna, toArray, formatMeters, formatPriceUF, formatPrograma } from '../../lib/projectUtils.js'
@@ -313,11 +314,7 @@ function FilterDropdown({ label, placeholder, options = [], selected, isMulti = 
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
-  useEffect(() => {
-    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
-    document.addEventListener('pointerdown', handler)
-    return () => document.removeEventListener('pointerdown', handler)
-  }, [])
+  useClickOutside(ref, () => setOpen(false))
 
   const defaultText = placeholder || label
   const selectedList = toArray(selected)
@@ -1500,18 +1497,16 @@ export default function Cotizador({
       )}
 
       {/* MODAL VISTAS POR PISO */}
-      {showVistas && createPortal(
-        <div className="modal d-block" tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="lb-vistas-title" onClick={() => setShowVistas(false)}>
-          <div className="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-sm-down modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-content overflow-hidden">
+      {createPortal(
+        <BsModal show={showVistas} onHide={() => setShowVistas(false)} labelledBy="lb-vistas-title" dialogClassName="modal-xl modal-dialog-centered modal-fullscreen-sm-down modal-dialog-scrollable" contentClassName="overflow-hidden">
               <div className="modal-header">
                 <h5 id="lb-vistas-title" className="modal-title">
                   Vista por piso — Piso {activePlanta?.piso ?? '—'} · {activePlanta?.name || displayData.title}
                 </h5>
-                <button type="button" className="btn-close" onClick={() => setShowVistas(false)} aria-label="Cerrar" />
+                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Cerrar" />
               </div>
               <div className="modal-body p-0">
-                {activePlanta?.vista_360_url ? (
+                {!showVistas ? null : activePlanta?.vista_360_url ? (
                   <iframe
                     src={activePlanta.vista_360_url}
                     title={`Vista 360 piso ${activePlanta?.piso}`}
@@ -1533,9 +1528,7 @@ export default function Cotizador({
                   </Suspense>
                 )}
               </div>
-            </div>
-          </div>
-        </div>,
+        </BsModal>,
         document.body
       )}
     </section>

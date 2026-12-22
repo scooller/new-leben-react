@@ -9,20 +9,13 @@ import SplitTitle from '../SplitTitle.jsx'
 import { setFilterField, setFilters, toggleFilterItem, clearFilterField } from '../../store/slices/filterSlice.js'
 import { apiFetch } from '../../lib/apiFetch.js'
 import { toArray, formatComuna, getDynamicPriceRanges } from '../../lib/projectUtils.js'
+import { useClickOutside } from '../../hooks/useClickOutside.js'
 
 function MultiselectPill({ label, options = [], selected = [], onToggle, onClear }) {
   const [open, setOpen] = useState(false)
   const pillRef = useRef(null)
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (pillRef.current && !pillRef.current.contains(e.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('pointerdown', handleClickOutside)
-    return () => document.removeEventListener('pointerdown', handleClickOutside)
-  }, [])
+  useClickOutside(pillRef, () => setOpen(false))
 
   const selectedCount = selected.length
   const displayText = selectedCount === 0
@@ -71,8 +64,7 @@ function MultiselectPill({ label, options = [], selected = [], onToggle, onClear
             return (
               <label
                 key={opt}
-                className="d-flex align-items-center gap-2 px-2 py-1 rounded cursor-pointer lb-multiselect-item"
-                style={{ cursor: 'pointer', fontSize: '0.875rem' }}
+                className="d-flex align-items-center gap-2 px-2 py-1 rounded cursor-pointer small lb-multiselect-item"
               >
                 <input
                   type="checkbox"

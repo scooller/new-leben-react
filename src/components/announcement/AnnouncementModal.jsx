@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { announcementConfig } from '../../data/announcementData.js'
 import { images } from '../../data/content.js'
+import BsModal from '../common/BsModal.jsx'
 
 export default function AnnouncementModal() {
   const isLoaded = useSelector((state) => state.ui.isLoaded)
@@ -38,18 +39,6 @@ export default function AnnouncementModal() {
     }
   }, [isLoaded, hasInteracted, isSettingsOpen])
 
-  // Support closing with Escape key
-  useEffect(() => {
-    if (!isVisible) return
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        handleDismiss()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isVisible])
-
   const handleDismiss = () => {
     setIsVisible(false)
     try {
@@ -59,24 +48,8 @@ export default function AnnouncementModal() {
     }
   }
 
-  if (!isVisible) return null
-
   return (
-    <div
-      className="modal fade show d-block"
-      tabIndex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lb-announcement-title"
-      style={{ zIndex: 1050 }}
-      onClick={handleDismiss}
-    >
-      <div
-        className="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-        style={{ maxWidth: '460px' }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+    <BsModal show={isVisible} onHide={() => isVisible && handleDismiss()} labelledBy="lb-announcement-title" dialogClassName="modal-dialog-centered modal-dialog-scrollable" dialogStyle={{ maxWidth: '460px' }} contentClassName="border-0 rounded-4 shadow-lg overflow-hidden">
           {/* Header */}
           <div className="modal-header bg-dark border-0 align-items-center" data-bs-theme="dark">
             <div className="d-flex align-items-center gap-2">
@@ -111,8 +84,6 @@ export default function AnnouncementModal() {
               {announcementConfig.buttonText || 'Entendido'}
             </button>
           </div>
-        </div>
-      </div>
-    </div>
+    </BsModal>
   )
 }

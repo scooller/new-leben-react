@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
+import Offcanvas from 'bootstrap/js/dist/offcanvas'
 import { images } from '../../data/content.js'
 import { apiFetch } from '../../lib/apiFetch.js'
 
@@ -234,7 +235,8 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
   }, [])
 
   useEffect(() => {
-    document.querySelector('#lbMobileNav.show [data-bs-dismiss="offcanvas"]')?.click()
+    const el = document.getElementById('lbMobileNav')
+    if (el) Offcanvas.getInstance(el)?.hide()
   }, [location.pathname, location.hash])
 
   return (

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.2] - 2026-12-22
+
+### Added
+- `src/components/common/EmptySection.jsx`: estado vacío compartido entre `PerfilBroker.jsx` y `PerfilComprador.jsx`.
+- `src/hooks/useClickOutside.js`: hook mínimo de click-outside reutilizado en `Diferenciadores.jsx`, `Cotizador.jsx` y `BuscadorDepartamentos.jsx`.
+
+### Changed
+- Migrados los 7 modales restantes a `BsModal` nativo de Bootstrap (`AnnouncementModal`, `CookieConsentModal`, `Invest`, `ProjectTeamAgents`, `Cotizador` vistas, `ProjectPanoramasModal`, `ProjectFeatureSection`); eliminada lógica manual de Escape, `d-block` y scroll-lock en `global.scss`.
+- `PerfilBroker.jsx`, `PerfilComprador.jsx`, `_perfil.scss`: barras de progreso migradas a `.progress` / `.progress-bar` nativos de Bootstrap con atributos `role="progressbar"` y `aria-value*`.
+- `Navbar.jsx`: cierre de offcanvas móvil usa `Offcanvas.getInstance(el)?.hide()` en lugar de `.click()` sobre el DOM.
+- `RelatedProjects.jsx`: tabla envuelta en `.table-responsive`.
+- Limpiados estilos inline redundantes en `ProyectoDetalle.jsx`, `ProjectPanoramasModal.jsx`, `Diferenciadores.jsx` y `ProjectFeatureSection.jsx`.
+
 ## [0.18.1] - 2026-12-22
 
 ### Changed

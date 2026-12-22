@@ -7,12 +7,18 @@ import Modal from 'bootstrap/js/dist/modal'
  * Renderizar con createPortal(document.body) si el padre tiene transform.
  */
 export default function BsModal({
+  id,
   show,
   onHide,
   labelledBy,
+  ariaLabel,
+  elRef,
   className = '',
   dialogClassName = '',
+  dialogStyle,
   contentClassName = '',
+  contentStyle,
+  contentTheme,
   backdrop = true,
   keyboard = true,
   children,
@@ -20,6 +26,11 @@ export default function BsModal({
   const ref = useRef(null)
   const onHideRef = useRef(onHide)
   onHideRef.current = onHide
+
+  const setRefs = (node) => {
+    ref.current = node
+    if (elRef) elRef.current = node
+  }
 
   useEffect(() => {
     const el = ref.current
@@ -44,9 +55,23 @@ export default function BsModal({
   }, [show])
 
   return (
-    <div ref={ref} className={`modal fade lb-bs-modal ${className}`} tabIndex={-1} aria-labelledby={labelledBy} aria-hidden="true">
-      <div className={`modal-dialog ${dialogClassName}`}>
-        <div className={`modal-content ${contentClassName}`}>{children}</div>
+    <div
+      id={id}
+      ref={setRefs}
+      className={`modal fade lb-bs-modal ${className}`}
+      tabIndex={-1}
+      aria-labelledby={labelledBy}
+      aria-label={ariaLabel}
+      aria-hidden="true"
+    >
+      <div className={`modal-dialog ${dialogClassName}`} style={dialogStyle}>
+        <div
+          className={`modal-content ${contentClassName}`}
+          style={contentStyle}
+          data-bs-theme={contentTheme}
+        >
+          {children}
+        </div>
       </div>
     </div>
   )

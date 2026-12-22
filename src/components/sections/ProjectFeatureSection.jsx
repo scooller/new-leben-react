@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Carousel from 'bootstrap/js/dist/carousel'
+import BsModal from '../common/BsModal.jsx'
 import { Fancybox } from '@fancyapps/ui'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -119,23 +120,6 @@ export default function ProjectFeatureSection({
       Toolbar: { display: { left: [], right: ['close'] } },
     })
     return () => Fancybox.unbind(el)
-  }, [showSpacesModal])
-
-  // Bloquear scroll de body y cerrar con Escape
-  useEffect(() => {
-    if (!showSpacesModal) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setShowSpacesModal(false)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
   }, [showSpacesModal])
 
   const resolvedActiveSlide = typeof activeSlide === 'number' ? activeSlide : 0
@@ -307,29 +291,25 @@ export default function ProjectFeatureSection({
       </div>
       {/* MODAL ESPACIOS */}
       {spacesModal?.galleries?.length > 0 && (
-        <div
-          ref={spacesModalRef}
-          className={`modal fade lb-inn-spaces-modal ${showSpacesModal ? 'show d-block' : ''}`}
-          tabIndex={-1}
-          aria-label="Espacios del proyecto"
-          style={{ backgroundColor: 'var(--lb-inn-spaces-overlay)', zIndex: 1050, overflowY: 'auto' }}
-          onClick={() => setShowSpacesModal(false)}
+        <BsModal
+          elRef={spacesModalRef}
+          show={showSpacesModal}
+          onHide={() => setShowSpacesModal(false)}
+          ariaLabel="Espacios del proyecto"
+          className="lb-inn-spaces-modal"
+          dialogClassName="modal-fullscreen my-0 p-2 p-md-5 d-flex align-items-center justify-content-center min-vh-100"
+          contentClassName="bg-transparent border-0 w-100 my-auto d-flex flex-column justify-content-center align-items-center"
+          contentStyle={{ maxWidth: '1200px' }}
         >
-          <div
-            className="modal-dialog modal-fullscreen my-0 p-2 p-md-5"
-            onClick={(e) => e.stopPropagation()}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100%' }}
-          >
             <button
               type="button"
               className="btn position-fixed top-0 end-0 m-3 m-md-4 p-2 text-white rounded-circle d-flex align-items-center justify-content-center lb-inn-spaces-modal__close"
               aria-label="Cerrar"
               style={{ zIndex: 1060 }}
-              onClick={() => setShowSpacesModal(false)}
+              data-bs-dismiss="modal"
             >
               <X size={24} />
             </button>
-            <div className="modal-content bg-transparent border-0 w-100 my-auto d-flex flex-column justify-content-center align-items-center" style={{ maxWidth: '1200px' }}>
 
               <div className="modal-body p-0 w-100 d-flex flex-column align-items-center justify-content-center position-relative">
                 {/* Main image container */}
@@ -459,9 +439,7 @@ export default function ProjectFeatureSection({
                   })}
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+        </BsModal>
       )}
     </section>
   )

@@ -5,18 +5,9 @@ import {
 } from 'lucide-react'
 import { brokersData } from '../data/brokers'
 import { formatPriceUF } from '../lib/projectUtils.js'
+import EmptySection from '../components/common/EmptySection.jsx'
 
 const TIER_LIST = brokersData.kam.tiers
-
-function EmptySection({ message = 'Sin información disponible' }) {
-  return (
-    <div className="lb-dashboard__section">
-      <div className="lb-dashboard__card text-center py-5">
-        <p className="lb-dashboard__muted mb-0">{message}</p>
-      </div>
-    </div>
-  )
-}
 
 export default function PerfilBroker({ user, activeTab }) {
   const b = user?.broker || null
@@ -145,8 +136,15 @@ export default function PerfilBroker({ user, activeTab }) {
                     <span>Ventas acumuladas: <strong>UF {salesUF.toLocaleString('es-CL')}</strong></span>
                     <span>{progressPct}%</span>
                   </div>
-                  <div className="lb-dashboard__progress-bar">
-                    <div className="lb-dashboard__progress-fill" style={{ width: `${progressPct}%` }} />
+                  <div
+                    className="progress lb-dashboard__progress-bar"
+                    role="progressbar"
+                    aria-valuenow={progressPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Progreso hacia siguiente categoría"
+                  >
+                    <div className="progress-bar lb-dashboard__progress-fill" style={{ width: `${progressPct}%` }} />
                   </div>
                   {nextTier && ufNeeded !== null ? (
                     <p className="lb-dashboard__progress-hint">

@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { MapPin, Building2, Home, Compass, Search, ChevronDown, Check, ArrowRightLeft } from 'lucide-react'
 import { sortProjectsByCustomOrder, ORIENTACION_LABELS, filterProjectsByCategory, formatComuna } from '../../lib/projectUtils.js'
+import { useClickOutside } from '../../hooks/useClickOutside.js'
 
 const CATEGORY_TABS = [
   { id: 'todos', label: 'Departamentos' },
@@ -64,15 +65,7 @@ export default function BuscadorDepartamentos({
     if (initialFilters.categoria || initialFilters.tab) setActiveCategory(initialFilters.categoria || initialFilters.tab)
   }, [initialFilters.comuna, initialFilters.proyecto, initialFilters.tipologia, initialFilters.orientacion, initialFilters.categoria, initialFilters.tab])
 
-  useEffect(() => {
-    const handleOutside = (e) => {
-      if (formRef.current && !formRef.current.contains(e.target)) {
-        setOpenDropdown(null)
-      }
-    }
-    document.addEventListener('pointerdown', handleOutside)
-    return () => document.removeEventListener('pointerdown', handleOutside)
-  }, [])
+  useClickOutside(formRef, () => setOpenDropdown(null))
 
   // Filter projects by intent / category
   const filteredProjectsByIntent = useMemo(() => {

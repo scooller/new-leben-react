@@ -164,23 +164,6 @@ body {
 
 // --- Modals — Transición cinemática (Scale + Float + Backdrop Blur) ---
 .modal {
-
-  &.d-block,
-  &.show {
-    background-color: rgba(0, 0, 0, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    animation: lb-modal-backdrop-in 0.28s ease-out forwards;
-  }
-
-  // Modales con JS nativo de Bootstrap (BsModal): el backdrop lo pinta .modal-backdrop
-  &.lb-bs-modal {
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    animation: none;
-  }
-
   &.show .modal-dialog {
     animation: lb-modal-dialog-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     transform-origin: center center;
@@ -240,9 +223,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
 
   .modal.show .modal-dialog,
-  .modal.show .modal-dialog.modal-fullscreen,
-  .modal.d-block,
-  .modal.show {
+  .modal.show .modal-dialog.modal-fullscreen {
     animation: none !important;
   }
 }

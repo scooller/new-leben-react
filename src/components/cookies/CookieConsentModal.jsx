@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { ShieldCheck, Settings2, Cookie, ArrowLeft, Check } from 'lucide-react'
 import { images } from '../../data/content.js'
+import BsModal from '../common/BsModal.jsx'
 import {
   acceptAll,
   acceptEssentialOnly,
@@ -48,8 +49,6 @@ export default function CookieConsentModal() {
     }
   }, [isOpen])
 
-  if (!isOpen) return null
-
   const handleAcceptAll = () => {
     dispatch(acceptAll())
   }
@@ -69,19 +68,7 @@ export default function CookieConsentModal() {
   }
 
   return (
-    <div
-      className="modal fade show d-block"
-      tabIndex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lb-cookie-title"
-      style={{ zIndex: 1060 }}
-    >
-      <div
-        className="modal-dialog modal-dialog-centered modal-fullscreen-sm-down modal-dialog-scrollable"
-        style={{ maxWidth: '620px' }}
-      >
-        <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+    <BsModal show={isOpen} onHide={handleClose} backdrop="static" keyboard={false} labelledBy="lb-cookie-title" dialogClassName="modal-dialog-centered modal-fullscreen-sm-down modal-dialog-scrollable" dialogStyle={{ maxWidth: '620px' }} contentClassName="border-0 rounded-4 shadow-lg overflow-hidden">
           {/* Header */}
           <div className="modal-header bg-dark border-0 align-items-center" data-bs-theme="dark">
             <div className="d-flex align-items-center gap-2">
@@ -276,8 +263,6 @@ export default function CookieConsentModal() {
               </div>
             )}
           </div>
-        </div>
-      </div>
-    </div>
+    </BsModal>
   )
 }
