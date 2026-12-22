@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Carousel from 'bootstrap/js/dist/carousel'
 import { images } from '../../data/content.js'
 import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 
+const CAROUSEL_ID = 'bannerCtaCarousel'
 const isExternalUrl = (url) => /^https?:\/\//i.test(String(url || '').trim())
 
 function SlidePicture({ slide }) {
@@ -26,8 +28,7 @@ function SlidePicture({ slide }) {
 export default function CTASection() {
   const [section, setSection] = useState(null)
   const [loaded, setLoaded] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const carouselRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
@@ -74,45 +75,40 @@ export default function CTASection() {
 
     return singleDesktop
       ? [
-          {
-            id: 'default',
-            desktopImage: singleDesktop,
-            mobileImage: null,
-            url: String(section?.data?.cta_href || section?.data?.button_url || '').trim() || null,
-            alt: section?.title || '',
-          },
-        ]
+        {
+          id: 'default',
+          desktopImage: singleDesktop,
+          mobileImage: null,
+          url: String(section?.data?.cta_href || section?.data?.button_url || '').trim() || null,
+          alt: section?.title || '',
+        },
+      ]
       : []
   }, [loaded, section])
 
   const total = slides.length
-  const safeIndex = total > 0 ? activeIndex % total : 0
 
   useEffect(() => {
-    if (total <= 1 || paused) return undefined
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % total)
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [total, paused])
+    const el = carouselRef.current
+    if (!el || total <= 1) return undefined
+    const carousel = new Carousel(el, { interval: 5000, ride: 'carousel', pause: 'hover' })
+    return () => carousel.dispose()
+  }, [total])
 
   if (loaded && total === 0) return null
 
-  const goPrev = () => setActiveIndex((prev) => (prev - 1 + total) % total)
-  const goNext = () => setActiveIndex((prev) => (prev + 1) % total)
-
   return (
     <ScrollAnim as="section" className="lb-cta" animation="scale" duration={1}>
-      <div className="container text-center p-0">
+      <div className="container text-center p-0 lb-shadow-down">
         {!loaded ? (
           <div className="placeholder-glow w-100" style={{ aspectRatio: '17 / 5' }} aria-hidden="true">
             <span className="placeholder w-100 h-100 bg-secondary opacity-15 d-block" />
           </div>
         ) : (
           <div
-            className="carousel slide"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
+            ref={carouselRef}
+            id={CAROUSEL_ID}
+            className="carousel slide carousel-fade"
           >
             {total > 1 && (
               <div className="carousel-indicators">
@@ -120,10 +116,11 @@ export default function CTASection() {
                   <button
                     key={slide.id}
                     type="button"
-                    className={idx === safeIndex ? 'active' : ''}
-                    aria-current={idx === safeIndex ? 'true' : undefined}
+                    data-bs-target={`#${CAROUSEL_ID}`}
+                    data-bs-slide-to={idx}
+                    className={idx === 0 ? 'active' : undefined}
+                    aria-current={idx === 0 ? 'true' : undefined}
                     aria-label={`Slide ${idx + 1}`}
-                    onClick={() => setActiveIndex(idx)}
                   />
                 ))}
               </div>
@@ -135,7 +132,7 @@ export default function CTASection() {
                 return (
                   <div
                     key={slide.id}
-                    className={`carousel-item ${idx === safeIndex ? 'active' : ''}`}
+                    className={`carousel-item${idx === 0 ? ' active' : ''}`}
                   >
                     {slide.url ? (
                       isExternalUrl(slide.url) ? (
@@ -160,18 +157,20 @@ export default function CTASection() {
                 <button
                   type="button"
                   className="carousel-control-prev"
-                  onClick={goPrev}
-                  aria-label="Anterior"
+                  data-bs-target={`#${CAROUSEL_ID}`}
+                  data-bs-slide="prev"
                 >
                   <span className="carousel-control-prev-icon" aria-hidden="true" />
+                  <span className="visually-hidden">Anterior</span>
                 </button>
                 <button
                   type="button"
                   className="carousel-control-next"
-                  onClick={goNext}
-                  aria-label="Siguiente"
+                  data-bs-target={`#${CAROUSEL_ID}`}
+                  data-bs-slide="next"
                 >
                   <span className="carousel-control-next-icon" aria-hidden="true" />
+                  <span className="visually-hidden">Siguiente</span>
                 </button>
               </>
             )}
