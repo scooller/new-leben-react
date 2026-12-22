@@ -173,7 +173,7 @@ export default function Diferenciadores() {
         <div className="d-flex gap-2 align-items-center justify-content-center flex-wrap lb-search-controls">
           {/* Multiselect Ubicación */}
           <MultiselectPill
-            label="Ubicación"
+            label="Comuna"
             options={comunaOptions}
             selected={selectedComunas}
             onToggle={(item) => dispatch(toggleFilterItem({ field: 'comuna', item }))}
