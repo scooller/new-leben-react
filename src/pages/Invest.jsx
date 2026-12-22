@@ -194,6 +194,7 @@ export default function Invest() {
   const [apiPage, setApiPage] = useState(null)
   const [pageLoaded, setPageLoaded] = useState(false)
   const [apiProjects, setApiProjects] = useState([])
+  const [investProjects, setInvestProjects] = useState([])
   const [projectsLoading, setProjectsLoading] = useState(true)
   const [projectsError, setProjectsError] = useState(null)
   const [formData, setFormData] = useState({
@@ -239,10 +240,16 @@ export default function Invest() {
       setPageLoaded(true)
     })
 
-    apiFetch('/api/v1/proyectos?perPage=100').then(({ data: rows, error }) => {
+    apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order').then(({ data: rows, error }) => {
+      if (!cancelled && !error && Array.isArray(rows)) {
+        setApiProjects(rows)
+      }
+    })
+
+    apiFetch('/api/v1/proyectos?tipo=invest&perPage=100').then(({ data: rows, error }) => {
       if (cancelled) return
       if (!error && Array.isArray(rows)) {
-        setApiProjects(rows)
+        setInvestProjects(rows)
         setProjectsError(null)
       } else if (error) {
         setProjectsError(error)
@@ -277,8 +284,6 @@ export default function Invest() {
     })
     return () => ctx.revert()
   }, [])
-
-  const investProjects = useMemo(() => apiProjects.filter(isInvestProject), [apiProjects])
 
   const openAdvisorsModal = async () => {
     setShowAdvisorsModal(true)

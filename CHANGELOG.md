@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.1] - 2026-12-22
+
+### Fixed
+- `src/pages/Invest.jsx`: consultar `/api/v1/proyectos?tipo=invest&perPage=100` directo a la API en vez de filtrar `p.tipo` en cliente (el listado por defecto de `ProyectoController` omite `tipo` en `$defaultFields`).
+
 ## [0.19.0] - 2026-12-22
 
 ### Added
