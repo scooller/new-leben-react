@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.4] - 2026-12-22
+
+### Changed
+- `_brokers.scss`, `_perfil.scss`: reemplazadas funciones Sass deprecadas `lighten()`/`darken()` por `sass:color` (`color.adjust()`).
+- `Loader.jsx`, `PageLoader.jsx`, `global.scss`: migrado `.lb-loader-spinner` y `@keyframes lb-spin` a `spinner-border text-primary` nativo de Bootstrap con texto `visually-hidden`.
+
 ## [0.18.3] - 2026-12-22
 
 ### Added

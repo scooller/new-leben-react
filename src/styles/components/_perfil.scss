@@ -2,6 +2,7 @@
 // Perfil / Portal de Usuario
 // ============================================================
 
+@use 'sass:color';
 @use '../variables' as *;
 @use 'bootstrap/scss/bootstrap' as bs;
 
@@ -194,7 +195,7 @@
     }
 
     &--comprador {
-      color: lighten($lb-green, 15%);
+      color: color.adjust($lb-green, $lightness: 15%);
     }
   }
 
@@ -599,7 +600,7 @@
   }
 
   &__progress-fill {
-    background: linear-gradient(90deg, $lb-green, lighten($lb-green, 10%));
+    background: linear-gradient(90deg, $lb-green, color.adjust($lb-green, $lightness: 10%));
     border-radius: 5px;
   }
 
@@ -820,7 +821,7 @@
         flex-shrink: 0;
 
         &:hover {
-          background: darken($lb-green, 8%);
+          background: color.adjust($lb-green, $lightness: -8%);
         }
       }
     }

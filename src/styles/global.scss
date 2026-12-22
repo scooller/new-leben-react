@@ -416,21 +416,6 @@ button[type] {
   animation: lb-pulse 1.2s ease-in-out infinite;
 }
 
-.lb-loader-spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid $lb-gray-300;
-  border-top-color: $lb-red;
-  border-radius: 50%;
-  animation: lb-spin 0.7s linear infinite;
-}
-
-@keyframes lb-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes lb-pulse {
 
   0%,
