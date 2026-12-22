@@ -2,20 +2,24 @@
 // Main SCSS — imports Bootstrap + custom layers
 // ============================================================
 
+// --- Tokens del proyecto (primero, para alimentar la config de Bootstrap) ---
+@use 'variables' as *;
+
 // --- Bootstrap (with variable overrides) ---
 @use 'bootstrap/scss/bootstrap' as * with (
-  $primary:       #d44040,
-  $secondary:     #6c757d,
-  $success:       #1b5e4a,
-  $info:          #1b5e4a,
-  $dark:          #1a1a1a,
-  $body-bg:       #f5f2ed,
-  $body-color:    #333333,
+  $primary:       $lb-red,
+  $secondary:     $lb-gray-500,
+  $success:       $lb-green,
+  $info:          $lb-green,
+  $dark:          $lb-dark,
+  $body-bg:       $lb-cream,
+  $body-color:    $lb-body,
   $font-family-sans-serif: ('Lato', sans-serif),
-  $headings-color: #1a1a1a,
-  $border-radius:    2px,
-  $border-radius-sm: 2px,
-  $border-radius-lg: 4px,
+  $headings-color: $lb-heading-color,
+  $border-radius:    $lb-radius-sm,
+  $border-radius-sm: $lb-radius-sm,
+  $border-radius-lg: $lb-radius-md,
+  // with(...) reemplaza el mapa completo: se mantienen todos los breakpoints
   $container-max-widths: (
     sm: 540px,
     md: 720px,
@@ -24,9 +28,6 @@
     xxl: 1394px
   ),
 );
-
-// --- Custom variables (non-Bootstrap) ---
-@use 'variables' as *;
 
 // --- Custom global styles ---
 @use 'global';

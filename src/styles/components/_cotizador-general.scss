@@ -118,37 +118,8 @@
   background: $lb-cream;
 
   // Toggle buttons
-  .lb-cot-gen-toggle-btn {
-    min-width: 10rem;
-    font-weight: 600;
-    border-radius: $lb-radius-sm;
-    transition: all 0.2s ease;
-  }
-
   // Wizard
-  .lb-cot-gen-wizard-card {
-    border: 1px solid $lb-gray-300;
-  }
-
   // Wizard card image header
-  .lb-cot-gen-wizard-img-wrap {
-    position: relative;
-    height: 14rem;
-    overflow: hidden;
-
-    .lb-cot-gen-wizard-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .lb-cot-gen-wizard-img-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5));
-    }
-  }
-
   // Step indicator
   .lb-cot-gen-step-dot {
     display: inline-flex;
@@ -178,12 +149,6 @@
     &.active {
       color: $lb-dark;
     }
-  }
-
-  .lb-cot-gen-step-line {
-    width: 1.5rem;
-    height: 1px;
-    background: $lb-gray-300;
   }
 
   // Project card grid (selección directa)

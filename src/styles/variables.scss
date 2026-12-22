@@ -23,11 +23,11 @@ $lb-heading-display: clamp(1.75rem, 4.5vw, 2.5rem); // 40px max — hero (home/l
 
 // --- Heading common properties ---
 $lb-heading-weight: 600;
-$lb-heading-color: #1a1a1a; // same as $lb-dark (defined below)
 
 // --- Brand Colors ---
 $lb-cream: #f5f2ed;
 $lb-dark: #1a1a1a;
+$lb-heading-color: $lb-dark;
 $lb-body: #333333;
 $lb-red: #d44040;
 $lb-red-light: #e05a4e;

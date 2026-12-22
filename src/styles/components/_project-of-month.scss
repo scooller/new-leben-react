@@ -22,14 +22,6 @@
     background-color: rgba($color: #ffffff, $alpha: 0.9);
   }
 
-  .lb-project-month-eyebrow {
-    display: block;
-    font-size: $lb-fs-md;
-    letter-spacing: 0.05em;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
-  }
-
   .lb-project-month-title {
     font-family: $font-title;
     font-size: $lb-heading-display;
@@ -94,10 +86,6 @@
 
   @include bs.media-breakpoint-down(md) {
     padding-block: $lb-section-pad-sm;
-
-    .lb-project-month-band {
-      display: none;
-    }
 
     .lb-project-month-photo {
       max-width: 100%;

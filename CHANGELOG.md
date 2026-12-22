@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.1] - 2026-12-22
+
+### Changed
+- `main.scss`: `@use 'variables'` ahora va antes de Bootstrap y la config `with (...)` referencia los tokens `$lb-*` (fin de la duplicación de colores/radios; CSS `:root` verificado idéntico).
+- `variables.scss`: `$lb-heading-color` deriva de `$lb-dark`.
+
+### Removed
+- 113 bloques SCSS muertos (sin uso en JSX/JS) en `_proyecto-detalle`, `_proyectos`, `_inn`, `_perfil`, `_cotizador-general`, `_footer`, `_hero`, `_project-of-month`. Verificado por compilación: 0 clases vivas perdidas. `global.scss` no se tocó (posible HTML del CMS).
+
 ## [0.18.0] - 2026-12-22
 
 ### Added
@@ -507,7 +516,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.9.230] - 2026-11-11
 
 ### Fixed
-- `src/styles/components/_inn.scss`: todos los fondos `linear-gradient` de botones/filtros/badges usan `--lb-project-gradient` del back (nueva variable `\$inn-gradient`). Eliminados overrides en `.lb-project-btn` que pisaban gradiente y sombra del tema.
+- `src/styles/components/_inn.scss`: todos los fondos `linear-gradient` de botones/filtros/badges usan `--lb-project-gradient` del back (nueva variable `$inn-gradient`). Eliminados overrides en `.lb-project-btn` que pisaban gradiente y sombra del tema.
 
 ## [0.9.229] - 2026-11-11
 
