@@ -279,7 +279,7 @@ export default function Nosotros() {
           </div>
 
           {/* KPIs */}
-          <ScrollAnim as="div" className="row g-2 g-sm-4 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
+          <ScrollAnim as="div" className="row g-2 g-sm-4 mx-auto w-md-50 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
             {stats.map((stat, idx) => {
               const footnoteKey = String(stat?.footnote || '').trim()
               const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
