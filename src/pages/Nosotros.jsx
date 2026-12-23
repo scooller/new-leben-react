@@ -258,10 +258,6 @@ export default function Nosotros() {
                 <h2 className="h4 fw-semibold text-uppercase tracking-wider mb-0">
                   {historia?.title || 'Una empresa con respaldo'}
                 </h2>
-                <div className="d-flex align-items-center gap-3">
-                  <img src="/images/brand/sello.png" alt="Best Place to Live Certificada" height="44" loading="lazy" />
-                  <img src="/images/brand/sello11.png" alt="Sello PRO" height="36" loading="lazy" />
-                </div>
               </div>
               <div
                 className="text-secondary lh-lg lb-nosotros-copy"
@@ -285,11 +281,17 @@ export default function Nosotros() {
           {/* KPIs */}
           <ScrollAnim as="div" className="row g-2 g-sm-4 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
             {stats.map((stat, idx) => {
-              const Icon = STAT_ICONS[stat?.footnote] || Building2
+              const footnoteKey = String(stat?.footnote || '').trim()
+              const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
+              const Icon = STAT_ICONS[footnoteKey] || Building2
               return (
-                <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-center justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
+                <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
                   <div className="d-inline-flex flex-column flex-sm-row align-items-center gap-1 gap-sm-3">
-                    <Icon size={24} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
+                    {iconImg ? (
+                      <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
+                    ) : (
+                      <Icon size={45} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
+                    )}
                     <div className="text-center text-sm-start">
                       <div className="fs-3 fw-bold text-danger lh-1 mb-1">
                         <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.10] - 2026-12-23
+
+### Changed
+- `src/pages/Nosotros.jsx`: en los KPIs (`stats`), si `footnote` está vacío y el ítem trae `image_url` desde Curator, se renderiza esa imagen como ícono en lugar del ícono Lucide por defecto.
+
 ## [0.24.9] - 2026-12-23
 
 ### Docs
