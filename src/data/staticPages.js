@@ -1,7 +1,7 @@
 export const staticPages = {
   'nosotros': {
-    mockup: true,
-    title: 'NUESTRA HISTORIA',
+    mockup: false,
+    title: '17 años creando espacios donde lo cotidiano se vuelve extraordinario',
     subtitle: 'Leben Grupo Inmobiliario',
     badge: 'Sobre Nosotros',
     heroImage: '/images/home/hero-institucional.jpg',

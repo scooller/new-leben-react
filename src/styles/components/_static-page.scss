@@ -139,3 +139,52 @@
     }
   }
 }
+
+.lb-nosotros-page {
+  .lb-nosotros-copy p:last-child {
+    margin-bottom: 0;
+  }
+
+  .lb-nosotros-kpi--divider {
+    @media (min-width: 576px) {
+      border-left: 2px solid var(--bs-danger);
+    }
+  }
+
+  .lb-nosotros-timeline {
+    position: relative;
+
+    @media (min-width: 768px) {
+      &::before {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 1.5rem;
+        bottom: 1.5rem;
+        width: 1px;
+        background: var(--bs-border-color);
+      }
+    }
+  }
+
+  .lb-nosotros-timeline__item {
+    position: relative;
+    z-index: 1;
+
+    .lb-nosotros-timeline__dot {
+      width: 19px;
+      height: 19px;
+      background: var(--bs-gray-400);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    &.active .lb-nosotros-timeline__dot {
+      background: var(--bs-danger);
+      transform: scale(1.1);
+    }
+  }
+
+  .lb-nosotros-project-img {
+    aspect-ratio: 3 / 4;
+  }
+}

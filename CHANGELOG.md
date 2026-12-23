@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-23
+
+### Added
+- `src/pages/Nosotros.jsx`: nueva página `/nosotros` conectada a `/api/v1/pages/nosotros` y `/api/v1/site-config`, reutilizando `HeroShell`, `SplitTitle`, `ScrollAnim`, `WhatsAppIcon`, `usePageAssets` y `useSeo`. Incluye hero desde backend, sección "Una empresa con respaldo" con sellos y KPIs (`29` / `2622` / `+318`), timeline interactivo de proyectos por año (`2009`–`2025`), banner "¿Quiénes somos?" (soporte futuro de video vía `HeroShell`) y bloque "Ubicación y contacto" con Google Maps embebido nativo y WhatsApp corregido.
+- `back-ileben`: actualizado `InitialPagesSeeder.php` con las 5 secciones de `nosotros` (`historia`, `stats`, `proyectos_entregados` con 29 proyectos + hito 2009, `quienes_somos`, `contacto`) y agregados `data.video_url` y `data.map_embed_url` en `ContentPageForm.php` (sin migraciones).
+
+### Changed
+- `src/App.jsx`: ruta `/nosotros` ahora renderiza `<Nosotros />` (mantiene redirects `/quienes-somos` e `/informacion-de-la-empresa`).
+- `src/styles/components/_static-page.scss`: estilos mínimos para KPIs con divisor, timeline vertical y aspect-ratio de tarjetas.
+- `src/data/staticPages.js`: desactivado `mockup: true` en `nosotros` y alineado título/hero fallback.
+
 ## [0.21.1] - 2026-12-23
 
 ### Perf

@@ -36,6 +36,7 @@ const Login = lazy(() => import('./pages/Login.jsx'))
 const Perfil = lazy(() => import('./pages/Perfil.jsx'))
 const CotizadorGeneral = lazy(() => import('./pages/CotizadorGeneral.jsx'))
 const StaticPage = lazy(() => import('./pages/StaticPage.jsx'))
+const Nosotros = lazy(() => import('./pages/Nosotros.jsx'))
 const CookiesPage = lazy(() => import('./pages/CookiesPage.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
@@ -212,7 +213,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/perfil" element={<Perfil />} />
           {/* Static Pages - Canonical routes */}
-          <Route path="/nosotros" element={<StaticPage slug="nosotros" />} />
+          <Route path="/nosotros" element={<Nosotros />} />
           <Route path="/quienes-somos" element={<Navigate to="/nosotros" replace />} />
           <Route path="/informacion-de-la-empresa" element={<Navigate to="/nosotros" replace />} />
           <Route path="/proceso-reserva-en-linea" element={<StaticPage slug="proceso-reserva-en-linea" />} />
