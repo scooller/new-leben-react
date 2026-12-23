@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.25.0] - 2026-12-23
+
+### Added
+- `src/hooks/usePageAssets.js`: soporte para `custom_css_mobile` de `/api/v1/pages/{slug}`, inyectado como `<style media="(max-width: 767.98px)" data-page-css-mobile={slug}>` nativo y limpiado al salir.
+- `back-ileben`: agregada migración `custom_css_mobile` en `pages`, campo `Textarea` "CSS Personalizado Mobile" en `ContentPageForm.php` (sección "Estilos y Scripts de la Página"), `$fillable` en `Page.php` y exposición en `PageResource.php`.
+
 ## [0.24.12] - 2026-12-23
 
 ### Changed

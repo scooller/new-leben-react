@@ -62,6 +62,7 @@ export function usePageAssets(pageOrSlug) {
   const page = isSlug ? fetchedPage : pageOrSlug
   const slug = page?.slug || (isSlug ? cleanSlug : 'page')
   const css = stripWrapperTags(page?.custom_css, 'style')
+  const cssMobile = stripWrapperTags(page?.custom_css_mobile, 'style')
   const js = stripWrapperTags(page?.custom_js, 'script')
 
   useEffect(() => {
@@ -74,6 +75,18 @@ export function usePageAssets(pageOrSlug) {
       style.remove()
     }
   }, [slug, css])
+
+  useEffect(() => {
+    if (!cssMobile) return undefined
+    const style = document.createElement('style')
+    style.setAttribute('data-page-css-mobile', slug)
+    style.media = '(max-width: 767.98px)'
+    style.textContent = cssMobile
+    document.head.appendChild(style)
+    return () => {
+      style.remove()
+    }
+  }, [slug, cssMobile])
 
   useEffect(() => {
     if (!js) return undefined
