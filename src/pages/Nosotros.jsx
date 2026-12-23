@@ -286,7 +286,7 @@ export default function Nosotros() {
               const Icon = STAT_ICONS[footnoteKey] || Building2
               return (
                 <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
-                  <div className="d-inline-flex flex-column flex-sm-row align-items-center gap-1 gap-sm-3">
+                  <div className="d-inline-flex flex-column flex-sm-row align-items-md-end align-items-center gap-1 gap-sm-3">
                     {iconImg ? (
                       <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
                     ) : (
@@ -309,7 +309,7 @@ export default function Nosotros() {
 
         {/* Nuestros proyectos — Timeline por año */}
         <section className="container my-4 my-md-5">
-          <div className="bg-light rounded-4 p-4 p-md-5 shadow-sm">
+          <div className="bg-light rounded-4 p-4 p-md-5 lb-shadow-down">
             <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
               {proyectosSection?.title || 'Nuestros proyectos'}
             </h2>
@@ -430,7 +430,7 @@ export default function Nosotros() {
 
         {/* Ubicación y contacto */}
         <section className="container my-5 pb-4">
-          <div className="bg-light rounded-4 p-4 p-md-5 shadow-sm">
+          <div className="bg-light p-4 p-md-5 lb-shadow-down">
             <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
               {contactoSection?.title || 'Ubicación y contacto'}
             </h2>
@@ -474,7 +474,7 @@ export default function Nosotros() {
               </div>
 
               <div className="col-lg-7">
-                <div className="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm bg-white">
+                <div className="ratio ratio-16x9 overflow-hidden shadow-sm bg-white">
                   <iframe
                     src={mapEmbedUrl}
                     title={`Mapa ${fullAddress}`}

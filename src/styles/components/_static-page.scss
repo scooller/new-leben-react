@@ -155,8 +155,7 @@
       content: '';
       position: absolute;
       left: 0;
-      top: 50%;
-      transform: translateY(-50%);
+      bottom: 0;
       width: 2px;
       height: 40%;
       background-color: var(--bs-danger);
