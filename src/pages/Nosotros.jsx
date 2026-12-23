@@ -6,6 +6,7 @@ import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import SplitTitle from '../components/SplitTitle.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
+import CountUp from '../components/common/CountUp.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { footerContent } from '../data/content.js'
 import { useSeo } from '../hooks/useSeo.js'
@@ -231,7 +232,9 @@ export default function Nosotros() {
                   <div className="d-inline-flex align-items-center gap-3">
                     <Icon size={28} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
                     <div className="text-start">
-                      <div className="fs-3 fw-bold text-danger lh-1 mb-1">{stat?.eyebrow || stat?.value}</div>
+                      <div className="fs-3 fw-bold text-danger lh-1 mb-1">
+                        <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />
+                      </div>
                       <div className="small text-uppercase text-dark fw-semibold lh-sm" style={{ maxWidth: '10rem' }}>
                         {stat?.title || stat?.label}
                       </div>

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0] - 2026-12-23
+
+### Added
+- `src/components/common/CountUp.jsx`: componente reutilizable de contador animado (0 al valor objetivo) activado al hacer scroll vía GSAP `ScrollTrigger` (`once: true`, `tabular-nums`, soporte de prefijos/sufijos como `+318` y `prefers-reduced-motion`).
+- `src/pages/Nosotros.jsx`: integrado `CountUp` en los 3 KPIs (`29`, `2622`, `+318`).
+
 ## [0.23.2] - 2026-12-23
 
 ### Changed
