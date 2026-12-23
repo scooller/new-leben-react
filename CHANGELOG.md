@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.2] - 2026-12-23
+
+### Changed
+- `src/styles/components/_hero.scss`, `src/styles/components/_inn.scss`, `src/styles/components/_invest.scss`, `src/components/sections/Hero.jsx`, `src/pages/Invest.jsx`, `src/pages/ProyectoDetalle.jsx`: eliminadas reglas CSS (`position/inset/width/height/object-fit`) y clases Bootstrap redundantes que duplicaban o pisaban el contrato `parallax` de `HeroShell`.
+
+## [0.23.1] - 2026-12-23
+
+### Fixed
+- `src/pages/Invest.jsx`, `src/styles/components/_invest.scss`: eliminado parallax GSAP manual duplicado sobre `.lb-invest-hero__bg img` (`height: 120%` y `will-change: transform`) e imports `gsap`/`ScrollTrigger` sin uso, para respetar `parallax={false}` por defecto de `HeroShell`.
+
 ## [0.23.0] - 2026-12-23
 
 ### Added

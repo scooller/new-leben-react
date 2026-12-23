@@ -4,8 +4,6 @@
 // ============================================================
 
 import { useState, useEffect, useMemo } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check, CheckCircle2, Presentation, Mail } from 'lucide-react'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { useSeo } from '../hooks/useSeo.js'
@@ -22,8 +20,6 @@ import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
 import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
@@ -265,29 +261,6 @@ export default function Invest() {
     }
   }, [])
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const heroImg = document.querySelector('.lb-invest-hero__bg img')
-      if (heroImg) {
-        gsap.fromTo(
-          heroImg,
-          { yPercent: -6, scale: 1.06 },
-          {
-            yPercent: 6,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.lb-invest-hero',
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1,
-            },
-          }
-        )
-      }
-    })
-    return () => ctx.revert()
-  }, [])
-
   const openAdvisorsModal = async () => {
     setShowAdvisorsModal(true)
     if (advisorsLoaded || advisorsLoading) return
@@ -455,7 +428,7 @@ export default function Invest() {
       <main id="main-invest">
         {/* ======================= HERO ======================= */}
         <HeroShell
-          className="lb-invest-hero position-relative d-flex align-items-center overflow-hidden"
+          className="lb-invest-hero d-flex align-items-center"
           video={data.hero.videoUrl || undefined}
           image={data.hero.backgroundImage}
           mobileImage={data.hero.mobileBackgroundImage || undefined}

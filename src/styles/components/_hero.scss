@@ -15,26 +15,10 @@
 }
 
 .lb-hero-bg-wrap {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
   pointer-events: none;
 }
 
-.lb-hero-bg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-
-  &:is(video) {
-    position: absolute;
-    inset: 0;
-  }
-}
-
 .lb-hero-overlay {
-  position: absolute;
-  inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.67) 100%);
 }
 

@@ -13,7 +13,6 @@ export default function Hero({ title, bottom, video, image, mobileImage, poster 
       mobileImage={mobileImage}
       poster={poster ?? `${import.meta.env.BASE_URL}images/home/hero-institucional.jpg`}
       bgWrapClassName="lb-hero-bg-wrap"
-      bgClassName="lb-hero-bg"
       overlayClassName="lb-hero-overlay"
     >
       <ScrollAnim as="div" className="position-relative d-flex flex-column align-items-center w-100 text-center" animation="fade-up" stagger={0.15} start="top 90%">

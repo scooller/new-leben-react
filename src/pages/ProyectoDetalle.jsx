@@ -741,7 +741,7 @@ export default function ProyectoDetalle() {
         {/* HERO */}
         <HeroShell
           id="inicio"
-          className="lb-inn-hero justify-content-center position-relative"
+          className="lb-inn-hero justify-content-center"
           video={heroVideo}
           bgWrapClassName="lb-inn-hero__bg-wrap"
           overlayClassName="lb-inn-hero__overlay"
