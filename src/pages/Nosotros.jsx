@@ -14,8 +14,8 @@ import { usePageAssets, readCachedPage, writeCachedPage } from '../hooks/usePage
 import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
 
 const DEFAULT_HERO_TITLE = '17 años creando espacios donde lo cotidiano se vuelve extraordinario'
-const DEFAULT_HERO_IMAGE = '/images/home/hero-institucional.jpg'
-const DEFAULT_HISTORIA_IMAGE = '/images/inn/planta/Living-Comedor-2.jpg'
+const DEFAULT_HERO_IMAGE = ''
+const DEFAULT_HISTORIA_IMAGE = ''
 const DEFAULT_HISTORIA_HTML = [
   'Leben es un grupo inmobiliario que desarrolla proyectos residenciales con un modelo integrado de diseño y construcción.',
   'Nos caracteriza poner al cliente siempre en el centro de todas nuestras decisiones, desarrollando proyectos con alto estándar de calidad y una atención personalizada.',
@@ -254,11 +254,8 @@ export default function Nosotros() {
         <section className="container py-5 my-md-4">
           <div className="row g-4 g-lg-5 align-items-center">
             <ScrollAnim as="div" className="col-lg-6" animation="fade-right">
-              <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
-                <h2 className="h4 fw-semibold text-uppercase tracking-wider mb-0">
-                  {historia?.title || 'Una empresa con respaldo'}
-                </h2>
-              </div>
+              <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
+                dangerouslySetInnerHTML={{ __html: historia?.title || 'Una empresa con respaldo' }} />
               <div
                 className="text-secondary lh-lg lb-nosotros-copy"
                 dangerouslySetInnerHTML={{ __html: historiaHtml }}
