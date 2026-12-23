@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Building2, LayoutGrid, Users, MapPin, Mail, Clock } from 'lucide-react'
+import { Building2, LayoutGrid, Users, MapPin, Mail, Clock, ChevronLeft, ChevronRight } from 'lucide-react'
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
@@ -94,6 +94,8 @@ export default function Nosotros() {
   const [apiPage, setApiPage] = useState(() => readCachedPage('nosotros'))
   const [siteConfig, setSiteConfig] = useState(null)
   const [selectedYear, setSelectedYear] = useState(null)
+  const [mobileSlide, setMobileSlide] = useState(0)
+  const touchStartX = useRef(null)
 
   usePageAssets(apiPage)
 
@@ -152,6 +154,59 @@ export default function Nosotros() {
     () => timelineGroups.find((g) => g.year === activeYear)?.projects || [],
     [timelineGroups, activeYear]
   )
+
+  const slideCount = activeProjects.length
+  const currentSlide = slideCount > 0 ? mobileSlide % slideCount : 0
+  const goToSlide = (idx) => {
+    if (slideCount <= 1) return
+    setMobileSlide((idx + slideCount) % slideCount)
+  }
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null
+  }
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || slideCount <= 1) return
+    const delta = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current
+    touchStartX.current = null
+    if (Math.abs(delta) > 40) goToSlide(currentSlide + (delta < 0 ? 1 : -1))
+  }
+
+  const renderProjectCard = (project) => {
+    const cardInner = (
+      <>
+        <div className="mb-2">
+          <h3 className="h6 fw-bold text-uppercase mb-0 text-dark">{project.title}</h3>
+          {project.comuna && <p className="small text-secondary mb-0">{project.comuna}</p>}
+        </div>
+        <div className="lb-nosotros-project-img rounded-3 overflow-hidden bg-white border d-flex align-items-center justify-content-center">
+          {project.image ? (
+            <img
+              src={project.image}
+              alt={project.title}
+              className="w-100 h-100 object-fit-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <Building2 size={40} strokeWidth={1.25} className="text-secondary opacity-50" aria-hidden="true" />
+          )}
+        </div>
+      </>
+    )
+
+    if (!project.url) return <div className="h-100">{cardInner}</div>
+    return isExternal(project.url) ? (
+      <a href={project.url} target="_blank" rel="noopener noreferrer" className="text-decoration-none d-block h-100">
+        {cardInner}
+      </a>
+    ) : (
+      <Link to={project.url} className="text-decoration-none d-block h-100">
+        {cardInner}
+      </Link>
+    )
+  }
 
   const quienesImage = quienesSection?.data?.image_url ? resolveApiUrl(quienesSection.data.image_url) : undefined
   const quienesVideo = quienesSection?.data?.video_url ? resolveApiUrl(quienesSection.data.video_url) : undefined
@@ -228,18 +283,18 @@ export default function Nosotros() {
           </div>
 
           {/* KPIs */}
-          <ScrollAnim as="div" className="row g-4 justify-content-center align-items-center text-center mt-4 mt-md-5 pt-3" animation="fade-up">
+          <ScrollAnim as="div" className="row g-2 g-sm-4 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
             {stats.map((stat, idx) => {
               const Icon = STAT_ICONS[stat?.footnote] || Building2
               return (
-                <div key={`${stat?.title}-${idx}`} className={`col-12 col-sm-4 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
-                  <div className="d-inline-flex align-items-center gap-3">
-                    <Icon size={28} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
-                    <div className="text-start">
+                <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-center justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
+                  <div className="d-inline-flex flex-column flex-sm-row align-items-center gap-1 gap-sm-3">
+                    <Icon size={24} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
+                    <div className="text-center text-sm-start">
                       <div className="fs-3 fw-bold text-danger lh-1 mb-1">
                         <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />
                       </div>
-                      <div className="small text-uppercase text-dark fw-semibold lh-sm" style={{ maxWidth: '10rem' }}>
+                      <div className="small text-uppercase text-dark fw-semibold lh-sm lb-nosotros-kpi__label">
                         {stat?.title || stat?.label}
                       </div>
                     </div>
@@ -270,7 +325,10 @@ export default function Nosotros() {
                         role="tab"
                         aria-selected={isActive}
                         className={`btn btn-link text-decoration-none lb-nosotros-timeline__item d-flex align-items-center gap-2 gap-md-3 px-2 px-md-0 py-md-3 flex-shrink-0 ${isActive ? 'active' : ''}`}
-                        onClick={() => setSelectedYear(group.year)}
+                        onClick={() => {
+                          setSelectedYear(group.year)
+                          setMobileSlide(0)
+                        }}
                       >
                         <span className="lb-nosotros-timeline__dot rounded-circle flex-shrink-0" aria-hidden="true" />
                         <span className={`text-nowrap ${isActive ? 'fw-bold text-dark' : 'text-secondary'}`}>
@@ -284,48 +342,64 @@ export default function Nosotros() {
 
               {/* Tarjetas de proyectos del año activo */}
               <div className="col-12 col-md-9 col-lg-10" role="tabpanel">
-                <div className="row g-4 flex-nowrap flex-sm-wrap lb-nosotros-projects-carousel">
-                  {activeProjects.map((project, idx) => {
-                    const cardInner = (
-                      <>
-                        <div className="mb-2">
-                          <h3 className="h6 fw-bold text-uppercase mb-0 text-dark">{project.title}</h3>
-                          {project.comuna && <p className="small text-secondary mb-0">{project.comuna}</p>}
-                        </div>
-                        <div className="lb-nosotros-project-img rounded-3 overflow-hidden bg-white border d-flex align-items-center justify-content-center">
-                          {project.image ? (
-                            <img
-                              src={project.image}
-                              alt={project.title}
-                              className="w-100 h-100 object-fit-cover"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          ) : (
-                            <Building2 size={40} strokeWidth={1.25} className="text-secondary opacity-50" aria-hidden="true" />
-                          )}
-                        </div>
-                      </>
-                    )
-
-                    return (
-                      <div className={`${activeProjects.length > 1 ? 'col-10' : 'col-12'} col-sm-6 col-lg-4`} key={`${activeYear}-${project.title}-${idx}`}>
-                        {project.url ? (
-                          isExternal(project.url) ? (
-                            <a href={project.url} target="_blank" rel="noopener noreferrer" className="text-decoration-none d-block h-100">
-                              {cardInner}
-                            </a>
-                          ) : (
-                            <Link to={project.url} className="text-decoration-none d-block h-100">
-                              {cardInner}
-                            </Link>
-                          )
-                        ) : (
-                          <div className="h-100">{cardInner}</div>
-                        )}
+                {/* Mobile: Bootstrap Carousel controlado por estado (evita bug dispose/ride de BS5) */}
+                <div
+                  id="nosotrosProjectsCarousel"
+                  className="carousel carousel-dark slide d-sm-none"
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                >
+                  <div className="carousel-inner">
+                    {activeProjects.map((project, idx) => (
+                      <div
+                        className={`carousel-item ${idx === currentSlide ? 'active' : ''}`}
+                        key={`${activeYear}-m-${project.title}-${idx}`}
+                      >
+                        {renderProjectCard(project)}
                       </div>
-                    )
-                  })}
+                    ))}
+                  </div>
+                  {slideCount > 1 && (
+                    <>
+                      <button
+                        className="carousel-control-prev z-2 lb-nosotros-carousel-arrow"
+                        type="button"
+                        onClick={() => goToSlide(currentSlide - 1)}
+                        aria-label="Anterior"
+                      >
+                        <ChevronLeft size={32} aria-hidden="true" />
+                      </button>
+                      <button
+                        className="carousel-control-next z-2 lb-nosotros-carousel-arrow"
+                        type="button"
+                        onClick={() => goToSlide(currentSlide + 1)}
+                        aria-label="Siguiente"
+                      >
+                        <ChevronRight size={32} aria-hidden="true" />
+                      </button>
+                      <div className="carousel-indicators lb-nosotros-carousel-indicators">
+                        {activeProjects.map((project, idx) => (
+                          <button
+                            key={`${activeYear}-dot-${idx}`}
+                            type="button"
+                            className={idx === currentSlide ? 'active' : undefined}
+                            aria-current={idx === currentSlide ? 'true' : undefined}
+                            aria-label={project.title}
+                            onClick={() => goToSlide(idx)}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Tablet/Desktop: grilla */}
+                <div className="row row-cols-sm-2 row-cols-lg-3 g-4 d-none d-sm-flex">
+                  {activeProjects.map((project, idx) => (
+                    <div className="col" key={`${activeYear}-${project.title}-${idx}`}>
+                      {renderProjectCard(project)}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -334,6 +408,7 @@ export default function Nosotros() {
 
         {/* ¿Quiénes somos? */}
         <HeroShell
+          parallax
           cacheKey="nosotros-quienes"
           className="d-flex align-items-center justify-content-center bg-dark my-5"
           style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
@@ -397,11 +472,11 @@ export default function Nosotros() {
               </div>
 
               <div className="col-lg-7">
-                <div className="rounded-3 overflow-hidden shadow-sm bg-white" style={{ height: '320px' }}>
+                <div className="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm bg-white">
                   <iframe
                     src={mapEmbedUrl}
                     title={`Mapa ${fullAddress}`}
-                    className="w-100 h-100 border-0"
+                    className="border-0"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                     allowFullScreen

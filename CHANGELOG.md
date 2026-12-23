@@ -5,6 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.8] - 2026-12-23
+
+### Changed
+- `src/pages/Nosotros.jsx`: iframe de Google Maps usa `ratio ratio-16x9` nativo de Bootstrap (eliminados `style={{ height: '320px' }}` y `w-100 h-100` redundantes).
+
+## [0.24.7] - 2026-12-23
+
+### Fixed
+- `src/pages/Nosotros.jsx`, `src/styles/components/_static-page.scss`: estilizado `.lb-nosotros-carousel-indicators` siguiendo el patrón de `_inn.scss`/`_brokers.scss` (Bootstrap no estiliza botones sin `[data-bs-target]`), con puntos circulares, pill activo `var(--bs-primary)` y `filter: none`.
+
+## [0.24.6] - 2026-12-23
+
+### Changed
+- `src/pages/Nosotros.jsx`, `src/styles/components/_static-page.scss`: restaurado posicionamiento original de `carousel-indicators`; flechas usan `ChevronLeft`/`ChevronRight` en `var(--bs-primary)` sin `filter: brightness(...)` global en hover/active para mantener visibilidad sobre fondo blanco.
+
+## [0.24.5] - 2026-12-23
+
+### Changed
+- `src/pages/Nosotros.jsx`: restaurado diseño limpio original de flechas Bootstrap (`carousel-control-prev/next-icon` sin círculo blanco), manteniendo loop infinito controlado por estado React sin errores de `dispose()`.
+
+## [0.24.4] - 2026-12-23
+
+### Fixed
+- `src/pages/Nosotros.jsx`: carrusel mobile de "Nuestros proyectos" ahora se controla con estado React sobre las clases `carousel` de Bootstrap (sin `new Carousel()` ni `data-bs-slide`), eliminando el error `Cannot read properties of null (reading 'ride')` al cambiar de slide/año. Flechas ahora llevan `z-2`, `opacity-100` y fondo circular claro para que nunca se oculten sobre ninguna tarjeta.
+
+## [0.24.3] - 2026-12-23
+
+### Changed
+- `src/pages/Nosotros.jsx`, `src/styles/components/_static-page.scss`: reemplazado scroll horizontal en mobile por `Carousel` nativo de Bootstrap (`carousel-dark`, flechas e indicadores) en "Nuestros proyectos"; KPIs ahora se muestran en fila horizontal (`col-4` con divisores rojos) también en mobile.
+
+## [0.24.2] - 2026-12-23
+
+### Changed
+- `src/pages/Nosotros.jsx`: activado `parallax` en el `<HeroShell>` de la sección "¿Quiénes somos?".
+
 ## [0.24.1] - 2026-12-23
 
 ### Changed

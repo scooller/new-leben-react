@@ -1,3 +1,5 @@
+@use '../variables' as *;
+
 // ============================================================
 // Static Page & Proyectos Anteriores Section Styles
 // ============================================================
@@ -146,8 +148,14 @@
   }
 
   .lb-nosotros-kpi--divider {
-    @media (min-width: 576px) {
-      border-left: 2px solid var(--bs-danger);
+    border-left: 2px solid var(--bs-danger);
+  }
+
+  .lb-nosotros-kpi__label {
+    max-width: 10rem;
+
+    @media (max-width: 575.98px) {
+      font-size: 0.65rem;
     }
   }
 
@@ -184,14 +192,46 @@
     }
   }
 
-  .lb-nosotros-projects-carousel {
-    @media (max-width: 575.98px) {
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 0.5rem;
+  .lb-nosotros-carousel-arrow {
+    color: var(--bs-primary);
+    opacity: 0.85;
 
-      > * {
-        scroll-snap-align: start;
+    &:hover,
+    &:focus,
+    &:active {
+      color: var(--bs-primary);
+      opacity: 1;
+      filter: none;
+    }
+  }
+
+  .lb-nosotros-carousel-indicators {
+    position: static;
+    margin: 1rem 0 0;
+    gap: 0.5rem;
+    align-items: center;
+
+    button {
+      width: 0.65rem;
+      height: 0.65rem;
+      padding: 0;
+      border: 0;
+      border-radius: $lb-radius-pill;
+      background-color: var(--bs-gray-400);
+      opacity: 0.6;
+      transition: $lb-transition;
+
+      &.active {
+        width: 1.5rem;
+        background-color: var(--bs-primary);
+        opacity: 1;
+      }
+
+      &:hover,
+      &:focus,
+      &:active {
+        filter: none;
+        transform: none;
       }
     }
   }
