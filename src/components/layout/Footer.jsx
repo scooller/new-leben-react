@@ -57,34 +57,36 @@ export default function Footer() {
 
   useEffect(() => {
     let isMounted = true
+    const mapItems = (items) => items.map((item) => ({
+      label: item.label,
+      to: item.url.startsWith('/') ? item.url : undefined,
+      href: !item.url.startsWith('/') ? item.url : undefined,
+      target: item.target && item.target !== '_self' ? item.target : undefined,
+    }))
 
-    apiFetch('/api/v1/menus/footer_corporate')
+    apiFetch('/api/v1/menus')
       .then(({ data, error }) => {
-        if (!error && data?.items && Array.isArray(data.items) && data.items.length > 0 && isMounted) {
-          setApiCorporate(
-            data.items.map((item) => ({
-              label: item.label,
-              to: item.url.startsWith('/') ? item.url : undefined,
-              href: !item.url.startsWith('/') ? item.url : undefined,
-              target: item.target && item.target !== '_self' ? item.target : undefined,
-            }))
-          )
+        if (!isMounted) return
+        if (!error && data && (data.footer_corporate || data.footer_legal)) {
+          if (Array.isArray(data.footer_corporate?.items) && data.footer_corporate.items.length > 0) {
+            setApiCorporate(mapItems(data.footer_corporate.items))
+          }
+          if (Array.isArray(data.footer_legal?.items) && data.footer_legal.items.length > 0) {
+            setApiLegal(mapItems(data.footer_legal.items))
+          }
+          return
         }
-      })
-      .catch(() => {})
-
-    apiFetch('/api/v1/menus/footer_legal')
-      .then(({ data, error }) => {
-        if (!error && data?.items && Array.isArray(data.items) && data.items.length > 0 && isMounted) {
-          setApiLegal(
-            data.items.map((item) => ({
-              label: item.label,
-              to: item.url.startsWith('/') ? item.url : undefined,
-              href: !item.url.startsWith('/') ? item.url : undefined,
-              target: item.target && item.target !== '_self' ? item.target : undefined,
-            }))
-          )
-        }
+        // Fallback si el backend aún no expone /api/v1/menus
+        apiFetch('/api/v1/menus/footer_corporate')
+          .then(({ data: d, error: e }) => {
+            if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) setApiCorporate(mapItems(d.items))
+          })
+          .catch(() => {})
+        apiFetch('/api/v1/menus/footer_legal')
+          .then(({ data: d, error: e }) => {
+            if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) setApiLegal(mapItems(d.items))
+          })
+          .catch(() => {})
       })
       .catch(() => {})
 

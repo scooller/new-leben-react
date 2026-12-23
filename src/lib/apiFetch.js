@@ -1,6 +1,7 @@
 const inflight = new Map()
 const PREFIX = 'lb_api:'
 const DEFAULT_TTL = 5 * 60 * 1000 // 5 minutes
+const DEV_TTL = 30 * 1000 // 30 seconds in local/staging dev
 const API_BASE = (import.meta.env.VITE_API_TARGET || 'https://dev.ileben.cl').replace(/\/(?:api(?:\/v1)?)?\/?$/, '')
 const API_TOKEN = import.meta.env.VITE_API_TOKEN || ''
 
@@ -14,16 +15,6 @@ export const isDev = Boolean(
     window.location.port !== ''
   ))
 )
-
-// En entornos dev, purgar caché previo en sessionStorage para reflejar cambios del backend al instante
-if (typeof window !== 'undefined' && isDev) {
-  try {
-    const staleKeys = Object.keys(sessionStorage).filter((k) => k.startsWith(PREFIX))
-    staleKeys.forEach((k) => sessionStorage.removeItem(k))
-  } catch {
-    // fail silent
-  }
-}
 
 /**
  * Resolve partial API paths (e.g. '/api/v1/proyectos') to full API URLs.
@@ -39,7 +30,6 @@ export function resolveApiUrl(url) {
 }
 
 function readCache(key) {
-  if (isDev) return null
   try {
     const raw = sessionStorage.getItem(PREFIX + key)
     if (!raw) return null
@@ -55,7 +45,6 @@ function readCache(key) {
 }
 
 function writeCache(key, val, ttl) {
-  if (isDev) return
   try {
     sessionStorage.setItem(PREFIX + key, JSON.stringify({
       val,
@@ -94,8 +83,8 @@ export function clearApiCache(pattern) {
  */
 export async function apiFetch(url, options = {}) {
   const isGet = !options.method || options.method.toUpperCase() === 'GET'
-  const useCache = isGet && options.cache !== false && !isDev
-  const ttl = options.ttl ?? DEFAULT_TTL
+  const useCache = isGet && options.cache !== false
+  const ttl = options.ttl ?? (isDev ? DEV_TTL : DEFAULT_TTL)
 
   if (useCache) {
     const cached = readCache(url)
@@ -107,7 +96,6 @@ export async function apiFetch(url, options = {}) {
   const headers = {
     Accept: 'application/json',
     ...(API_TOKEN && !import.meta.env.DEV ? { Authorization: `Bearer ${API_TOKEN}` } : {}),
-    ...(isDev ? { 'Cache-Control': 'no-cache' } : {}),
     ...(options.headers || {}),
   }
 

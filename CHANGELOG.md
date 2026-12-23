@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.25.1] - 2026-12-23
+
+### Perf
+- `back-ileben`: unificado endpoint `GET /api/v1/menus` (todos los menús por ubicación cacheados 10m en `MenuController::index`), cacheado `/api/v1/site-config` público (`Cache::remember` 5m + `Cache-Control: public, max-age=60`) e invalidación automática en `ContentCacheObserver.php`.
+- `src/components/layout/Navbar.jsx`, `src/components/layout/Footer.jsx`: consumen el endpoint unificado `/api/v1/menus` (1 sola petición compartida en lugar de 4, con fallback automático a endpoints individuales).
+- `src/lib/apiFetch.js`: habilitado caché `sessionStorage` corto (30s) en `dev`/`test` y eliminado header `Cache-Control: no-cache` para respetar los headers HTTP del servidor.
+
 ## [0.25.0] - 2026-12-23
 
 ### Added

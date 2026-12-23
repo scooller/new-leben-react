@@ -174,37 +174,41 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
   useEffect(() => {
     let isMounted = true
 
-    apiFetch('/api/v1/menus/header_main')
-      .then(({ data, error }) => {
-        if (!error && data?.items && Array.isArray(data.items) && isMounted) {
-          const formatted = data.items.map(formatLink)
-          memMainLinks = formatted
-          writeMenuCache(MENU_MAIN_KEY, formatted)
-          setApiMainLinks(formatted)
+    const applyMain = (items) => {
+      if (!Array.isArray(items) || !items.length || !isMounted) return
+      const formatted = items.map(formatLink)
+      memMainLinks = formatted
+      writeMenuCache(MENU_MAIN_KEY, formatted)
+      setApiMainLinks(formatted)
+    }
+
+    const applyDropdown = (items) => {
+      if (!Array.isArray(items) || !items.length || !isMounted) return
+      const flat = []
+      const groups = []
+      items.forEach((item) => {
+        if (item.children && Array.isArray(item.children) && item.children.length > 0) {
+          groups.push({ title: item.label, items: item.children.map(formatLink) })
+        } else {
+          flat.push(formatLink(item))
         }
       })
-      .catch(() => {})
+      const next = { flat, groups }
+      memDropdownData = next
+      writeMenuCache(MENU_DROPDOWN_KEY, next)
+      setDropdownData(next)
+    }
 
-    apiFetch('/api/v1/menus/header_dropdown')
+    apiFetch('/api/v1/menus')
       .then(({ data, error }) => {
-        if (!error && data?.items && Array.isArray(data.items) && isMounted) {
-          const flat = []
-          const groups = []
-          data.items.forEach((item) => {
-            if (item.children && Array.isArray(item.children) && item.children.length > 0) {
-              groups.push({
-                title: item.label,
-                items: item.children.map(formatLink),
-              })
-            } else {
-              flat.push(formatLink(item))
-            }
-          })
-          const next = { flat, groups }
-          memDropdownData = next
-          writeMenuCache(MENU_DROPDOWN_KEY, next)
-          setDropdownData(next)
+        if (!error && data && (data.header_main || data.header_dropdown)) {
+          applyMain(data.header_main?.items)
+          applyDropdown(data.header_dropdown?.items)
+          return
         }
+        // Fallback si el backend aún no expone /api/v1/menus
+        apiFetch('/api/v1/menus/header_main').then(({ data: d, error: e }) => !e && applyMain(d?.items)).catch(() => {})
+        apiFetch('/api/v1/menus/header_dropdown').then(({ data: d, error: e }) => !e && applyDropdown(d?.items)).catch(() => {})
       })
       .catch(() => {})
 
