@@ -184,7 +184,29 @@
     }
   }
 
+  .lb-nosotros-projects-carousel {
+    @media (max-width: 575.98px) {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 0.5rem;
+
+      > * {
+        scroll-snap-align: start;
+      }
+    }
+  }
+
   .lb-nosotros-project-img {
     aspect-ratio: 3 / 4;
+
+    img {
+      transition: transform 0.4s ease;
+    }
+
+    @media (hover: hover) {
+      &:hover img {
+        transform: scale(1.06);
+      }
+    }
   }
 }

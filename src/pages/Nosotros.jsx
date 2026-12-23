@@ -82,7 +82,12 @@ function groupByYear(items) {
       url: String(item?.url || '').trim() || null,
     })
   }
-  return Array.from(map.entries()).map(([year, projects]) => ({ year, projects }))
+  return Array.from(map.entries())
+    .map(([year, projects]) => ({ year, projects }))
+    .sort((a, b) => {
+      const yr = (s) => Number(s.match(/\d{4}/g)?.pop() || 0)
+      return yr(b.year) - yr(a.year)
+    })
 }
 
 export default function Nosotros() {
@@ -140,8 +145,7 @@ export default function Nosotros() {
 
   const activeYear = useMemo(() => {
     if (selectedYear && timelineGroups.some((g) => g.year === selectedYear)) return selectedYear
-    const withImage = timelineGroups.find((g) => g.projects.some((p) => Boolean(p.image)))
-    return withImage?.year || timelineGroups[0]?.year || ''
+    return timelineGroups[0]?.year || ''
   }, [selectedYear, timelineGroups])
 
   const activeProjects = useMemo(
@@ -280,7 +284,7 @@ export default function Nosotros() {
 
               {/* Tarjetas de proyectos del año activo */}
               <div className="col-12 col-md-9 col-lg-10" role="tabpanel">
-                <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                <div className="row g-4 flex-nowrap flex-sm-wrap lb-nosotros-projects-carousel">
                   {activeProjects.map((project, idx) => {
                     const cardInner = (
                       <>
@@ -305,7 +309,7 @@ export default function Nosotros() {
                     )
 
                     return (
-                      <div className="col" key={`${activeYear}-${project.title}-${idx}`}>
+                      <div className={`${activeProjects.length > 1 ? 'col-10' : 'col-12'} col-sm-6 col-lg-4`} key={`${activeYear}-${project.title}-${idx}`}>
                         {project.url ? (
                           isExternal(project.url) ? (
                             <a href={project.url} target="_blank" rel="noopener noreferrer" className="text-decoration-none d-block h-100">
