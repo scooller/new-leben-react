@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.1] - 2026-12-23
+
+### Perf
+- `src/hooks/usePageAssets.js`, `src/pages/Invest.jsx`, `src/pages/StaticPage.jsx`: agregado caché stale-while-revalidate en `localStorage` (`lb_page_cache:{slug}`) para `/api/v1/pages/{slug}` para pintar imágenes hero y metadata desde el frame 0 sin esperar la respuesta de red.
+
 ## [0.21.0] - 2026-12-23
 
 ### Added

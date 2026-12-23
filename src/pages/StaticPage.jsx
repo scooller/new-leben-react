@@ -7,7 +7,7 @@ import NotFound from './NotFound.jsx'
 import TrabajaForm from '../components/TrabajaForm.jsx'
 import { staticPages, slugAliases } from '../data/staticPages.js'
 import { useSeo } from '../hooks/useSeo.js'
-import { usePageAssets } from '../hooks/usePageAssets.js'
+import { usePageAssets, readCachedPage, writeCachedPage } from '../hooks/usePageAssets.js'
 import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
 import HeroShell from '../components/sections/HeroShell.jsx'
 
@@ -16,14 +16,16 @@ export default function StaticPage({ slug: propSlug }) {
   const rawSlug = propSlug || routeSlug
   const resolvedSlug = slugAliases[rawSlug] || rawSlug
   const page = staticPages[resolvedSlug]
-  const [apiPage, setApiPage] = useState(null)
+  const [apiPage, setApiPage] = useState(() => readCachedPage(resolvedSlug))
   usePageAssets(apiPage)
 
   useEffect(() => {
+    setApiPage(readCachedPage(resolvedSlug))
     let isMounted = true
     apiFetch(`/api/v1/pages/${resolvedSlug}`)
       .then(({ data, error }) => {
         if (!error && data && isMounted) {
+          writeCachedPage(resolvedSlug, data)
           setApiPage(data)
         }
       })

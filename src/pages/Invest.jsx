@@ -9,7 +9,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check, CheckCircle2, Presentation, Mail } from 'lucide-react'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { useSeo } from '../hooks/useSeo.js'
-import { usePageAssets } from '../hooks/usePageAssets.js'
+import { usePageAssets, readCachedPage, writeCachedPage } from '../hooks/usePageAssets.js'
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
@@ -193,8 +193,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
 export default function Invest() {
   useGsapAnimations()
 
-  const [apiPage, setApiPage] = useState(null)
-  const [pageLoaded, setPageLoaded] = useState(false)
+  const [apiPage, setApiPage] = useState(() => readCachedPage('invest'))
+  const [pageLoaded, setPageLoaded] = useState(() => Boolean(readCachedPage('invest')))
   const [apiProjects, setApiProjects] = useState([])
   const [investProjects, setInvestProjects] = useState([])
   const [projectsLoading, setProjectsLoading] = useState(true)
@@ -237,6 +237,7 @@ export default function Invest() {
     apiFetch('/api/v1/pages/invest').then(({ data: pageData, error }) => {
       if (cancelled) return
       if (!error && pageData) {
+        writeCachedPage('invest', pageData)
         setApiPage(pageData)
       }
       setPageLoaded(true)
