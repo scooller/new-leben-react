@@ -30,15 +30,15 @@
 9. **API-First & CMS-First (Critical Architecture Rule)** — ALL editable content, hero images, texts, menus, projects, prices, and advisors MUST always come from the backend API / CMS (`/api/v1/pages/{slug}`, `/api/v1/proyectos`, `/api/v1/asesores`, etc.) whenever possible.
    - NEVER ignore or overwrite live API/CMS fields (such as `hero.image_url`, section `title`/`subtitle`/`content`, or `data.items`) with hardcoded static values. Static data is allowed ONLY as an initial fallback when the API field is absent/null.
    - Always resolve relative CMS/Curator image URLs with `resolveApiUrl()` and render WYSIWYG `content` directly from the API.
-10. **Bootstrap-first (MANDATORY)** — all UI must be built by reusing Bootstrap's native utility classes and components before creating any custom CSS or components.
-- Use grid first (`container`, `row`, `col-*`), plus Bootstrap spacing, flex, typography, color, border, shadow, and visibility utilities.
-- Reuse existing components: `btn`, `card`, `modal`, `navbar`, `dropdown`, `accordion`, `alert`, `badge`, `form-control`, `input-group`, `offcanvas`, `tooltip`, `progress`, etc.
+10. **Reuse-First & Bootstrap-First (MANDATORY)** — priority is ALWAYS reusing existing project classes, components, hooks, and Bootstrap 5.3 native utilities/components before creating anything new.
+- **Check existing code first:** search with `tgrep` / `graphify` before writing any component, helper, hook, or SCSS rule. Never duplicate existing patterns or UI primitives.
+- **Reuse order:** (1) existing repo components/classes (`src/components/common/` — `BsModal`, `CountUp`, `EmptySection`, `Turnstile`; `src/components/sections/` — `HeroShell`, `CarouselNav`, etc.; `src/components/` — `ScrollAnim`, `SplitTitle`; `src/hooks/` — `usePageAssets`, `useSeo`, `useClickOutside`, `useBsTooltips`) -> (2) Bootstrap 5.3 native grid, utilities, and components -> (3) extend existing styles/components -> (4) create new custom code only when nothing above covers the case.
+- Use grid first (`container`, `row`, `col-*`), plus Bootstrap spacing, flex, typography, color, border, shadow, visibility, and responsive embed utilities (`ratio ratio-16x9` for iframes).
+- Reuse existing Bootstrap components: `btn`, `card`, `modal`, `navbar`, `dropdown`, `accordion`, `alert`, `badge`, `form-control`, `input-group`, `offcanvas`, `tooltip`, `progress`, `carousel`, etc.
 - **Modals:** ALWAYS reuse `src/components/common/BsModal.jsx` (native Bootstrap Modal). Never render manual `modal d-block` (enforced by ESLint).
-- **Shared primitives:** Reuse `src/components/common/` (`BsModal`, `EmptySection`, `Turnstile`) and `src/hooks/` (`useClickOutside`, `useBsTooltips`) before creating local copies.
 - **SCSS tokens:** Single source of truth in `src/styles/variables.scss` (imported before Bootstrap in `src/styles/main.scss` to feed `with (...)`). Never duplicate hex/radius values across layers.
 - **No phantom/Tailwind classes:** Bootstrap 5.3.3 does NOT include `pointer-events-none` (use `pe-none`), `left-0` (`start-0`), `text-opacity-90` (`75`), `opacity-15` (`25`), `shadow-xs` (`shadow-sm`), or `rounded-md-*`. Run `rtk npm run check:css` when adding classes.
-- Only create custom classes or components when Bootstrap does not cover the case. In that case, extend or modify the Bootstrap component instead of duplicating it.
-- Every new CSS rule must be justified: which Bootstrap component was attempted and why it was not enough.
+- Every new CSS rule or component must be justified: which existing component/Bootstrap utility was checked and why it was not enough.
 
 ***
 
