@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use 'bootstrap/scss/bootstrap' as bs;
 
 // ============================================================
 // Static Page & Proyectos Anteriores Section Styles
@@ -96,11 +97,11 @@
       flex-shrink: 0;
       position: relative;
 
-      @media (min-width: 768px) {
+      @include bs.media-breakpoint-up(md) {
         margin-left: -62px;
       }
 
-      @media (max-width: 767.98px) {
+      @include bs.media-breakpoint-down(md) {
         margin-left: 12px;
       }
     }
@@ -119,7 +120,7 @@
       border-radius: 4px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 
-      @media (max-width: 767.98px) {
+      @include bs.media-breakpoint-down(md) {
         width: 100%;
       }
     }
@@ -148,13 +149,28 @@
   }
 
   .lb-nosotros-kpi--divider {
-    border-left: 2px solid var(--bs-danger);
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 40%;
+      background-color: var(--bs-danger);
+
+      @include bs.media-breakpoint-down(sm) {
+        height: 80%;
+      }
+    }
   }
 
   .lb-nosotros-kpi__label {
     max-width: 10rem;
 
-    @media (max-width: 575.98px) {
+    @include bs.media-breakpoint-down(sm) {
       font-size: 0.65rem;
     }
   }
@@ -162,7 +178,7 @@
   .lb-nosotros-timeline {
     position: relative;
 
-    @media (min-width: 768px) {
+    @include bs.media-breakpoint-up(md) {
       &::before {
         content: '';
         position: absolute;

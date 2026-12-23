@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.12] - 2026-12-23
+
+### Changed
+- `src/styles/components/_static-page.scss`: reemplazados media queries con píxeles hardcodeados (`575.98px`, `767.98px`, `768px`) por mixins nativos de Bootstrap (`bs.media-breakpoint-down(sm)`, `bs.media-breakpoint-down(md)`, `bs.media-breakpoint-up(md)`).
+
+## [0.24.11] - 2026-12-23
+
+### Changed
+- `src/styles/components/_static-page.scss`: reemplazado `border-left` en `.lb-nosotros-kpi--divider` por pseudo-elemento `::after` centrado verticalmente con `height: 40%` y `width: 2px`.
+
 ## [0.24.10] - 2026-12-23
 
 ### Changed
