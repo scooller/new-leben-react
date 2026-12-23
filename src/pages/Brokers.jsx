@@ -150,25 +150,23 @@ export default function Brokers() {
     setCategoryIndex((prev) => (prev < categories.length - 1 ? prev + 1 : 0))
   }
 
-  const mainRef = useRef(null)
+  const regRef = useRef(null)
   const benefitRefs = useRef([])
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      ['.lb-brokers-hero', '.lb-brokers-registration'].forEach((selector) => {
-        gsap.fromTo(`${selector}__bg img`,
-          { yPercent: -15 },
-          {
-            yPercent: 15, ease: 'none',
-            scrollTrigger: {
-              trigger: selector,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1,
-            },
-          })
-      })
-    }, mainRef)
+      gsap.fromTo('.lb-brokers-registration__bg img',
+        { yPercent: -15 },
+        {
+          yPercent: 15, ease: 'none',
+          scrollTrigger: {
+            trigger: regRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        })
+    }, regRef)
     return () => ctx.revert()
   }, [])
 
@@ -212,9 +210,10 @@ export default function Brokers() {
   return (
     <>
       <Navbar />
-      <main className="lb-brokers" ref={mainRef}>
+      <main className="lb-brokers">
         {/* ======================= HERO ======================= */}
         <HeroShell
+          parallax
           className="lb-brokers-hero container-fluid position-relative d-flex align-items-center"
           bgClassName="object-pos-top"
           image={data.hero.backgroundImage}
@@ -462,7 +461,7 @@ export default function Brokers() {
         </section>
 
         {/* ======================= REGISTRATION ======================= */}
-        <section className="lb-brokers-registration py-4 py-md-5" id="registro">
+        <section className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
           <div className="lb-brokers-registration__bg" aria-hidden>
             <img src={data.registration.backgroundImage} alt="" />
             <div className="lb-brokers-registration__overlay" />

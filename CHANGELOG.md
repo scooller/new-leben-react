@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.9] - 2026-12-23
+
+### Changed
+- `src/components/sections/HeroShell.jsx`: aplicadas siempre utilidades Bootstrap (`position-relative`, `position-absolute`, `top-0`, `start-0`, `w-100`, `h-100`, `overflow-hidden`, `object-fit-cover`) en sección, wrapper, media y overlay (sin `top-0`/`h-100` cuando `parallax` está activo para evitar conflicto `!important` con `height: 140%`).
+- `src/styles/components/_brokers.scss`: eliminadas reglas duplicadas `.lb-brokers-hero__bg` y `position/inset` de `.lb-brokers-hero__overlay`.
+
+## [0.20.8] - 2026-12-23
+
+### Added
+- `src/components/sections/HeroShell.jsx`: agregado prop `parallax` (default `false`) usando solo utilidades Bootstrap (`position-absolute`, `top-0`, `start-0`, `w-100`, `h-100`, `overflow-hidden`, `object-fit-cover`) + GSAP `yPercent: -15 -> 15` sin CSS custom.
+- `src/pages/Brokers.jsx`, `src/styles/components/_brokers.scss`: migrado el hero de Brokers a `<HeroShell parallax />`, limpiando CSS custom de `.lb-brokers-hero__bg img`.
+
 ## [0.20.7] - 2026-12-23
 
 ### Changed

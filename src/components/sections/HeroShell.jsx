@@ -1,9 +1,14 @@
+import { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+
 // ============================================================
 // HeroShell — estructura común de todos los heroes:
 // <section> + fondo (imagen o video) + overlay + contenido.
-// Cada página pasa sus propias clases CSS (lb-hero, lb-proj-hero,
-// lb-inn-hero, lb-brokers-hero) para reutilizar su SCSS.
+// Usa utilidades nativas de Bootstrap para posicionamiento,
+// tamaño y object-fit; cada página solo aporta estilos propios.
 // ============================================================
+
+const PARALLAX_MEDIA_STYLE = { top: '-20%', bottom: '-20%', height: '140%', willChange: 'transform' }
 
 export default function HeroShell({
   className = '',
@@ -11,16 +16,50 @@ export default function HeroShell({
   poster,
   image,
   bgWrapClassName = '',
-  bgClassName = 'object-fit-cover',
+  bgClassName = '',
   overlayClassName = '',
+  parallax = false,
   children,
   ...rest
 }) {
+  const sectionRef = useRef(null)
+  const mediaRef = useRef(null)
+
+  useEffect(() => {
+    if (!parallax || !sectionRef.current || !mediaRef.current) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        mediaRef.current,
+        { yPercent: -15 },
+        {
+          yPercent: 15,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        }
+      )
+    }, sectionRef)
+    return () => ctx.revert()
+  }, [parallax, video, image])
+
+  const sectionClasses = `position-relative overflow-hidden ${className}`.trim()
+  const wrapClasses = `position-absolute top-0 start-0 w-100 h-100 overflow-hidden ${bgWrapClassName}`.trim()
+  const mediaClasses = parallax
+    ? `position-absolute start-0 w-100 object-fit-cover ${bgClassName}`.trim()
+    : `position-absolute top-0 start-0 w-100 h-100 object-fit-cover ${bgClassName}`.trim()
+  const overlayClasses = `position-absolute top-0 start-0 w-100 h-100 ${overlayClassName}`.trim()
+  const mediaStyle = parallax ? PARALLAX_MEDIA_STYLE : undefined
+
   return (
-    <section className={className} {...rest}>
-      <div className={bgWrapClassName}>
+    <section ref={sectionRef} className={sectionClasses} {...rest}>
+      <div className={wrapClasses}>
         {video ? (
           <video
+            ref={mediaRef}
             src={video}
             poster={poster}
             autoPlay
@@ -28,22 +67,25 @@ export default function HeroShell({
             loop
             playsInline
             fetchPriority="high"
-            className={bgClassName}
+            className={mediaClasses}
+            style={mediaStyle}
           />
         ) : image ? (
           <img
+            ref={mediaRef}
             src={image}
             alt=""
             fetchPriority="high"
             decoding="async"
-            className={bgClassName}
+            className={mediaClasses}
+            style={mediaStyle}
           />
         ) : (
           <div className="placeholder-glow w-100 h-100" aria-hidden="true">
             <span className="placeholder w-100 h-100 bg-secondary opacity-25 d-block" />
           </div>
         )}
-        <div className={overlayClassName} />
+        <div className={overlayClasses} />
       </div>
       {children}
     </section>
