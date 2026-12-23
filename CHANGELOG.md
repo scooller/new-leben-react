@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-23
+
+### Added
+- `src/components/sections/HeroShell.jsx`: caché `localStorage` (`lb_hero_cache:{key}`) y precarga en background antes de reemplazar `image`/`mobileImage`, de modo que **todos** los heroes (`Home`, `Brokers`, `Invest`, `Nosotros`, `StaticPage`, `CookiesPage`, `ProyectoDetalle`) muestren la imagen en caché desde el frame 0 sin parpadeo al actualizarse.
+
+### Changed
+- `src/App.jsx`, `src/components/sections/Hero.jsx`: `Home` ahora pasa `video`, `image`, `mobileImage` y `poster` desde `usePageAssets('home')` a `<Hero />`.
+- `src/pages/Nosotros.jsx`: agregado `cacheKey="nosotros-quienes"` al banner "¿Quiénes somos?" para no colisionar con el hero principal.
+
 ## [0.22.0] - 2026-12-23
 
 ### Added

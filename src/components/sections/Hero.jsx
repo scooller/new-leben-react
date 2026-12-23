@@ -3,13 +3,15 @@ import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import HeroShell from './HeroShell.jsx'
 
-export default function Hero({ title, bottom }) {
+export default function Hero({ title, bottom, video, image, mobileImage, poster }) {
   return (
     <HeroShell
       id="inicio"
       className="lb-hero container-fluid d-flex flex-column align-items-center justify-content-end"
-      video={videos.hero}
-      poster={`${import.meta.env.BASE_URL}images/home/hero-institucional.jpg`}
+      video={video ?? videos.hero}
+      image={image}
+      mobileImage={mobileImage}
+      poster={poster ?? `${import.meta.env.BASE_URL}images/home/hero-institucional.jpg`}
       bgWrapClassName="lb-hero-bg-wrap"
       bgClassName="lb-hero-bg"
       overlayClassName="lb-hero-overlay"

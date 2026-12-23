@@ -327,6 +327,7 @@ export default function Nosotros() {
 
         {/* ¿Quiénes somos? */}
         <HeroShell
+          cacheKey="nosotros-quienes"
           className="d-flex align-items-center justify-content-center bg-dark my-5"
           style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
           video={quienesVideo}

@@ -8,6 +8,7 @@ import { useTrackingConsent } from './hooks/useTrackingConsent.js'
 import { useUtmTagEngine } from './hooks/useUtmTagEngine.js'
 import { useSeo } from './hooks/useSeo.js'
 import { usePageAssets } from './hooks/usePageAssets.js'
+import { resolveApiUrl } from './lib/apiFetch.js'
 import { captureUtmParamsFromUrl, syncUtmConfigFromBackend } from './lib/utmSession.js'
 
 // Layout
@@ -41,7 +42,7 @@ const CookiesPage = lazy(() => import('./pages/CookiesPage.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 function Home() {
-  usePageAssets('home')
+  const homePage = usePageAssets('home')
   useSeo({
     title: 'Departamentos y Proyectos en Venta en Chile',
     description: 'Venta de departamentos y proyectos residenciales en el sur de Chile y Santiago. Diseños sustentables, alta calidad y asesoría personalizada con Inmobiliaria Leben.',
@@ -95,7 +96,12 @@ function Home() {
 
   return (
     <>
-      <Hero />
+      <Hero
+        video={homePage?.hero?.video_url ? resolveApiUrl(homePage.hero.video_url) : undefined}
+        image={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
+        mobileImage={homePage?.hero?.mobile_image_url ? resolveApiUrl(homePage.hero.mobile_image_url) : undefined}
+        poster={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
+      />
       <Diferenciadores />
       <Testimonials />
       <CTASection />
