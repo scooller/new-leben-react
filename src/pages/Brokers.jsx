@@ -157,7 +157,7 @@ export default function Brokers() {
     const ctx = gsap.context(() => {
       ['.lb-brokers-hero', '.lb-brokers-registration'].forEach((selector) => {
         gsap.fromTo(`${selector}__bg img`,
-          { yPercent: -15, scale: 1.2 },
+          { yPercent: -15 },
           {
             yPercent: 15, ease: 'none',
             scrollTrigger: {
