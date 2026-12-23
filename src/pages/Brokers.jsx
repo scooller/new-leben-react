@@ -150,23 +150,25 @@ export default function Brokers() {
     setCategoryIndex((prev) => (prev < categories.length - 1 ? prev + 1 : 0))
   }
 
-  const regRef = useRef(null)
+  const mainRef = useRef(null)
   const benefitRefs = useRef([])
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo('.lb-brokers-registration__bg img',
-        { yPercent: -15, scale: 1.2 },
-        {
-          yPercent: 15, ease: 'none',
-          scrollTrigger: {
-            trigger: regRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1,
-          },
-        })
-    }, regRef)
+      ['.lb-brokers-hero', '.lb-brokers-registration'].forEach((selector) => {
+        gsap.fromTo(`${selector}__bg img`,
+          { yPercent: -15, scale: 1.2 },
+          {
+            yPercent: 15, ease: 'none',
+            scrollTrigger: {
+              trigger: selector,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+      })
+    }, mainRef)
     return () => ctx.revert()
   }, [])
 
@@ -210,7 +212,7 @@ export default function Brokers() {
   return (
     <>
       <Navbar />
-      <main className="lb-brokers">
+      <main className="lb-brokers" ref={mainRef}>
         {/* ======================= HERO ======================= */}
         <HeroShell
           className="lb-brokers-hero container-fluid position-relative d-flex align-items-center"
@@ -460,7 +462,7 @@ export default function Brokers() {
         </section>
 
         {/* ======================= REGISTRATION ======================= */}
-        <section className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
+        <section className="lb-brokers-registration py-4 py-md-5" id="registro">
           <div className="lb-brokers-registration__bg" aria-hidden>
             <img src={data.registration.backgroundImage} alt="" />
             <div className="lb-brokers-registration__overlay" />

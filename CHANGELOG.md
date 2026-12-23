@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.6] - 2026-12-23
+
+### Changed
+- `src/pages/Brokers.jsx`, `src/styles/components/_brokers.scss`: agregado efecto parallax GSAP a `.lb-brokers-hero__bg img` reutilizando la misma configuración de `.lb-brokers-registration__bg img` (`yPercent: -15 -> 15`, `scale: 1.2`, `inset: -20% 0`, `height: 140%`).
+
 ## [0.20.5] - 2026-12-22
 
 ### Changed
