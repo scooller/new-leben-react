@@ -35,7 +35,7 @@ const benefitIcons = {
 
 export default function Brokers() {
   useGsapAnimations()
-  usePageAssets('brokers')
+  const apiPage = usePageAssets('brokers')
   useSeo({
     title: 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
     description: 'Únete al Círculo de Brokers de Leben y comercializa proyectos de alta gama en el sur de Chile y Santiago con soporte integral y atractivas comisiones.',
@@ -214,9 +214,11 @@ export default function Brokers() {
         {/* ======================= HERO ======================= */}
         <HeroShell
           parallax
-          className="lb-brokers-hero container-fluid position-relative d-flex align-items-center"
+          className="lb-brokers-hero container-fluid d-flex align-items-center"
           bgClassName="object-pos-top"
-          image={data.hero.backgroundImage}
+          video={apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined}
+          image={apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : data.hero.backgroundImage}
+          mobileImage={apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined}
           bgWrapClassName="lb-brokers-hero__bg"
           overlayClassName="lb-brokers-hero__overlay"
         >

@@ -60,4 +60,6 @@ export function usePageAssets(pageOrSlug) {
       script.remove()
     }
   }, [slug, js])
+
+  return page
 }

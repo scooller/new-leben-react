@@ -8,7 +8,8 @@ import TrabajaForm from '../components/TrabajaForm.jsx'
 import { staticPages, slugAliases } from '../data/staticPages.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { usePageAssets } from '../hooks/usePageAssets.js'
-import { apiFetch } from '../lib/apiFetch.js'
+import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
+import HeroShell from '../components/sections/HeroShell.jsx'
 
 export default function StaticPage({ slug: propSlug }) {
   const { slug: routeSlug } = useParams()
@@ -49,38 +50,42 @@ export default function StaticPage({ slug: propSlug }) {
   }
 
   const isMockup = Boolean(page.mockup ?? page.isMockup)
+  const heroTitle = apiPage?.title || page.title
+  const heroSubtitle = apiPage?.subtitle || page.subtitle
+  const heroBadge = apiPage?.badge || page.badge
+  const heroImage = apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : page.heroImage
+  const heroMobileImage = apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined
+  const heroVideo = apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined
 
   return (
     <>
       <Navbar />
       <main className={`lb-static-page ${isMockup ? 'lb-is-mockup' : ''}`}>
         {/* Hero Section */}
-        <section
-          className="position-relative text-white py-5 d-flex align-items-center"
-          style={{
-            minHeight: '300px',
-            backgroundColor: '#1f1f1f',
-            backgroundImage: page.heroImage ? `linear-gradient(rgba(15, 15, 15, 0.75), rgba(15, 15, 15, 0.85)), url(${page.heroImage})` : 'none',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
+        <HeroShell
+          className="text-white py-5 d-flex align-items-center bg-dark"
+          style={{ minHeight: '300px' }}
+          video={heroVideo}
+          image={heroImage}
+          mobileImage={heroMobileImage}
+          overlayClassName="bg-black bg-opacity-75"
         >
-          <div className="container py-4">
+          <div className="container py-4 position-relative z-1">
             <div className="row">
               <div className="col-lg-8">
-                {page.badge && (
+                {heroBadge && (
                   <span className="badge bg-danger text-uppercase px-3 py-2 mb-3 rounded-pill" style={{ letterSpacing: '1px' }}>
-                    {page.badge}
+                    {heroBadge}
                   </span>
                 )}
-                <h1 className="display-5 fw-bold mb-2 text-white">{page.title}</h1>
-                {page.subtitle && (
-                  <p className="lead text-light opacity-75 mb-0">{page.subtitle}</p>
+                <h1 className="display-5 fw-bold mb-2 text-white">{heroTitle}</h1>
+                {heroSubtitle && (
+                  <p className="lead text-light opacity-75 mb-0">{heroSubtitle}</p>
                 )}
               </div>
             </div>
           </div>
-        </section>
+        </HeroShell>
 
         {/* Main Content */}
         <section className="container py-3 py-md-5 my-2 my-md-3">

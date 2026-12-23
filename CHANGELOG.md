@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-23
+
+### Added
+- `src/components/sections/HeroShell.jsx`: agregado prop `mobileImage` usando `<picture>`/`<source media="(max-width: 767.98px)">` nativo (sin JS ni CSS extra).
+- `src/hooks/usePageAssets.js`: retorna el objeto `page` de `/api/v1/pages/{slug}` para reutilizarlo sin llamadas duplicadas.
+- `src/pages/Brokers.jsx`, `src/pages/Invest.jsx`, `src/pages/StaticPage.jsx`, `src/pages/CookiesPage.jsx`: prioridad estricta a `hero.image_url`, `hero.mobile_image_url` y `hero.video_url` desde la API `/api/v1/pages/{slug}` sobre la data estática local.
+
 ## [0.20.9] - 2026-12-23
 
 ### Changed

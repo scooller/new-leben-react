@@ -14,11 +14,19 @@ import { cookiesPageContent } from '../data/cookiesPageData.js'
 import { openCookieSettings } from '../store/slices/cookieSlice.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { usePageAssets } from '../hooks/usePageAssets.js'
+import { resolveApiUrl } from '../lib/apiFetch.js'
+import HeroShell from '../components/sections/HeroShell.jsx'
 
 export default function CookiesPage() {
-  usePageAssets('cookies')
+  const apiPage = usePageAssets('cookies')
   const dispatch = useDispatch()
   const { hero, responsible, sections } = cookiesPageContent
+  const heroTitle = apiPage?.title || hero.title
+  const heroSubtitle = apiPage?.subtitle || hero.subtitle
+  const heroBadge = apiPage?.badge || hero.badge
+  const heroImage = apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : hero.heroImage
+  const heroMobileImage = apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined
+  const heroVideo = apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined
 
   useSeo({
     title: 'Política de Cookies | Inmobiliaria Leben',
@@ -32,37 +40,33 @@ export default function CookiesPage() {
       <Navbar />
       <main className="lb-static-page lb-cookies-page">
         {/* Hero Section */}
-        <section
-          className="position-relative text-white py-5 d-flex align-items-center"
-          style={{
-            minHeight: '300px',
-            backgroundColor: '#1f1f1f',
-            backgroundImage: hero.heroImage
-              ? `linear-gradient(rgba(15, 15, 15, 0.75), rgba(15, 15, 15, 0.85)), url(${hero.heroImage})`
-              : 'none',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
+        <HeroShell
+          className="text-white py-5 d-flex align-items-center bg-dark"
+          style={{ minHeight: '300px' }}
+          video={heroVideo}
+          image={heroImage}
+          mobileImage={heroMobileImage}
+          overlayClassName="bg-black bg-opacity-75"
         >
-          <div className="container py-4">
+          <div className="container py-4 position-relative z-1">
             <div className="row">
               <div className="col-lg-9">
-                {hero.badge && (
+                {heroBadge && (
                   <span
                     className="badge bg-danger text-uppercase px-3 py-2 mb-3 rounded-pill"
                     style={{ letterSpacing: '1px' }}
                   >
-                    {hero.badge}
+                    {heroBadge}
                   </span>
                 )}
-                <h1 className="display-5 fw-bold mb-2 text-white">{hero.title}</h1>
-                {hero.subtitle && (
-                  <p className="lead text-light opacity-75 mb-0">{hero.subtitle}</p>
+                <h1 className="display-5 fw-bold mb-2 text-white">{heroTitle}</h1>
+                {heroSubtitle && (
+                  <p className="lead text-light opacity-75 mb-0">{heroSubtitle}</p>
                 )}
               </div>
             </div>
           </div>
-        </section>
+        </HeroShell>
 
         {/* Main Content */}
         <section className="container py-3 py-md-5 my-2 my-md-3">

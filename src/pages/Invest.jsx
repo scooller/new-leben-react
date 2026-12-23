@@ -137,6 +137,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
       secondaryCtaText: fallbackData.hero.secondaryCtaText,
       secondaryCtaHref: fallbackData.hero.secondaryCtaHref,
       backgroundImage: resolveImg(apiPage.hero?.image_url, fallbackData.hero.backgroundImage),
+      mobileBackgroundImage: apiPage.hero?.mobile_image_url ? resolveImg(apiPage.hero.mobile_image_url, null) : null,
+      videoUrl: apiPage.hero?.video_url ? resolveImg(apiPage.hero.video_url, null) : null,
     },
     stats: Array.isArray(statsItems) && statsItems.length > 0 ? statsItems : fallbackData.stats,
     valueProp: {
@@ -453,7 +455,9 @@ export default function Invest() {
         {/* ======================= HERO ======================= */}
         <HeroShell
           className="lb-invest-hero position-relative d-flex align-items-center overflow-hidden"
+          video={data.hero.videoUrl || undefined}
           image={data.hero.backgroundImage}
+          mobileImage={data.hero.mobileBackgroundImage || undefined}
           bgWrapClassName="lb-invest-hero__bg"
           overlayClassName="lb-invest-hero__overlay"
         >

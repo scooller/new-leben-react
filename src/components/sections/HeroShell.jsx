@@ -8,13 +8,15 @@ import { gsap } from 'gsap'
 // tamaño y object-fit; cada página solo aporta estilos propios.
 // ============================================================
 
-const PARALLAX_MEDIA_STYLE = { top: '-20%', bottom: '-20%', height: '140%', willChange: 'transform' }
+// const PARALLAX_MEDIA_STYLE = { top: '-20%', bottom: '-20%', height: '140%', willChange: 'transform' }
+const PARALLAX_MEDIA_STYLE = { top: '-2.5%', willChange: 'transform' }
 
 export default function HeroShell({
   className = '',
   video,                       // src de video (si hay, usa video; si no, image)
   poster,
   image,
+  mobileImage,
   bgWrapClassName = '',
   bgClassName = '',
   overlayClassName = '',
@@ -44,12 +46,12 @@ export default function HeroShell({
       )
     }, sectionRef)
     return () => ctx.revert()
-  }, [parallax, video, image])
+  }, [parallax, video, image, mobileImage])
 
   const sectionClasses = `position-relative overflow-hidden ${className}`.trim()
   const wrapClasses = `position-absolute top-0 start-0 w-100 h-100 overflow-hidden ${bgWrapClassName}`.trim()
   const mediaClasses = parallax
-    ? `position-absolute start-0 w-100 object-fit-cover ${bgClassName}`.trim()
+    ? `position-absolute start-0 w-100 h-100 object-fit-cover ${bgClassName}`.trim()
     : `position-absolute top-0 start-0 w-100 h-100 object-fit-cover ${bgClassName}`.trim()
   const overlayClasses = `position-absolute top-0 start-0 w-100 h-100 ${overlayClassName}`.trim()
   const mediaStyle = parallax ? PARALLAX_MEDIA_STYLE : undefined
@@ -70,16 +72,31 @@ export default function HeroShell({
             className={mediaClasses}
             style={mediaStyle}
           />
-        ) : image ? (
-          <img
-            ref={mediaRef}
-            src={image}
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-            className={mediaClasses}
-            style={mediaStyle}
-          />
+        ) : image || mobileImage ? (
+          mobileImage ? (
+            <picture>
+              <source media="(max-width: 767.98px)" srcSet={mobileImage} />
+              <img
+                ref={mediaRef}
+                src={image || mobileImage}
+                alt=""
+                fetchPriority="high"
+                decoding="async"
+                className={mediaClasses}
+                style={mediaStyle}
+              />
+            </picture>
+          ) : (
+            <img
+              ref={mediaRef}
+              src={image}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className={mediaClasses}
+              style={mediaStyle}
+            />
+          )
         ) : (
           <div className="placeholder-glow w-100 h-100" aria-hidden="true">
             <span className="placeholder w-100 h-100 bg-secondary opacity-25 d-block" />
