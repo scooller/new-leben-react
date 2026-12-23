@@ -7,12 +7,11 @@ const img = (name) => `${import.meta.env.BASE_URL}images/brokers/${name}`
 export const brokersData = {
   // --- Hero ---
   hero: {
-    title: '¿Eres broker inmobiliario y quieres estar en el siguiente nivel?',
+    title: '<small>Si eres Broker inmobiliario</small>¡Transfórmate en un nuevo partner Leben!',
     subtitle:
-      'Transfórmate en un nuevo Broker de Leben y crece con nosotros maximizando tus ingresos con las mejores herramientas del mercado.',
+      'Descubre las ventajas de vender departamentos con una marca que te respalda',
     ctaText: 'Postula ahora',
     ctaHref: '#registro',
-    backgroundImage: img('Banner-broker-1440x806.jpg'),
   },
 
   // --- Beneficios Intro ---
