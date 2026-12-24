@@ -93,7 +93,7 @@ export const footerContent = {
     instagram: 'https://www.instagram.com/inmobiliarialeben',
     linkedin: 'https://www.linkedin.com/company/ileben/posts/?feedView=all',
   },
-  copyright: '© 2024 Leben. Todos los derechos reservados.',
+  copyright: '© 2027 Leben. Todos los derechos reservados.',
 }
 
 // ============================================================
