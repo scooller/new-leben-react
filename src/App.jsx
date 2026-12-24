@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from 'react'
+import { Fragment, useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -27,7 +27,7 @@ import Diferenciadores from './components/sections/Diferenciadores.jsx'
 import Testimonials from './components/sections/Testimonials.jsx'
 import CTASection from './components/sections/CTASection.jsx'
 import ProjectOfMonthSection from './components/sections/ProjectOfMonthSection.jsx'
-import VideosSection from './components/sections/VideosSection.jsx'
+import ProjectContentSection from './components/sections/ProjectContentSection.jsx'
 
 // Pages — lazy loaded
 const ProyectoDetalle = lazy(() => import('./pages/ProyectoDetalle.jsx'))
@@ -41,9 +41,23 @@ const Nosotros = lazy(() => import('./pages/Nosotros.jsx'))
 const CookiesPage = lazy(() => import('./pages/CookiesPage.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
+// Secciones del home: el orden lo define sort_order del back (/admin/content-pages).
+const HOME_SECTIONS = {
+  diferenciadores: (section) => <Diferenciadores section={section} />,
+  testimonials: () => <Testimonials />,
+  banner_cta: () => <CTASection />,
+  project_of_month: () => <ProjectOfMonthSection />,
+  project_content: (section) => <ProjectContentSection section={section} />,
+}
+const DEFAULT_HOME_ORDER = ['diferenciadores', 'testimonials', 'banner_cta', 'project_of_month', 'project_content']
+
 function Home() {
   const homePage = usePageAssets('home')
-  const diffSection = homePage?.sections?.find((s) => s.key === 'diferenciadores')
+  const orderedSections = homePage?.sections?.length
+    ? [...homePage.sections]
+      .filter((s) => HOME_SECTIONS[s.key] && s.is_active !== false)
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    : DEFAULT_HOME_ORDER.map((key) => ({ key }))
   useSeo({
     title: 'Departamentos y Proyectos en Venta en Chile',
     description: 'Venta de departamentos y proyectos residenciales en el sur de Chile y Santiago. Diseños sustentables, alta calidad y asesoría personalizada con Inmobiliaria Leben.',
@@ -106,11 +120,9 @@ function Home() {
         mobileImage={homePage?.hero?.mobile_image_url ? resolveApiUrl(homePage.hero.mobile_image_url) : undefined}
         poster={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
       />
-      <Diferenciadores section={diffSection} />
-      <Testimonials />
-      <CTASection />
-      <ProjectOfMonthSection />
-      <VideosSection />
+      {orderedSections.map((section) => (
+        <Fragment key={section.key}>{HOME_SECTIONS[section.key](section)}</Fragment>
+      ))}
     </>
   )
 }

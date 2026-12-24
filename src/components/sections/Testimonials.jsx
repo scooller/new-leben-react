@@ -29,7 +29,7 @@ export default function Testimonials() {
   return (
     <ScrollAnim as="section" id="testimonials" className="lb-testimonials container lb-shadow lb-radius-tr" animation="fade-up" duration={1}>
       <div className="d-flex flex-column gap-4">
-        <SplitTitle as="h2" className="text-center mb-0 lb-testimonials-title" text={testimonials.title} />
+        <SplitTitle as="h2" className="text-center mb-0 lb-testimonials-title d-none" text={testimonials.title} />
         <article className="widgetBPTL" ref={widgetRef} />
       </div>
     </ScrollAnim>

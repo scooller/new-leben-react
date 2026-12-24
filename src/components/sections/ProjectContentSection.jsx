@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
-import { videosContent } from '../../data/content.js'
+import { projectContent } from '../../data/content.js'
 import { apiFetch } from '../../lib/apiFetch.js'
 import { mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
 import ProjectCard from '../ProjectCard.jsx'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 
-export default function VideosSection() {
-  const { monthLabel, gallery } = videosContent
+export default function ProjectContentSection({ section }) {
+  const { monthLabel, gallery } = projectContent
   const sectionRef = useRef(null)
   const isLoaded = useSelector((s) => s.ui.isLoaded)
   const [featuredProjects, setFeaturedProjects] = useState([])
-  const [displayMonthLabel, setDisplayMonthLabel] = useState(monthLabel)
+  const [apiMonthLabel, setApiMonthLabel] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -32,7 +32,7 @@ export default function VideosSection() {
 
         const apiLabel = configRes?.data?.featured_project?.month_label
         if (typeof apiLabel === 'string' && apiLabel.trim()) {
-          setDisplayMonthLabel(apiLabel.trim())
+          setApiMonthLabel(apiLabel.trim())
         }
       })
       .catch(() => {})
@@ -53,6 +53,10 @@ export default function VideosSection() {
 
   if (featuredProjects.length === 0) return null
 
+  const title = section?.title || apiMonthLabel || monthLabel
+  const buttonText = section?.data?.cta_text || gallery.buttonText
+  const buttonHref = section?.data?.cta_href || '/cotizador#proyectos'
+
   return (
     <>
       <div className="lb-videos-spacer" />
@@ -60,7 +64,7 @@ export default function VideosSection() {
         <section className="lb-videos container lb-radius-tl lb-radius-tr" id="proyecto-del-mes">
           <div className="d-flex flex-column gap-3">
             <div className="d-flex justify-content-between align-items-center lb-section-header lb-parallax-text">
-              <SplitTitle className="lb-month-label" text={displayMonthLabel} />
+              <SplitTitle className="lb-month-label" text={title} />
             </div>
 
             <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -73,8 +77,8 @@ export default function VideosSection() {
 
             <div className="row justify-content-end align-items-center pt-4 lb-parallax-text">
               <ScrollAnim className="col-md-6 col-12 d-flex justify-content-md-end justify-content-start">
-                <Link to="/cotizador#proyectos" className="btn btn-dark text-decoration-none flex-fill flex-sm-grow-0">
-                  {gallery.buttonText}
+                <Link to={buttonHref} className="btn btn-dark text-decoration-none flex-fill flex-sm-grow-0">
+                  {buttonText}
                 </Link>
               </ScrollAnim>
             </div>

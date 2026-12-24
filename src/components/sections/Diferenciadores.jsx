@@ -192,7 +192,7 @@ export default function Diferenciadores({ section }) {
 
           {/* Multiselect Tipo */}
           <MultiselectPill
-            label="Tipo"
+            label="Tipología"
             options={tipoOptions}
             selected={selectedTipos}
             onToggle={(item) => dispatch(toggleFilterItem({ field: 'tipologia', item }))}

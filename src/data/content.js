@@ -70,11 +70,10 @@ export const projectOfMonthContent = {
   buttonLink: '/proyectos/inn',
 }
 
-export const videosContent = {
-  monthLabel: 'Proyecto destacado del mes',
+export const projectContent = {
+  monthLabel: 'Proyectos destacados del mes',
   gallery: {
     title: 'Proyectos Leben',
-    subtitle: 'Espacios que transforman la forma de vivir.',
     buttonText: 'Ver todos los proyectos',
   },
 }
