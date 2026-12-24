@@ -9,7 +9,7 @@ import { gsap } from 'gsap'
 // ponytail: native DOMParser to preserve HTML tags/styles while splitting words
 function parseHtmlToWords(html) {
   if (typeof window === 'undefined' || typeof DOMParser === 'undefined' || !html) return null
-  const clean = String(html).replace(/\bclassName=/gi, 'class=')
+  const clean = String(html).replace(/\bclassName=/gi, 'class=').replace(/<\/br\s*>/gi, '<br>')
   const doc = new DOMParser().parseFromString(clean, 'text/html')
   let wordCount = 0
 
@@ -85,7 +85,7 @@ export default function SplitTitle({
   const ref = useRef(null)
   const isLoaded = useSelector((s) => s.ui.isLoaded)
 
-  const htmlContent = dangerouslySetInnerHTML?.__html ?? (typeof text === 'string' && /<[a-z][\s\S]*>/i.test(text) ? text : null)
+  const htmlContent = dangerouslySetInnerHTML?.__html ?? (typeof text === 'string' && /<\/?[a-z][\s\S]*>/i.test(text) ? text : null)
 
   const parsedHtml = useMemo(() => {
     return htmlContent ? parseHtmlToWords(htmlContent) : null

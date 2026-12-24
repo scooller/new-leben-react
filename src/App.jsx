@@ -97,6 +97,9 @@ function Home() {
   return (
     <>
       <Hero
+        title={homePage?.hero?.title || homePage?.title || undefined}
+        subtitle={homePage?.hero?.subtitle || homePage?.subtitle || undefined}
+        badge={homePage?.badge || undefined}
         video={homePage?.hero?.video_url ? resolveApiUrl(homePage.hero.video_url) : undefined}
         image={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
         mobileImage={homePage?.hero?.mobile_image_url ? resolveApiUrl(homePage.hero.mobile_image_url) : undefined}
