@@ -44,12 +44,6 @@ export const heroContent = {
   title: 'Creando espacios donde lo cotidiano se vuelve extraordinario',
 }
 
-export const diferenciadoresTitle = {
-  part1: 'Descubre cómo hacemos la ',
-  highlight: 'diferencia',
-  part2: ' en la experiencia inmobiliaria',
-}
-
 export const diferenciadores = [
   { image: 'sello5', text: 'Certificados <b>6 años consecutivos</b> como una de las mejores inmobiliarias para vivir.' },
   { image: 'sello4', text: '<b>Top-4 Chile y Top-9 Latinoamérica</b> 2025 en satisfacción y acompañamiento al cliente.' },
@@ -64,39 +58,6 @@ export const searchFilters = {
 
 export const testimonials = {
   title: 'Nuestros propios clientes nos avalan',
-  certTitle: 'Certificada 2025-2026',
-  certClients: '164 clientes evaluados',
-  ratingLabel: 'Rating Best Place to Live®',
-  ratingScore: '4.5',
-  reviews: [
-    {
-      id: 1,
-      name: 'Herman Oettinger',
-      role: 'Propietario en Osorno',
-      avatar: 'avatarHerman',
-      rating: 5,
-      text: '"Espacios bien diseñados, que me sorprenden día a día. La empresa es muy responsable con los tiempos, encantado seguiré comprando siempre."',
-      time: 'hace 17 meses',
-    },
-    {
-      id: 2,
-      name: 'Fernando Cid',
-      role: 'Residente en Frutillar',
-      avatar: 'avatarFernanda',
-      rating: 5,
-      text: '"Proyectos increíbles que han llevado las áreas comunes a un nivel completamente diferente. Es como un hotel de lujo, arquitectura, diseño e iluminación, todo pensado para hacerme sentir especial."',
-      time: 'hace 19 meses',
-    },
-    {
-      id: 3,
-      name: 'John Von Achon',
-      role: 'Residente en Osorno',
-      avatar: 'avatarMaximiliano',
-      rating: 4.5,
-      text: '"El proceso de compra fue transparente y el equipo siempre disponible. Los espacios superaron mis expectativas, realmente se nota que cada detalle fue pensado con cuidado."',
-      time: 'hace 21 meses',
-    },
-  ],
 }
 
 export const projectOfMonthContent = {

@@ -43,6 +43,7 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 function Home() {
   const homePage = usePageAssets('home')
+  const diffSection = homePage?.sections?.find((s) => s.key === 'diferenciadores')
   useSeo({
     title: 'Departamentos y Proyectos en Venta en Chile',
     description: 'Venta de departamentos y proyectos residenciales en el sur de Chile y Santiago. Diseños sustentables, alta calidad y asesoría personalizada con Inmobiliaria Leben.',
@@ -105,7 +106,7 @@ function Home() {
         mobileImage={homePage?.hero?.mobile_image_url ? resolveApiUrl(homePage.hero.mobile_image_url) : undefined}
         poster={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
       />
-      <Diferenciadores />
+      <Diferenciadores section={diffSection} />
       <Testimonials />
       <CTASection />
       <ProjectOfMonthSection />

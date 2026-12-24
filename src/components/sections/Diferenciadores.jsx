@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { ChevronDown } from 'lucide-react'
 import { gsap } from 'gsap'
-import { diferenciadores, diferenciadoresTitle, searchFilters, images } from '../../data/content.js'
+import { diferenciadores, searchFilters, images } from '../../data/content.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import { setFilterField, setFilters, toggleFilterItem, clearFilterField } from '../../store/slices/filterSlice.js'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
 import { toArray, formatComuna, getDynamicPriceRanges } from '../../lib/projectUtils.js'
 import { useClickOutside } from '../../hooks/useClickOutside.js'
 
@@ -84,7 +84,9 @@ function MultiselectPill({ label, options = [], selected = [], onToggle, onClear
   )
 }
 
-export default function Diferenciadores() {
+const DEFAULT_DIFF_TITLE = 'Descubre cómo hacemos la diferencia en la experiencia inmobiliaria'
+
+export default function Diferenciadores({ section }) {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const reduxFilters = useSelector((s) => s.filters)
@@ -154,6 +156,22 @@ export default function Diferenciadores() {
     navigate(query ? `/cotizador?${query}` : '/cotizador')
   }
 
+  const sectionTitle = section?.title || DEFAULT_DIFF_TITLE
+  const mainImage = section?.data?.image_url ? resolveApiUrl(section.data.image_url) : images.pareja
+  const apiItems = Array.isArray(section?.data?.items) && section.data.items.length > 0 ? section.data.items : null
+  const items = apiItems
+    ? apiItems
+      .map((item, idx) => {
+        const html = item?.title || item?.description || item?.text || ''
+        const rawIcon = item?.image_url || item?.badge_image || ''
+        const icon = rawIcon
+          ? resolveApiUrl(rawIcon)
+          : (diferenciadores[idx]?.image ? images[diferenciadores[idx].image] : null)
+        return { html, icon }
+      })
+      .filter((item) => item.html || item.icon)
+    : diferenciadores.map((item) => ({ html: item.text, icon: images[item.image] }))
+
   return (
     <section ref={sectionRef} className="lb-diff d-flex flex-column align-items-center justify-content-center" id="nosotros">
       {/* Search card overlapping */}
@@ -204,45 +222,48 @@ export default function Diferenciadores() {
         </div>
       </ScrollAnim>
 
-      <div className="container-fluid diferenciadores">
-        <div className="container mx-auto row g-0 align-items-stretch justify-content-center position-relative">
-          <div className="col-md-5 order-md-0 order-1 position-relative d-flex align-items-center justify-content-center">
-            <img
-              src={images.bgLogo}
-              alt=""
-              className="lb-diff-bg-logo position-absolute top-0 start-0 w-100 h-100 object-fit-contain pe-none"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src={images.pareja}
-              alt=""
-              className="lb-diff-pareja img-fluid position-relative"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <ScrollAnim as="div" className="col-md-7 order-md-1 order-0 d-flex flex-column gap-3 lb-diff-list" animation="fade-left" stagger={0.12}>
-            {/* Title */}
-            <ScrollAnim as="div" className="position-relative w-md-80 ms-0 ms-md-4" animation="fade-right">
-              <SplitTitle as="h2" className="lb-diff-title mb-4 mx-auto" text={diferenciadoresTitle.part1 + ' ' + diferenciadoresTitle.highlight + ' ' + diferenciadoresTitle.part2} />
-            </ScrollAnim>
-            {diferenciadores.map((item, i) => (
-              <div
-                className="lb-diff-row d-flex align-items-center gap-3 rounded-3 lb-img-trigger w-md-80 ms-0 ms-md-4 me-auto"
-                key={i}
-                tabIndex={0}
-              >
-                <div className="flex-shrink-0 lb-diff-badge d-flex align-items-center justify-content-center">
-                  <img src={images[item.image]} alt="" className="lb-diff-badge-img lb-img-interactive" loading="lazy" decoding="async" />
+      {section?.is_active !== false && (
+        <div className="container-fluid diferenciadores">
+          <div className="container mx-auto row g-0 align-items-stretch justify-content-center position-relative">
+            <div className="col-md-5 order-md-0 order-1 position-relative d-flex align-items-center justify-content-center">
+              <img
+                src={images.bgLogo}
+                alt=""
+                className="lb-diff-bg-logo position-absolute top-0 start-0 w-100 h-100 object-fit-contain pe-none"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                src={mainImage}
+                alt=""
+                className="lb-diff-pareja img-fluid position-relative"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <ScrollAnim as="div" className="col-md-7 order-md-1 order-0 d-flex flex-column gap-3 lb-diff-list" animation="fade-left" stagger={0.12}>
+              {/* Title */}
+              <ScrollAnim as="div" className="position-relative w-md-80 ms-0 ms-md-4" animation="fade-right">
+                <SplitTitle as="h2" className="lb-diff-title mb-4 mx-auto" text={sectionTitle} />
+              </ScrollAnim>
+              {items.map((item, i) => (
+                <div
+                  className="lb-diff-row d-flex align-items-center gap-3 rounded-3 lb-img-trigger w-md-80 ms-0 ms-md-4 me-auto"
+                  key={i}
+                  tabIndex={0}
+                >
+                  {item.icon && (
+                    <div className="flex-shrink-0 lb-diff-badge d-flex align-items-center justify-content-center">
+                      <img src={item.icon} alt="" className="lb-diff-badge-img lb-img-interactive" loading="lazy" decoding="async" />
+                    </div>
+                  )}
+                  <p className="flex-grow-1 mb-0 lb-diff-text" dangerouslySetInnerHTML={{ __html: item.html }} />
                 </div>
-                {/* dangerouslySetInnerHTML: los textos traen <b> desde content.js */}
-                <p className="flex-grow-1 mb-0 lb-diff-text" dangerouslySetInnerHTML={{ __html: item.text }} />
-              </div>
-            ))}
-          </ScrollAnim>
+              ))}
+            </ScrollAnim>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }
