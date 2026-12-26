@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { projectContent } from '../../data/content.js'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { apiFetch, fetchProjectsCatalog } from '../../lib/apiFetch.js'
 import { mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
 import ProjectCard from '../ProjectCard.jsx'
+import ProjectCardSkeleton from '../ProjectCardSkeleton.jsx'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 
@@ -14,31 +16,36 @@ export default function ProjectContentSection({ section }) {
   const sectionRef = useRef(null)
   const isLoaded = useSelector((s) => s.ui.isLoaded)
   const [featuredProjects, setFeaturedProjects] = useState([])
+  const [loading, setLoading] = useState(true)
   const [apiMonthLabel, setApiMonthLabel] = useState('')
 
   useEffect(() => {
     let cancelled = false
 
     Promise.all([
-      apiFetch('/api/v1/proyectos?is_featured=1&perPage=100'),
-      apiFetch('/api/v1/site-config'),
+      fetchProjectsCatalog(),
+      section?.title ? Promise.resolve(null) : apiFetch('/api/v1/site-config'),
     ])
       .then(([projectsRes, configRes]) => {
         if (cancelled) return
 
         const raw = Array.isArray(projectsRes?.data) ? projectsRes.data : []
-        const onlyFeatured = raw.filter((p) => p?.is_featured !== false)
+        const onlyFeatured = raw.filter((p) => Boolean(p?.is_featured))
         setFeaturedProjects(sortProjectsByCustomOrder(onlyFeatured.map(mapApiProject)))
 
         const apiLabel = configRes?.data?.featured_project?.month_label
         if (typeof apiLabel === 'string' && apiLabel.trim()) {
           setApiMonthLabel(apiLabel.trim())
         }
+        setLoading(false)
+        requestAnimationFrame(() => ScrollTrigger.refresh())
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) setLoading(false)
+      })
 
     return () => { cancelled = true }
-  }, [])
+  }, [section?.title])
 
   useEffect(() => {
     if (!isLoaded || featuredProjects.length === 0 || !sectionRef.current) return
@@ -51,7 +58,7 @@ export default function ProjectContentSection({ section }) {
     return () => ctx.revert()
   }, [isLoaded, featuredProjects.length])
 
-  if (featuredProjects.length === 0) return null
+  if (!loading && featuredProjects.length === 0) return null
 
   const title = section?.title || apiMonthLabel || monthLabel
   const buttonText = section?.data?.cta_text || gallery.buttonText
@@ -68,11 +75,17 @@ export default function ProjectContentSection({ section }) {
             </div>
 
             <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-              {featuredProjects.map((project) => (
-                <div className="col" key={project.id || project.slug || project.name}>
-                  <ProjectCard project={project} />
-                </div>
-              ))}
+              {loading
+                ? Array.from({ length: 3 }).map((_, idx) => (
+                  <div className="col" key={idx}>
+                    <ProjectCardSkeleton />
+                  </div>
+                ))
+                : featuredProjects.map((project) => (
+                  <div className="col" key={project.id || project.slug || project.name}>
+                    <ProjectCard project={project} />
+                  </div>
+                ))}
             </div>
 
             <div className="row justify-content-end align-items-center pt-4 lb-parallax-text">

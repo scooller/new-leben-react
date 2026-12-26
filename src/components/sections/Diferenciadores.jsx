@@ -7,7 +7,7 @@ import { diferenciadores, searchFilters, images } from '../../data/content.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import { setFilterField, setFilters, toggleFilterItem, clearFilterField } from '../../store/slices/filterSlice.js'
-import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
+import { fetchProjectsCatalog, resolveApiUrl } from '../../lib/apiFetch.js'
 import { toArray, formatComuna, getDynamicPriceRanges } from '../../lib/projectUtils.js'
 import { useClickOutside } from '../../hooks/useClickOutside.js'
 
@@ -100,7 +100,7 @@ export default function Diferenciadores({ section }) {
 
   useEffect(() => {
     let cancelled = false
-    apiFetch('/api/v1/proyectos').then(({ data }) => {
+    fetchProjectsCatalog().then(({ data }) => {
       if (cancelled) return
       if (Array.isArray(data) && data.length > 0) {
         // Dynamic comunas

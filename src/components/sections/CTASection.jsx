@@ -25,12 +25,14 @@ function SlidePicture({ slide }) {
   )
 }
 
-export default function CTASection() {
-  const [section, setSection] = useState(null)
-  const [loaded, setLoaded] = useState(false)
+export default function CTASection({ section: propSection, loading: propLoading }) {
+  const isControlled = propSection !== undefined || propLoading !== undefined
+  const [fetchedSection, setFetchedSection] = useState(null)
+  const [fetchedLoaded, setFetchedLoaded] = useState(false)
   const carouselRef = useRef(null)
 
   useEffect(() => {
+    if (isControlled) return undefined
     let cancelled = false
     apiFetch('/api/v1/pages/home').then(({ data, error }) => {
       if (cancelled) return
@@ -38,14 +40,17 @@ export default function CTASection() {
         const bannerSec = data.sections.find(
           (s) => s.is_active !== false && (s.key === 'banner_cta' || s.section_key === 'banner_cta')
         )
-        if (bannerSec) setSection(bannerSec)
+        if (bannerSec) setFetchedSection(bannerSec)
       }
-      setLoaded(true)
+      setFetchedLoaded(true)
     })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [isControlled])
+
+  const section = isControlled ? propSection : fetchedSection
+  const loaded = isControlled ? !propLoading : fetchedLoaded
 
   const slides = useMemo(() => {
     if (!loaded) return []

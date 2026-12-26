@@ -13,23 +13,33 @@ const resolveMedia = (url) => {
   return resolveApiUrl(trimmed)
 }
 
-export default function ProjectOfMonthSection() {
+export default function ProjectOfMonthSection({ section: propSection }) {
   const iconRef = useRef(null)
+  const hasSectionData = Boolean(
+    propSection && (
+      propSection?.data?.title_highlight ||
+      propSection?.data?.photo_url ||
+      propSection?.data?.description ||
+      propSection?.data?.text ||
+      propSection?.title
+    )
+  )
   const [isEnabled, setIsEnabled] = useState(true)
-  const [apiData, setApiData] = useState(null)
+  const [fetchedData, setFetchedData] = useState(null)
 
   useEffect(() => {
+    if (hasSectionData) return undefined
     let isMounted = true
     Promise.allSettled([
       apiFetch('/api/v1/site-config'),
-      apiFetch('/api/v1/pages/home')
+      propSection ? Promise.resolve({ data: null }) : apiFetch('/api/v1/pages/home'),
     ]).then(([configRes, homeRes]) => {
       if (!isMounted) return
       const configData = configRes.status === 'fulfilled' ? configRes.value?.data : null
       const homeData = homeRes.status === 'fulfilled' ? homeRes.value?.data : null
 
       const newsConfig = configData?.news_of_month || configData?.project_of_month
-      const homeSection = homeData?.sections?.find((s) => s.key === 'project_of_month' || s.section_key === 'project_of_month')
+      const homeSection = propSection || homeData?.sections?.find((s) => s.key === 'project_of_month' || s.section_key === 'project_of_month')
 
       if (newsConfig && newsConfig.enabled === false) {
         setIsEnabled(false)
@@ -37,11 +47,11 @@ export default function ProjectOfMonthSection() {
       }
 
       if (!newsConfig && !homeSection) {
-        setApiData(null)
+        setFetchedData(null)
         return
       }
 
-      setApiData({
+      setFetchedData({
         title: newsConfig?.title || homeSection?.title || '',
         titleHighlight: newsConfig?.title_highlight || homeSection?.data?.title_highlight || '',
         text: newsConfig?.description || newsConfig?.text || homeSection?.data?.description || homeSection?.data?.text || '',
@@ -55,10 +65,27 @@ export default function ProjectOfMonthSection() {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [hasSectionData, propSection])
+
+  const apiData = useMemo(() => {
+    if (hasSectionData) {
+      return {
+        title: propSection?.title || '',
+        titleHighlight: propSection?.data?.title_highlight || '',
+        text: propSection?.data?.description || propSection?.data?.text || '',
+        photo_url: propSection?.data?.photo_url || null,
+        video_url: propSection?.data?.video_url || null,
+        button_text: propSection?.data?.button_text || '',
+        button_link: propSection?.data?.button_link || '',
+      }
+    }
+    return fetchedData
+  }, [hasSectionData, propSection, fetchedData])
+
+  const sectionEnabled = hasSectionData ? propSection?.is_active !== false : isEnabled
 
   const content = useMemo(() => {
-    if (!isEnabled || !apiData || (!apiData.title && !apiData.text)) return null
+    if (!sectionEnabled || !apiData || (!apiData.title && !apiData.text)) return null
 
     return {
       title: apiData.title,
@@ -69,7 +96,7 @@ export default function ProjectOfMonthSection() {
       buttonText: apiData.button_text,
       buttonLink: apiData.button_link,
     }
-  }, [isEnabled, apiData])
+  }, [sectionEnabled, apiData])
 
   if (!content) return null
 

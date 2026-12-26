@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import Offcanvas from 'bootstrap/js/dist/offcanvas'
 import { images } from '../../data/content.js'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { apiFetch, CACHE_INVALIDATED_EVENT, registerCacheCleaner } from '../../lib/apiFetch.js'
 
 /** Render a link from {label, to?, href?, route?, featured?, highlight?, active?, className?, variant?, badge?} config */
 function Navlink({ link, className }) {
@@ -147,6 +147,11 @@ const MENU_DROPDOWN_KEY = 'lb_nav_dropdown_v1'
 let memMainLinks = null
 let memDropdownData = null
 
+registerCacheCleaner(() => {
+  memMainLinks = null
+  memDropdownData = null
+})
+
 function readMenuCache(key, fallback) {
   try {
     const raw = localStorage.getItem(key)
@@ -199,21 +204,27 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
       setDropdownData(next)
     }
 
-    apiFetch('/api/v1/menus')
-      .then(({ data, error }) => {
-        if (!error && data && (data.header_main || data.header_dropdown)) {
-          applyMain(data.header_main?.items)
-          applyDropdown(data.header_dropdown?.items)
-          return
-        }
-        // Fallback si el backend aún no expone /api/v1/menus
-        apiFetch('/api/v1/menus/header_main').then(({ data: d, error: e }) => !e && applyMain(d?.items)).catch(() => {})
-        apiFetch('/api/v1/menus/header_dropdown').then(({ data: d, error: e }) => !e && applyDropdown(d?.items)).catch(() => {})
-      })
-      .catch(() => {})
+    const fetchMenus = () => {
+      apiFetch('/api/v1/menus')
+        .then(({ data, error }) => {
+          if (!error && data && (data.header_main || data.header_dropdown)) {
+            applyMain(data.header_main?.items)
+            applyDropdown(data.header_dropdown?.items)
+            return
+          }
+          // Fallback si el backend aún no expone /api/v1/menus
+          apiFetch('/api/v1/menus/header_main').then(({ data: d, error: e }) => !e && applyMain(d?.items)).catch(() => {})
+          apiFetch('/api/v1/menus/header_dropdown').then(({ data: d, error: e }) => !e && applyDropdown(d?.items)).catch(() => {})
+        })
+        .catch(() => {})
+    }
+
+    fetchMenus()
+    window.addEventListener(CACHE_INVALIDATED_EVENT, fetchMenus)
 
     return () => {
       isMounted = false
+      window.removeEventListener(CACHE_INVALIDATED_EVENT, fetchMenus)
     }
   }, [])
 

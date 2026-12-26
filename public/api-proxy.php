@@ -101,6 +101,7 @@ if (!empty($API_TOKEN)) {
 }
 
 // Forward request via cURL
+$upstreamHeaders = [];
 $ch = curl_init($targetUrl);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
@@ -110,6 +111,14 @@ curl_setopt_array($ch, [
     CURLOPT_SSL_VERIFYPEER => false,
     CURLOPT_SSL_VERIFYHOST => 0,
     CURLOPT_HTTPHEADER => $headers,
+    CURLOPT_HEADERFUNCTION => static function ($curl, string $headerLine) use (&$upstreamHeaders): int {
+        $len = strlen($headerLine);
+        $parts = explode(':', $headerLine, 2);
+        if (count($parts) === 2) {
+            $upstreamHeaders[strtolower(trim($parts[0]))] = trim($parts[1]);
+        }
+        return $len;
+    },
 ]);
 
 // Forward request body for POST/PUT/etc
@@ -136,4 +145,12 @@ if ($response === false) {
 
 http_response_code($httpCode);
 header('Content-Type: application/json');
+header('Cache-Control: no-cache, must-revalidate, max-age=0');
+if (!empty($upstreamHeaders['x-api-cache-version'])) {
+    header('X-Api-Cache-Version: ' . $upstreamHeaders['x-api-cache-version']);
+}
+if (!empty($upstreamHeaders['etag'])) {
+    header('ETag: ' . $upstreamHeaders['etag']);
+}
+header('Access-Control-Expose-Headers: X-Api-Cache-Version');
 echo $response;

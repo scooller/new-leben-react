@@ -7,7 +7,7 @@ import SplitTitle from '../SplitTitle.jsx'
 import BsModal from '../common/BsModal.jsx'
 // Carga diferida: WindowPanViewer para recorrer la vista con efecto ventana
 const WindowPanViewer = lazy(() => import('./WindowPanViewer.jsx'))
-import { apiFetch } from '../../lib/apiFetch.js'
+import { apiFetch, registerCacheCleaner } from '../../lib/apiFetch.js'
 import { useClickOutside } from '../../hooks/useClickOutside.js'
 import { buildCotizaUrlWithUtms } from '../../lib/utmSession.js'
 import { resolveUrl } from '../../lib/resolveUrl.js'
@@ -189,6 +189,13 @@ const projectGalleryCache = new Map()
 const projectBrochureCache = new Map()
 const projectCotizaUrlCache = new Map()
 
+registerCacheCleaner(() => {
+  plantasCache.clear()
+  projectGalleryCache.clear()
+  projectBrochureCache.clear()
+  projectCotizaUrlCache.clear()
+})
+
 /** Paginate through all available plantas from a base URL with safe error handling */
 async function fetchPages(baseUrl) {
   if (plantasCache.has(baseUrl)) {
@@ -196,6 +203,13 @@ async function fetchPages(baseUrl) {
   }
   if (plantasInflight.has(baseUrl)) {
     return plantasInflight.get(baseUrl)
+  }
+  // If fetching by proyecto_id while a slug prefetch is in flight, wait for it first to avoid duplicate request
+  if (baseUrl.includes('proyecto_id=') && slugPrefetchPromises.size > 0) {
+    await Promise.allSettled([...slugPrefetchPromises.values()])
+    if (plantasCache.has(baseUrl)) {
+      return { data: plantasCache.get(baseUrl), error: null }
+    }
   }
 
   const promise = (async () => {
@@ -794,9 +808,10 @@ export default function Cotizador({
       selProj.slug === currentProjectKey ||
       String(selProj.id) === String(currentProjectKey)
     )
-    if (selMatches && Array.isArray(selProj.gallery) && selProj.gallery.length > 0) {
-      projectGalleryCache.set(currentProjectKey, selProj.gallery)
-      setProjectGallery(selProj.gallery)
+    if (selMatches && (Array.isArray(selProj.gallery) && selProj.gallery.length > 0 || selProj._contentLoaded)) {
+      const resolvedGallery = Array.isArray(selProj.gallery) ? selProj.gallery : []
+      projectGalleryCache.set(currentProjectKey, resolvedGallery)
+      setProjectGallery(resolvedGallery)
       return
     }
 
@@ -845,6 +860,12 @@ export default function Cotizador({
       if (hasCachedCotiza) return
     } else {
       setProjectBrochure(null)
+    }
+
+    if (selection?.project?._contentLoaded && (selection.project.slug === currentProjectKey || String(selection.project.id) === String(currentProjectKey))) {
+      if (knownBrochure && !propBrochureUrl) setProjectBrochure(knownBrochure)
+      if (knownCotiza) setProjectCotizaUrl(knownCotiza)
+      return
     }
 
     let cancelled = false

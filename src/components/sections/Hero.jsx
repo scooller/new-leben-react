@@ -3,15 +3,19 @@ import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import HeroShell from './HeroShell.jsx'
 
-export default function Hero({ title, subtitle, badge, bottom, video, image, mobileImage, poster }) {
+export default function Hero({ title, subtitle, badge, bottom, video, image, mobileImage, poster, loading = false }) {
+  const hasExplicitMedia = Boolean(video || image || mobileImage)
+  const resolvedVideo = loading ? undefined : (video ?? (hasExplicitMedia ? undefined : videos.hero))
+  const resolvedTitle = loading ? '' : (title || heroContent.title)
+
   return (
     <HeroShell
       id="inicio"
       className="lb-hero container-fluid d-flex flex-column align-items-center justify-content-end"
-      video={video ?? videos.hero}
-      image={image}
-      mobileImage={mobileImage}
-      poster={poster ?? `${import.meta.env.BASE_URL}images/home/hero-institucional.jpg`}
+      video={resolvedVideo}
+      image={loading ? undefined : image}
+      mobileImage={loading ? undefined : mobileImage}
+      poster={loading ? undefined : (poster ?? `${import.meta.env.BASE_URL}images/home/hero-institucional.jpg`)}
       bgWrapClassName="lb-hero-bg-wrap"
       overlayClassName="lb-hero-overlay"
     >
@@ -21,7 +25,11 @@ export default function Hero({ title, subtitle, badge, bottom, video, image, mob
             {badge}
           </span>
         )}
-        <SplitTitle as="h1" className="lb-hero-title mb-4" text={title || heroContent.title} stagger={0.08} />
+        {resolvedTitle ? (
+          <SplitTitle as="h1" className="lb-hero-title mb-4" text={resolvedTitle} stagger={0.08} />
+        ) : (
+          <h1 className="lb-hero-title mb-4 opacity-0" aria-hidden="true">&nbsp;</h1>
+        )}
         {subtitle && (
           <p className="lead text-light opacity-75 mb-4">{subtitle}</p>
         )}

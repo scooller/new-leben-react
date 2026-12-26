@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import ScrollAnim from '../ScrollAnim.jsx'
 import ProjectCard from '../ProjectCard.jsx'
 import ProjectCardSkeleton from '../ProjectCardSkeleton.jsx'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { fetchProjectsCatalog } from '../../lib/apiFetch.js'
 import { groupByComuna, mapApiProject, sortProjectsByCustomOrder, matchTipologia, matchPrecio, matchComuna, formatComuna, filterProjectsByCategory, getDynamicPriceRanges } from '../../lib/projectUtils.js'
 import SplitTitle from '../SplitTitle.jsx'
 
@@ -15,7 +15,7 @@ function useInternalApiProjects(enabled) {
   useEffect(() => {
     if (!enabled) return
     let cancelled = false
-    apiFetch('/api/v1/proyectos').then(({ data: all, error }) => {
+    fetchProjectsCatalog().then(({ data: all, error }) => {
       if (cancelled) return
       if (error || !Array.isArray(all)) {
         setState({ data: null, loading: false, error })

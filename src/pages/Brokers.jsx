@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { brokersData as data } from '../data/brokers.js'
-import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
+import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
 
 // Reusable
 import Navbar from '../components/layout/Navbar.jsx'
@@ -50,22 +50,27 @@ export default function Brokers() {
 
   useEffect(() => {
     let isMounted = true
-    apiFetch('/api/v1/brokers/portal')
-      .then(({ data: res, error }) => {
-        if (!isMounted) return
-        if (error || !res) {
-          setPortalData(null)
-          setPortalError(error || 'Sin información disponible')
-          return
-        }
-        setPortalData(res)
-        setPortalError(null)
-      })
-      .catch(() => {
-        if (isMounted) setPortalError('Sin información disponible')
-      })
+    const loadPortal = () => {
+      apiFetch('/api/v1/brokers/portal')
+        .then(({ data: res, error }) => {
+          if (!isMounted) return
+          if (error || !res) {
+            setPortalData(null)
+            setPortalError(error || 'Sin información disponible')
+            return
+          }
+          setPortalData(res)
+          setPortalError(null)
+        })
+        .catch(() => {
+          if (isMounted) setPortalError('Sin información disponible')
+        })
+    }
+    loadPortal()
+    window.addEventListener(CACHE_INVALIDATED_EVENT, loadPortal)
     return () => {
       isMounted = false
+      window.removeEventListener(CACHE_INVALIDATED_EVENT, loadPortal)
     }
   }, [])
 

@@ -10,7 +10,7 @@ import ScrollAnim from '../components/ScrollAnim.jsx'
 import ProjectsCatalog from '../components/sections/ProjectsCatalog.jsx'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { useSeo } from '../hooks/useSeo.js'
-import { apiFetch } from '../lib/apiFetch.js'
+import { fetchProjectsCatalog } from '../lib/apiFetch.js'
 import { setFilters, setFilterField, resetFilters } from '../store/slices/filterSlice.js'
 
 /** Fetch projects from API */
@@ -19,7 +19,7 @@ function useApiProjects() {
 
   useEffect(() => {
     let cancelled = false
-    apiFetch('/api/v1/proyectos').then(({ data: all, error }) => {
+    fetchProjectsCatalog().then(({ data: all, error }) => {
       if (cancelled) return
       if (error || !Array.isArray(all)) {
         setState({ data: null, loading: false, error })

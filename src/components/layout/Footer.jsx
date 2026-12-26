@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { footerContent } from '../../data/content.js'
 import { slugAliases } from '../../data/staticPages.js'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { apiFetch, CACHE_INVALIDATED_EVENT, registerCacheCleaner } from '../../lib/apiFetch.js'
 import { hover } from '../icons/animated-icon.jsx'
 import { MapPinIcon } from '../icons/map-pin.jsx'
 import { ClockIcon } from '../icons/clock.jsx'
@@ -17,6 +17,30 @@ const socialIcons = {
   facebook: FacebookIcon,
   instagram: InstagramIcon,
   linkedin: LinkedinIcon,
+}
+
+const FOOTER_CACHE_KEY = 'lb_nav_footer_v1'
+let memFooterLinks = null
+
+registerCacheCleaner(() => {
+  memFooterLinks = null
+})
+
+function readFooterCache() {
+  try {
+    const raw = window.localStorage.getItem(FOOTER_CACHE_KEY)
+    return raw ? JSON.parse(raw) : { corporate: null, legal: null }
+  } catch {
+    return { corporate: null, legal: null }
+  }
+}
+
+function writeFooterCache(value) {
+  try {
+    window.localStorage.setItem(FOOTER_CACHE_KEY, JSON.stringify(value))
+  } catch {
+    // ignore storage quota / private mode
+  }
 }
 
 export default function Footer() {
@@ -52,8 +76,9 @@ export default function Footer() {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address.street}, ${address.city}`)}`
   const phoneLink = `tel:${phone.replace(/\D/g, '')}`
 
-  const [apiCorporate, setApiCorporate] = useState(null)
-  const [apiLegal, setApiLegal] = useState(null)
+  const [initialFooter] = useState(() => (memFooterLinks ??= readFooterCache()))
+  const [apiCorporate, setApiCorporate] = useState(initialFooter.corporate)
+  const [apiLegal, setApiLegal] = useState(initialFooter.legal)
 
   useEffect(() => {
     let isMounted = true
@@ -64,34 +89,60 @@ export default function Footer() {
       target: item.target && item.target !== '_self' ? item.target : undefined,
     }))
 
-    apiFetch('/api/v1/menus')
-      .then(({ data, error }) => {
-        if (!isMounted) return
-        if (!error && data && (data.footer_corporate || data.footer_legal)) {
-          if (Array.isArray(data.footer_corporate?.items) && data.footer_corporate.items.length > 0) {
-            setApiCorporate(mapItems(data.footer_corporate.items))
+    const saveFooter = (next) => {
+      const merged = { ...(memFooterLinks || {}), ...next }
+      memFooterLinks = merged
+      writeFooterCache(merged)
+    }
+
+    const fetchFooter = () => {
+      apiFetch('/api/v1/menus')
+        .then(({ data, error }) => {
+          if (!isMounted) return
+          if (!error && data && (data.footer_corporate || data.footer_legal)) {
+            const next = {}
+            if (Array.isArray(data.footer_corporate?.items) && data.footer_corporate.items.length > 0) {
+              const corp = mapItems(data.footer_corporate.items)
+              next.corporate = corp
+              setApiCorporate(corp)
+            }
+            if (Array.isArray(data.footer_legal?.items) && data.footer_legal.items.length > 0) {
+              const leg = mapItems(data.footer_legal.items)
+              next.legal = leg
+              setApiLegal(leg)
+            }
+            if (Object.keys(next).length > 0) saveFooter(next)
+            return
           }
-          if (Array.isArray(data.footer_legal?.items) && data.footer_legal.items.length > 0) {
-            setApiLegal(mapItems(data.footer_legal.items))
-          }
-          return
-        }
-        // Fallback si el backend aún no expone /api/v1/menus
-        apiFetch('/api/v1/menus/footer_corporate')
-          .then(({ data: d, error: e }) => {
-            if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) setApiCorporate(mapItems(d.items))
-          })
-          .catch(() => {})
-        apiFetch('/api/v1/menus/footer_legal')
-          .then(({ data: d, error: e }) => {
-            if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) setApiLegal(mapItems(d.items))
-          })
-          .catch(() => {})
-      })
-      .catch(() => {})
+          // Fallback si el backend aún no expone /api/v1/menus
+          apiFetch('/api/v1/menus/footer_corporate')
+            .then(({ data: d, error: e }) => {
+              if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) {
+                const corp = mapItems(d.items)
+                saveFooter({ corporate: corp })
+                setApiCorporate(corp)
+              }
+            })
+            .catch(() => {})
+          apiFetch('/api/v1/menus/footer_legal')
+            .then(({ data: d, error: e }) => {
+              if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) {
+                const leg = mapItems(d.items)
+                saveFooter({ legal: leg })
+                setApiLegal(leg)
+              }
+            })
+            .catch(() => {})
+        })
+        .catch(() => {})
+    }
+
+    fetchFooter()
+    window.addEventListener(CACHE_INVALIDATED_EVENT, fetchFooter)
 
     return () => {
       isMounted = false
+      window.removeEventListener(CACHE_INVALIDATED_EVENT, fetchFooter)
     }
   }, [])
 

@@ -47,7 +47,7 @@ import {
   GroceriesIcon,
   WarehouseWavesIcon,
 } from '../components/icons/amenities.jsx'
-import { apiFetch } from '../lib/apiFetch.js'
+import { apiFetch, CACHE_INVALIDATED_EVENT, fetchProjectsCatalog } from '../lib/apiFetch.js'
 import { formatPriceUF, parseValidPrice } from '../lib/projectUtils.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { resolveUrl } from '../lib/resolveUrl.js'
@@ -280,47 +280,61 @@ export default function ProyectoDetalle() {
   // Cargar catálogo de proyectos desde el backend
   useEffect(() => {
     let cancelled = false
-    apiFetch('/api/v1/proyectos').then(({ data }) => {
-      if (cancelled) return
-      setApiProjects(data)
-      if (Array.isArray(data)) {
-        const found = data.find((p) => {
-          const s = (p.name || '').toLowerCase().replace(/edificio\s+/i, '').replace(/\s+/g, '-')
-          const pSlug = (p.slug || '').toLowerCase().replace(/^edificio-/, '')
-          return (
-            pSlug === cleanSlug ||
-            s === cleanSlug ||
-            p.slug === cleanSlug ||
-            p.slug === `edificio-${cleanSlug}`
-          )
-        })
-        if (found) setCurrentProject(found)
-      }
-    }).catch(() => { })
-    return () => { cancelled = true }
+    const loadCatalog = () => {
+      fetchProjectsCatalog().then(({ data }) => {
+        if (cancelled) return
+        setApiProjects(data)
+        if (Array.isArray(data)) {
+          const found = data.find((p) => {
+            const s = (p.name || '').toLowerCase().replace(/edificio\s+/i, '').replace(/\s+/g, '-')
+            const pSlug = (p.slug || '').toLowerCase().replace(/^edificio-/, '')
+            return (
+              pSlug === cleanSlug ||
+              s === cleanSlug ||
+              p.slug === cleanSlug ||
+              p.slug === `edificio-${cleanSlug}`
+            )
+          })
+          if (found) setCurrentProject(found)
+        }
+      }).catch(() => { })
+    }
+    loadCatalog()
+    window.addEventListener(CACHE_INVALIDATED_EVENT, loadCatalog)
+    return () => {
+      cancelled = true
+      window.removeEventListener(CACHE_INVALIDATED_EVENT, loadCatalog)
+    }
   }, [cleanSlug])
 
   // Cargar contenido editorial 100% dinámico desde el backend (única fuente de verdad)
   useEffect(() => {
     let cancelled = false
-    setContentLoading(true)
-    setLoadError(false)
-    apiFetch(`/api/v1/proyectos/${cleanSlug}/content`).then(({ data, error }) => {
-      if (cancelled) return
-      if (error || !data) {
-        setLoadError(true)
+    const loadContent = () => {
+      setContentLoading(true)
+      setLoadError(false)
+      apiFetch(`/api/v1/proyectos/${cleanSlug}/content`).then(({ data, error }) => {
+        if (cancelled) return
+        if (error || !data) {
+          setLoadError(true)
+          setContentLoading(false)
+          return
+        }
+        setProjectContent(data)
         setContentLoading(false)
-        return
-      }
-      setProjectContent(data)
-      setContentLoading(false)
-    }).catch(() => {
-      if (!cancelled) {
-        setLoadError(true)
-        setContentLoading(false)
-      }
-    })
-    return () => { cancelled = true }
+      }).catch(() => {
+        if (!cancelled) {
+          setLoadError(true)
+          setContentLoading(false)
+        }
+      })
+    }
+    loadContent()
+    window.addEventListener(CACHE_INVALIDATED_EVENT, loadContent)
+    return () => {
+      cancelled = true
+      window.removeEventListener(CACHE_INVALIDATED_EVENT, loadContent)
+    }
   }, [cleanSlug])
 
   // Sincronizar currentProject con el id devuelto por projectContent si la carga asíncrona se desfasa
@@ -342,6 +356,7 @@ export default function ProyectoDetalle() {
       cotiza_url: currentProject?.cotiza_url || projectContent?.cotiza_url || null,
       brochure_pdf_url: currentProject?.brochure_pdf_url || projectContent?.brochure_pdf_url || projectContent?.virtual_tours?.brochure_url || null,
       gallery: projectContent?.gallery || currentProject?.gallery || null,
+      _contentLoaded: Boolean(projectContent),
     }
   }, [currentProject, projectContent, cleanSlug])
 
@@ -476,6 +491,11 @@ export default function ProyectoDetalle() {
 
   // Hero
   const heroVideo = resolveUrl(projectContent?.hero?.video_url)
+  const heroPoster = resolveUrl(
+    projectContent?.hero?.video_poster_url ||
+    projectContent?.hero?.poster_url ||
+    currentProject?.salesforce_portada_url
+  )
   const heroLogo = resolveUrl(projectContent?.hero?.logo_url)
   const heroTitle = formatMultiline(projectContent?.hero?.title || currentProject?.name || '')
 
@@ -743,6 +763,8 @@ export default function ProyectoDetalle() {
           id="inicio"
           className="lb-inn-hero justify-content-center"
           video={heroVideo}
+          poster={heroPoster || undefined}
+          image={!heroVideo ? heroPoster : undefined}
           bgWrapClassName="lb-inn-hero__bg-wrap"
           overlayClassName="lb-inn-hero__overlay"
         >
@@ -959,6 +981,9 @@ export default function ProyectoDetalle() {
             eyebrow: `Alternativas a ${currentProject?.name || projectContent?.name || 'Proyecto'}`,
             highlight: currentProject?.comuna || projectContent?.hero?.location || '',
             apiId: currentProject?.id || projectContent?.project_id,
+            comuna: currentProject?.comuna || projectContent?.hero?.location || '',
+            tipo: currentProject?.tipo,
+            projects: apiProjects,
             projectName: currentProject?.name || projectContent?.name || '',
           }}
           onCotizar={handleCotizarPlanta}

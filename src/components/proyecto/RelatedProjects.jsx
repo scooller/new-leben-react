@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { apiFetch, fetchProjectsCatalog } from '../../lib/apiFetch.js'
 import { ORIENTACION_LABELS, formatMeters, formatPriceUF, formatPrograma } from '../../lib/projectUtils.js'
 
 /**
@@ -37,19 +37,31 @@ export default function RelatedProjects({ data, onCotizar }) {
       let comuna = data.comuna || ''
       let tipos = tipoKey ? tipoKey.split(',') : []
 
-      if (data.apiId && (!tipos.length || !comuna)) {
-        const { data: proj } = await apiFetch(`/api/v1/proyectos/${data.apiId}?fields=id,comuna,tipo`)
+      let catalog = Array.isArray(data.projects) ? data.projects : null
+      if (!catalog && (!tipos.length || !comuna || (comuna && tipos.length))) {
+        const res = await fetchProjectsCatalog()
         if (cancelled) return
+        catalog = Array.isArray(res?.data) ? res.data : []
+      }
+
+      if (data.apiId && (!tipos.length || !comuna) && catalog) {
+        const proj = catalog.find((p) => String(p.id) === String(data.apiId))
         if (!comuna && proj?.comuna) comuna = proj.comuna
         if (!tipos.length && Array.isArray(proj?.tipo)) tipos = proj.tipo.filter(Boolean)
       }
 
       let baseParams = ''
-      if (comuna && tipos.length) {
-        const q = new URLSearchParams({ comuna, tipo: tipos.join(','), fields: 'id', perPage: '100' })
-        const { data: matched } = await apiFetch(`/api/v1/proyectos?${q}`)
-        if (cancelled) return
-        const ids = Array.isArray(matched) ? matched.map((p) => p.id).filter(Boolean) : []
+      if (comuna && tipos.length && catalog) {
+        const normComuna = comuna.trim().toLowerCase()
+        const ids = catalog
+          .filter((p) => {
+            const matchesComuna = String(p.comuna || '').trim().toLowerCase() === normComuna
+            const pTipos = Array.isArray(p.tipo) ? p.tipo : (typeof p.tipo === 'string' ? [p.tipo] : [])
+            const matchesTipo = pTipos.some((t) => tipos.includes(t))
+            return matchesComuna && matchesTipo
+          })
+          .map((p) => p.id)
+          .filter(Boolean)
         if (ids.length) baseParams = `proyecto_id=${ids.join(',')}&disponible=1`
       }
       if (!baseParams) {
@@ -58,18 +70,14 @@ export default function RelatedProjects({ data, onCotizar }) {
           : `proyecto_id=${data.apiId}&disponible=1`
       }
 
-      const all = []
-      let pg = 1
-      while (true) {
-        const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=20&page=${pg}`)
-        if (cancelled || error || !Array.isArray(page)) break
-        all.push(...page)
-        if (page.length < 20 || all.filter((p) => p.is_available).length >= 3) break
-        pg++
-      }
+      const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=6&page=1`)
       if (cancelled) return
       setLoading(false)
-      const plantas = all.filter((p) => p.is_available).slice(0, 3)
+      if (error || !Array.isArray(page)) {
+        setRows([])
+        return
+      }
+      const plantas = page.filter((p) => p.is_available).slice(0, 3)
       if (!plantas.length) {
         setRows([])
         return
@@ -87,7 +95,7 @@ export default function RelatedProjects({ data, onCotizar }) {
         })))
     })()
     return () => { cancelled = true }
-  }, [data.apiId, data.comuna, tipoKey, data.projectName])
+  }, [data.apiId, data.comuna, data.projects, tipoKey, data.projectName])
 
   return (
     <section className="lb-proj-det-related py-4 py-md-5" id="relacionados">

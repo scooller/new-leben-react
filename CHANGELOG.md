@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.0] - 2026-12-26
+
+### Added
+- `src/lib/apiFetch.js`: sincronización automática con `X-Api-Cache-Version` / `/api/v1/cache-version`, cache-busting `_cv`, soporte `?clear_cache=1`/`?fresh=1`, registro `registerCacheCleaner()` para limpiar caches en memoria/localStorage al invalidar, y helper compartido `fetchProjectsCatalog()`.
+- `src/App.jsx`: botón rápido **Borrar caché** en modo dev (`isDev`) y atajo `Ctrl+Shift+K` para limpiar caché API y recargar.
+- `README.md`: documentados caché versionado, opciones de borrado manual, optimizaciones de carga y endpoints CMS públicos.
+
+### Changed
+- `src/hooks/usePageAssets.js`: exportado `usePageState()`, espera de handshake de versión antes de retornar caché previo y re-fetch automático al dispararse `CACHE_INVALIDATED_EVENT`.
+- `src/components/layout/Navbar.jsx`, `src/components/layout/Footer.jsx`, `src/components/sections/HeroShell.jsx`, `src/components/proyecto/Cotizador.jsx`, `src/pages/Brokers.jsx`, `src/pages/Invest.jsx`, `src/pages/Nosotros.jsx`, `src/pages/StaticPage.jsx`: conectados al sistema de invalidación de caché y unificados con `usePageState()`; `Footer` cachea menús en `localStorage` (`lb_nav_footer_v1`) y `HeroShell` evita quedarse pegado en video/imagen cacheado anterior.
+- `public/api-proxy.php`, `public/share.php`: reenvía `X-Api-Cache-Version`, `ETag` y `Cache-Control: no-cache` desde el backend Laravel en cPanel/Apache; `share.php` corrige `$formattedName`, baja TTL de meta-cache a 120s, soporta `?clear_cache=1`/`?fresh=1` y evita cachear HTML viejo.
+- `src/components/ProjectCard.jsx`, `src/pages/ProyectoDetalle.jsx`: prefetch del chunk y contenido del proyecto al hacer hover/focus en tarjetas y `poster` inmediato en el hero para evitar parpadeos al cargar video.
+- `src/App.jsx`, `src/components/sections/Hero.jsx`, `CTASection.jsx`, `ProjectOfMonthSection.jsx`, `ProjectContentSection.jsx`, `Diferenciadores.jsx`, `ProjectsCatalog.jsx`, `Alternatives.jsx`, `CotizadorGeneral.jsx`, `Invest.jsx`, `ProyectoDetalle.jsx`, `RelatedProjects.jsx`, `SplitTitle.jsx`: eliminados waterfalls y llamados duplicados en Home/Invest/ProyectoDetalle, skeletons en lugar de saltos de altura y unificación en `fetchProjectsCatalog()`.
+
 ## [0.25.1] - 2026-12-23
 
 ### Perf

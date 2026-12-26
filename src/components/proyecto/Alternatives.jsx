@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { apiFetch } from '../../lib/apiFetch.js'
+import { fetchProjectsCatalog } from '../../lib/apiFetch.js'
 import { mapApiProject } from '../../lib/projectUtils.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
@@ -11,7 +11,7 @@ export default function Alternatives({ data }) {
 
   useEffect(() => {
     let cancelled = false
-    apiFetch('/api/v1/proyectos').then(({ data: all, error }) => {
+    fetchProjectsCatalog().then(({ data: all, error }) => {
       if (cancelled || error || !Array.isArray(all)) {
         if (!cancelled) setCards([])
         return

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
+import { CACHE_INVALIDATED_EVENT } from '../../lib/apiFetch.js'
 
 // ============================================================
 // HeroShell — estructura común de todos los heroes:
@@ -90,15 +91,25 @@ export default function HeroShell({
   const persistField = useRef((field, value) => {
     if (!lastKeyRef.current || !value) return
     const next = { ...(readHeroCache(lastKeyRef.current) || {}), [field]: value }
+    if (field === 'image') delete next.video
+    if (field === 'video') delete next.image
     cached.current = next
     writeHeroCache(lastKeyRef.current, next)
   }).current
 
+  useEffect(() => {
+    const handleInvalidated = () => {
+      cached.current = null
+    }
+    window.addEventListener(CACHE_INVALIDATED_EVENT, handleInvalidated)
+    return () => window.removeEventListener(CACHE_INVALIDATED_EVENT, handleInvalidated)
+  }, [])
+
   const handleImageLoaded = useRef((url) => persistField('image', url)).current
   const handleMobileLoaded = useRef((url) => persistField('mobileImage', url)).current
 
-  const displayImage = useCachedHeroUrl(image, cached.current?.image, resolvedCacheKey, handleImageLoaded)
-  const displayMobileImage = useCachedHeroUrl(mobileImage, cached.current?.mobileImage, resolvedCacheKey, handleMobileLoaded)
+  const displayImage = useCachedHeroUrl(image, image ? null : cached.current?.image, resolvedCacheKey, handleImageLoaded)
+  const displayMobileImage = useCachedHeroUrl(mobileImage, mobileImage ? null : cached.current?.mobileImage, resolvedCacheKey, handleMobileLoaded)
   const displayVideo = video || (image || mobileImage ? undefined : cached.current?.video)
 
   useEffect(() => {

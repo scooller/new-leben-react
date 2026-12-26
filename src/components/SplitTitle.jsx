@@ -112,6 +112,12 @@ export default function SplitTitle({
     return typeof content === 'string' ? content.replace(/\s+/g, ' ').trim() : undefined
   }, [rest, htmlContent, text, children])
 
+  const contentKey = useMemo(() => {
+    if (htmlContent) return htmlContent
+    const raw = text ?? children
+    return typeof raw === 'string' ? raw : extractText(raw)
+  }, [htmlContent, text, children])
+
   useEffect(() => {
     if (!isLoaded || !ref.current || !hasSplit) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
@@ -127,7 +133,7 @@ export default function SplitTitle({
       })
     }, ref)
     return () => ctx?.revert()
-  }, [isLoaded, delay, stagger, y, hasSplit])
+  }, [isLoaded, delay, stagger, y, hasSplit, contentKey])
 
   if (parsedHtml) {
     return (

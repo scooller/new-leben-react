@@ -7,8 +7,8 @@ import { useGsapAnimations } from './hooks/useGsapAnimations.js'
 import { useTrackingConsent } from './hooks/useTrackingConsent.js'
 import { useUtmTagEngine } from './hooks/useUtmTagEngine.js'
 import { useSeo } from './hooks/useSeo.js'
-import { usePageAssets } from './hooks/usePageAssets.js'
-import { resolveApiUrl } from './lib/apiFetch.js'
+import { usePageState } from './hooks/usePageAssets.js'
+import { clearApiCache, isDev, resolveApiUrl } from './lib/apiFetch.js'
 import { captureUtmParamsFromUrl, syncUtmConfigFromBackend } from './lib/utmSession.js'
 
 // Layout
@@ -45,14 +45,15 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 const HOME_SECTIONS = {
   diferenciadores: (section) => <Diferenciadores section={section} />,
   testimonials: () => <Testimonials />,
-  banner_cta: () => <CTASection />,
-  project_of_month: () => <ProjectOfMonthSection />,
+  banner_cta: (section, { loading }) => <CTASection section={section} loading={loading} />,
+  project_of_month: (section) => <ProjectOfMonthSection section={section} />,
   project_content: (section) => <ProjectContentSection section={section} />,
 }
 const DEFAULT_HOME_ORDER = ['diferenciadores', 'testimonials', 'banner_cta', 'project_of_month', 'project_content']
 
 function Home() {
-  const homePage = usePageAssets('home')
+  const { page: homePage, loading: homeLoading } = usePageState('home')
+  const isHomeWaiting = homeLoading && !homePage
   const orderedSections = homePage?.sections?.length
     ? [...homePage.sections]
       .filter((s) => HOME_SECTIONS[s.key] && s.is_active !== false)
@@ -112,6 +113,7 @@ function Home() {
   return (
     <>
       <Hero
+        loading={isHomeWaiting}
         title={homePage?.hero?.title || homePage?.title || undefined}
         subtitle={homePage?.hero?.subtitle || homePage?.subtitle || undefined}
         badge={homePage?.badge || undefined}
@@ -121,7 +123,7 @@ function Home() {
         poster={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
       />
       {orderedSections.map((section) => (
-        <Fragment key={section.key}>{HOME_SECTIONS[section.key](section)}</Fragment>
+        <Fragment key={section.key}>{HOME_SECTIONS[section.key](section, { loading: isHomeWaiting })}</Fragment>
       ))}
     </>
   )
@@ -161,6 +163,19 @@ export default function App() {
 
   useEffect(() => {
     syncUtmConfigFromBackend()
+  }, [])
+
+  // Keyboard shortcut Ctrl+Shift+K to clear API cache & reload fresh data
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        clearApiCache()
+        window.location.reload()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   // Prevent browser from restoring old scroll positions across route changes
@@ -251,6 +266,20 @@ export default function App() {
       <CookieConsentModal />
       <CookieSettingsTrigger />
       <AnnouncementModal />
+      {isDev && (
+        <button
+          type="button"
+          className="btn btn-dark btn-sm rounded-pill shadow-sm opacity-75 position-fixed bottom-0 start-0 m-2"
+          style={{ zIndex: 1040 }}
+          title="Limpiar caché API (Ctrl+Shift+K)"
+          onClick={() => {
+            clearApiCache()
+            window.location.reload()
+          }}
+        >
+          Borrar caché
+        </button>
+      )}
     </>
   )
 }

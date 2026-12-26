@@ -83,11 +83,15 @@ $apiBase = preg_replace('#/(?:api(?:/v1)?)?/?$#', '', rtrim($rawApiBase, '/'));
 $apiToken = get_env_var('API_TOKEN', get_env_var('DEV_API_TOKEN', ''));
 $apiOrigin = get_env_var('API_ORIGIN', get_env_var('DEV_API_ORIGIN', $currentOrigin));
 
-// Cache directory for fetched project meta (1 hour TTL)
+// Cache directory for fetched project meta (2 min TTL)
 $cacheFile = sys_get_temp_dir() . '/leben_proj_share_' . md5($cleanSlug) . '.json';
 $projectData = null;
 
-if (file_exists($cacheFile) && (time() - filemtime($cacheFile) < 3600)) {
+if (!empty($_GET['clear_cache']) || !empty($_GET['fresh'])) {
+    @unlink($cacheFile);
+}
+
+if (file_exists($cacheFile) && (time() - filemtime($cacheFile) < 120)) {
     $content = @file_get_contents($cacheFile);
     if ($content) {
         $projectData = json_decode($content, true);
@@ -127,6 +131,7 @@ if (!$projectData && !empty($apiBase)) {
 }
 
 // Fallbacks if API is unreachable or returns empty
+$formattedName = ucwords(str_replace('-', ' ', $cleanSlug));
 $rawName = $projectData['name'] ?? $formattedName;
 $projectName = trim(preg_replace('/^edificio\s+/i', '', $rawName));
 $comuna = $projectData['hero']['location'] ?? $projectData['technical_info'][1]['value'] ?? '';
@@ -200,6 +205,8 @@ $html = set_or_inject_meta($html, 'name', 'twitter:image', $imageUrl);
 $html = set_or_inject_meta($html, 'name', 'twitter:image:alt', $pageTitle);
 
 header('Content-Type: text/html; charset=UTF-8');
-header('Cache-Control: public, max-age=600');
+header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
 echo $html;
 exit;

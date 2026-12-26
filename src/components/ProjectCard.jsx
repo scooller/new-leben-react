@@ -1,6 +1,29 @@
 import { Link } from 'react-router-dom'
 import { images } from '../data/content.js'
 import { resolveUrl } from '../lib/resolveUrl.js'
+import { apiFetch, registerCacheCleaner } from '../lib/apiFetch.js'
+
+const prefetchedProjectSlugs = new Set()
+let detailChunkPreloaded = false
+
+registerCacheCleaner(() => {
+  prefetchedProjectSlugs.clear()
+})
+
+function prefetchProjectRoute(link) {
+  if (!link || !link.startsWith('/proyectos/')) return
+  const slug = link.slice('/proyectos/'.length).split(/[/?#]/)[0]?.replace(/^edificio-/, '').trim()
+  if (!slug || prefetchedProjectSlugs.has(slug)) return
+  prefetchedProjectSlugs.add(slug)
+
+  if (!detailChunkPreloaded) {
+    detailChunkPreloaded = true
+    import('../pages/ProyectoDetalle.jsx').catch(() => {
+      detailChunkPreloaded = false
+    })
+  }
+  apiFetch(`/api/v1/proyectos/${slug}/content`).catch(() => {})
+}
 
 /**
  * Reusable project card — Bootstrap card structure.
@@ -32,7 +55,13 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
   const CardTag = onClick ? 'button' : (useExternal ? 'a' : Link)
   const cardProps = onClick
     ? { onClick: () => onClick(project) }
-    : (useExternal ? { href: externalUrl, target: '_blank', rel: 'noopener' } : { to: link })
+    : (useExternal
+      ? { href: externalUrl, target: '_blank', rel: 'noopener' }
+      : {
+        to: link,
+        onMouseEnter: () => prefetchProjectRoute(link),
+        onFocus: () => prefetchProjectRoute(link),
+      })
 
   return (
     <CardTag {...cardProps} className={`card lb-proj-card h-100 text-decoration-none ${className}`}>

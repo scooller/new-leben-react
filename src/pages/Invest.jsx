@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Check, CheckCircle2, Presentation, Mail } from 'lucide-react'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { useSeo } from '../hooks/useSeo.js'
-import { usePageAssets, readCachedPage, writeCachedPage } from '../hooks/usePageAssets.js'
+import { usePageState } from '../hooks/usePageAssets.js'
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
@@ -16,7 +16,7 @@ import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { investData as fallbackData } from '../data/invest.js'
-import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
+import { apiFetch, fetchProjectsCatalog, resolveApiUrl } from '../lib/apiFetch.js'
 import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
@@ -189,8 +189,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
 export default function Invest() {
   useGsapAnimations()
 
-  const [apiPage, setApiPage] = useState(() => readCachedPage('invest'))
-  const [pageLoaded, setPageLoaded] = useState(() => Boolean(readCachedPage('invest')))
+  const { page: apiPage, loading: pageLoading } = usePageState('invest')
+  const pageLoaded = !pageLoading || Boolean(apiPage)
   const [apiProjects, setApiProjects] = useState([])
   const [investProjects, setInvestProjects] = useState([])
   const [projectsLoading, setProjectsLoading] = useState(true)
@@ -217,7 +217,6 @@ export default function Invest() {
   const [advisorsLoading, setAdvisorsLoading] = useState(false)
 
   const data = useMemo(() => mergeInvestContent(apiPage, pageLoaded), [apiPage, pageLoaded])
-  usePageAssets(apiPage)
 
   useSeo({
     title: apiPage?.seo?.title || 'Inversión Inmobiliaria y Departamentos con Rentabilidad | Inmobiliaria Leben',
@@ -230,25 +229,11 @@ export default function Invest() {
   useEffect(() => {
     let cancelled = false
 
-    apiFetch('/api/v1/pages/invest').then(({ data: pageData, error }) => {
-      if (cancelled) return
-      if (!error && pageData) {
-        writeCachedPage('invest', pageData)
-        setApiPage(pageData)
-      }
-      setPageLoaded(true)
-    })
-
-    apiFetch('/api/v1/proyectos?perPage=100&campos=id,name,slug,comuna,tipo,sort_order').then(({ data: rows, error }) => {
-      if (!cancelled && !error && Array.isArray(rows)) {
-        setApiProjects(rows)
-      }
-    })
-
-    apiFetch('/api/v1/proyectos?tipo=invest&perPage=100').then(({ data: rows, error }) => {
+    fetchProjectsCatalog().then(({ data: rows, error }) => {
       if (cancelled) return
       if (!error && Array.isArray(rows)) {
-        setInvestProjects(rows)
+        setApiProjects(rows)
+        setInvestProjects(rows.filter(isInvestProject))
         setProjectsError(null)
       } else if (error) {
         setProjectsError(error)

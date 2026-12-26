@@ -10,8 +10,8 @@ import CountUp from '../components/common/CountUp.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { footerContent } from '../data/content.js'
 import { useSeo } from '../hooks/useSeo.js'
-import { usePageAssets, readCachedPage, writeCachedPage } from '../hooks/usePageAssets.js'
-import { apiFetch, resolveApiUrl } from '../lib/apiFetch.js'
+import { usePageState } from '../hooks/usePageAssets.js'
+import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
 
 const DEFAULT_HERO_TITLE = '17 años creando espacios donde lo cotidiano se vuelve extraordinario'
 const DEFAULT_HERO_IMAGE = ''
@@ -91,30 +91,28 @@ function groupByYear(items) {
 }
 
 export default function Nosotros() {
-  const [apiPage, setApiPage] = useState(() => readCachedPage('nosotros'))
+  const { page: apiPage } = usePageState('nosotros')
   const [siteConfig, setSiteConfig] = useState(null)
   const [selectedYear, setSelectedYear] = useState(null)
   const [mobileSlide, setMobileSlide] = useState(0)
   const touchStartX = useRef(null)
 
-  usePageAssets(apiPage)
-
   useEffect(() => {
     let mounted = true
-    Promise.allSettled([
-      apiFetch('/api/v1/pages/nosotros'),
-      apiFetch('/api/v1/site-config'),
-    ]).then(([pageRes, configRes]) => {
-      if (!mounted) return
-      if (pageRes.status === 'fulfilled' && !pageRes.value?.error && pageRes.value?.data) {
-        writeCachedPage('nosotros', pageRes.value.data)
-        setApiPage(pageRes.value.data)
-      }
-      if (configRes.status === 'fulfilled' && !configRes.value?.error && configRes.value?.data) {
-        setSiteConfig(configRes.value.data)
-      }
-    })
-    return () => { mounted = false }
+    const fetchConfig = () => {
+      apiFetch('/api/v1/site-config').then((configRes) => {
+        if (!mounted) return
+        if (!configRes?.error && configRes?.data) {
+          setSiteConfig(configRes.data)
+        }
+      })
+    }
+    fetchConfig()
+    window.addEventListener(CACHE_INVALIDATED_EVENT, fetchConfig)
+    return () => {
+      mounted = false
+      window.removeEventListener(CACHE_INVALIDATED_EVENT, fetchConfig)
+    }
   }, [])
 
   const sectionsByKey = useMemo(() => {

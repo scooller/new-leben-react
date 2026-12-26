@@ -96,10 +96,10 @@ VITE_META_PIXEL_ID=123456789012345
 ```
 
 ### 5. Pop-up de Avisos para Ocasiones Especiales (Feriados / Cierres)
-El sistema incluye un modal minimalista nativo de Bootstrap 5 ([`AnnouncementModal.jsx`](file:///c:/laragon/app/new-leben-react/src/components/announcement/AnnouncementModal.jsx)) para comunicar horarios festivos, cierres de sucursales o comunicados importantes:
+El sistema incluye un modal minimalista nativo de Bootstrap 5 ([`AnnouncementModal.jsx`](src/components/announcement/AnnouncementModal.jsx)) para comunicar horarios festivos, cierres de sucursales o comunicados importantes:
 - **Secuencia de aparición**: Solo se despliega tras finalizar la carga de la web (`isLoaded: true`) y tras resolver el consentimiento de cookies (`hasInteracted: true` y modal de cookies cerrado).
 - **Frecuencia por sesión**: Se muestra una sola vez por sesión del navegador mediante `sessionStorage`.
-- **Configuración centralizada en [`src/data/announcementData.js`](file:///c:/laragon/app/new-leben-react/src/data/announcementData.js)**:
+- **Configuración centralizada en [`src/data/announcementData.js`](src/data/announcementData.js)**:
   ```javascript
   export const announcementConfig = {
     enabled: true,                       // true para mostrar el aviso, false para apagarlo
@@ -187,6 +187,7 @@ src/
 │   ├── Brokers.jsx             # Brokers listing page (lazy)
 │   ├── Invest.jsx              # Investor section & projects (/invest, lazy)
 │   ├── Login.jsx               # Auth login page (lazy)
+│   ├── Nosotros.jsx            # Institutional About page (/nosotros, lazy)
 │   ├── Perfil.jsx              # Profile redirect (lazy)
 │   ├── PerfilBroker.jsx        # Broker profile page (lazy)
 │   ├── PerfilComprador.jsx     # Buyer profile page (lazy)
@@ -195,7 +196,7 @@ src/
 │   └── NotFound.jsx            # 404 page (lazy)
 │
 ├── lib/
-│   ├── apiFetch.js             # Centralized API fetch wrapper with JSON validation
+│   ├── apiFetch.js             # Centralized API fetch wrapper with in-flight deduplication, X-Api-Cache-Version sync, and cache invalidation
 │   └── projectUtils.js         # API response mappers and helpers
 │
 ├── store/
@@ -208,6 +209,7 @@ src/
 ├── hooks/
 │   ├── useGsapAnimations.js    # GSAP + ScrollTrigger hook
 │   ├── useBsTooltips.js        # Init tooltips Bootstrap (data-bs-toggle="tooltip")
+│   ├── usePageAssets.js        # CMS page loader (usePageState/usePageAssets), localStorage SWR cache, and per-page custom CSS/JS injection
 │   └── useTrackingConsent.js   # Google Consent Mode v2 & Meta Pixel sync
 │
 ├── data/
@@ -333,6 +335,28 @@ La página de Proyectos consume la API de iLeben (`dev.ileben.cl`). La API requi
 
 ---
 
+## Caché de API, Invalidación Instantánea y Optimización de Carga
+
+`src/lib/apiFetch.js` coordina la caché del frontend con el backend Laravel (`Leben-site`) para evitar datos obsoletos y saltos visuales al cargar:
+
+- **Invalidación automática por versión (`X-Api-Cache-Version`)**:
+  - Al iniciar, realiza handshake con `GET /api/v1/cache-version` y lee `X-Api-Cache-Version` en cada respuesta (reenviado por `public/api-proxy.php` junto con `ETag` y `Cache-Control: no-cache`).
+  - Agrega `_cv=<version>` a los GET de `/api/*` para evitar respuestas viejas de navegador/CDN.
+  - Si cambia la versión (por edición en Filament o botón **Borrar caché** del panel admin), limpia `sessionStorage` (`lb_api:*`), `localStorage` (`lb_page_cache:*`, `lb_hero_cache:*`, `lb_nav_*`) y cachés en memoria registradas con `registerCacheCleaner()` disparando `CACHE_INVALIDATED_EVENT`.
+- **Opciones manuales para borrar caché**:
+  1. Parámetro `?clear_cache=1` o `?fresh=1` en cualquier ruta (limpia caché local + meta-cache de `public/share.php` y remueve el parámetro de la URL).
+  2. Atajo de teclado `Ctrl+Shift+K` (`Cmd+Shift+K` en macOS) para limpiar caché API y recargar.
+  3. Botón flotante **Borrar caché** visible en entornos `dev`/`test`/`localhost` (`isDev`).
+  4. Helper global `window.clearApiCache()` en consola.
+- **Optimizaciones de carga y render**:
+  - `fetchProjectsCatalog()` unifica las consultas del catálogo en `/api/v1/proyectos?perPage=100` (compartido entre Home, Cotizador, Invest, RelatedProjects y ProyectoDetalle).
+  - `usePageState(slug)` centraliza carga y revalidación de páginas CMS (`Home`, `Invest`, `Nosotros`, `StaticPage`) evitando waterfalls y re-fetches duplicados.
+  - `Navbar` y `Footer` cachean menús en `localStorage` (`lb_nav_*`) y se refrescan automáticamente al invalidarse el caché.
+  - `ProjectCard` hace prefetch del chunk `ProyectoDetalle` y `/api/v1/proyectos/{slug}/content` en `hover`/`focus`; `ProyectoDetalle` renderiza `poster` inmediato en el hero y los listados muestran skeletons para evitar tirones de layout.
+  - `public/share.php` usa TTL corto (120s) y `Cache-Control: no-cache` para no servir HTML o metadatos OG vencidos.
+
+---
+
 ## AI Search Worker (`ai-search-tutorial/`)
 
 Cloudflare Worker de **búsqueda semántica** sobre el catálogo real de iLeben.
@@ -396,7 +420,13 @@ Base URL versionada: `/api/v1`. Descubrimiento: `GET /api/v1` (OpenAPI JSON con 
 | Método | Ruta | Uso |
 |---|---|---|
 | `GET` | `/api/v1` | Descubrimiento OpenAPI |
-| `GET` | `/api/v1/site-config` | Configuración del sitio (`SiteSetting::forFrontend`) |
+| `GET` | `/api/v1/cache-version` | Versión actual del caché API para sincronización del cliente React |
+| `GET` | `/api/v1/site-config` | Configuración del sitio (`SiteSetting::forFrontend`, incluye `cache_version`) |
+| `GET` | `/api/v1/pages/{slug}` | Contenido dinámico CMS de página (hero, secciones WYSIWYG, SEO, CSS/JS) |
+| `GET` | `/api/v1/menus` | Menús unificados de cabecera y footer |
+| `GET` | `/api/v1/proyectos/{slugOrId}/content` | Ficha editorial canónica de proyecto |
+| `GET` | `/api/v1/asesores` | Listado de asesores activos |
+| `GET` | `/api/v1/brokers/portal` | Portal de brokers (alianzas, eventos y galerías) |
 | `POST` | `/api/v1/contact-submissions` | Formulario de contacto |
 | `GET` | `/api/v1/payments/public-status/{id}?token={uuid}` | Estado público de pago |
 
@@ -525,7 +555,7 @@ if (user) return null
 
 ## Changelog
 
-Para el historial completo de versiones y cambios recientes (v0.1.0 hasta v0.9.x), consulta [**CHANGELOG.md**](CHANGELOG.md).
+Para el historial completo de versiones y cambios recientes (v0.1.0 hasta v0.27.0), consulta [**CHANGELOG.md**](CHANGELOG.md).
 
 All notable historical changes are documented below.
 Dates in `YYYY-MM-DD` format.
