@@ -79,7 +79,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
   )
 
   const heroSec = byKey.hero
-  const statsItems = Array.isArray(byKey.stats?.data?.items) ? byKey.stats.data.items : []
+  const statsSec = byKey.stats
+  const statsItems = Array.isArray(statsSec?.data?.items) ? statsSec.data.items : []
   const vpSec = byKey.value_prop
   const vpItems = Array.isArray(vpSec?.data?.items) ? vpSec.data.items : []
   const formSec = byKey.lead_form
@@ -104,6 +105,14 @@ function mergeInvestContent(apiPage, pageLoaded) {
       mobileBackgroundImage: resolveImg(apiPage?.hero?.mobile_image_url),
       videoUrl: resolveImg(apiPage?.hero?.video_url),
     },
+    statsSection: statsSec
+      ? {
+        eyebrow: statsSec.eyebrow || '',
+        title: statsSec.title || '',
+        subtitle: statsSec.subtitle || '',
+        contentHtml: cleanHtml(statsSec.content),
+      }
+      : null,
     stats: statsItems,
     valueProp: vpSec
       ? {
@@ -438,20 +447,57 @@ export default function Invest() {
         </HeroShell>
 
         {/* ======================= STATS STRIP ======================= */}
-        {data.stats.length > 0 && (
+        {(data.stats.length > 0 ||
+          data.statsSection?.eyebrow ||
+          data.statsSection?.title ||
+          data.statsSection?.subtitle ||
+          data.statsSection?.contentHtml) && (
           <section className="py-5 bg-white">
             <div className="container">
-              <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 text-center align-items-start">
-                {data.stats.map((stat, i) => (
-                  <div key={i} className="col">
-                    <ScrollAnim animation="fade-up" delay={0.06 * i}>
-                      {stat.eyebrow && <p className="lb-invest-eyebrow mb-2">{stat.eyebrow}</p>}
-                      {stat.title && <p className="h3 fw-bold text-dark lh-sm mb-1">{stat.title}</p>}
-                      {stat.footnote && <p className="small text-secondary mb-0">{stat.footnote}</p>}
-                    </ScrollAnim>
-                  </div>
-                ))}
-              </div>
+              {(data.statsSection?.eyebrow ||
+                data.statsSection?.title ||
+                data.statsSection?.subtitle ||
+                data.statsSection?.contentHtml) && (
+                <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5">
+                  {data.statsSection.eyebrow && (
+                    <p className="lb-invest-eyebrow mb-2">{data.statsSection.eyebrow}</p>
+                  )}
+                  {data.statsSection.title && (
+                    <h2 className="h2 fw-bold text-dark mb-2">{data.statsSection.title}</h2>
+                  )}
+                  {data.statsSection.subtitle && (
+                    <p className="text-secondary mb-0">{data.statsSection.subtitle}</p>
+                  )}
+                  {data.statsSection.contentHtml && (
+                    <div
+                      className="text-secondary mt-2"
+                      dangerouslySetInnerHTML={{ __html: data.statsSection.contentHtml }}
+                    />
+                  )}
+                </ScrollAnim>
+              )}
+              {data.stats.length > 0 && (
+                <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 text-center align-items-start">
+                  {data.stats.map((stat, i) => {
+                    const descHtml = cleanHtml(stat.description)
+                    return (
+                      <div key={i} className="col">
+                        <ScrollAnim animation="fade-up" delay={0.06 * i}>
+                          {stat.eyebrow && <p className="lb-invest-eyebrow mb-2">{stat.eyebrow}</p>}
+                          {stat.title && <p className="h3 fw-bold text-dark lh-sm mb-2">{stat.title}</p>}
+                          {descHtml && (
+                            <div
+                              className="text-dark mb-2"
+                              dangerouslySetInnerHTML={{ __html: descHtml }}
+                            />
+                          )}
+                          {stat.footnote && <p className="small text-secondary mb-0">{stat.footnote}</p>}
+                        </ScrollAnim>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           </section>
         )}

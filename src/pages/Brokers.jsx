@@ -33,6 +33,11 @@ const benefitIcons = {
   gift: PartyPopperIcon,
 }
 
+const cleanHtml = (html) => {
+  if (!html || typeof html !== 'string') return null
+  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() ? html : null
+}
+
 export default function Brokers() {
   useGsapAnimations()
   const { page: apiPage } = usePageState('brokers')
@@ -303,10 +308,11 @@ export default function Brokers() {
                     <ScrollAnim animation="fade-up" delay={0.15} stagger={0.08} className="d-flex flex-column gap-3 mt-4">
                       {benefitsSec.data.items.map((item, i) => {
                         const Icon = benefitIcons[item.footnote || item.icon] || AwardIcon
+                        const descHtml = cleanHtml(item.description)
                         return (
                           <div
                             key={i}
-                            className="d-flex align-items-center gap-3"
+                            className={`d-flex ${descHtml ? 'align-items-start' : 'align-items-center'} gap-3`}
                             onMouseEnter={() => benefitRefs.current[i]?.startAnimation()}
                             onMouseLeave={() => benefitRefs.current[i]?.stopAnimation()}
                           >
@@ -316,7 +322,17 @@ export default function Brokers() {
                             >
                               <Icon size={16} ref={(el) => { benefitRefs.current[i] = el }} />
                             </span>
-                            <span className="text-dark fw-medium">{item.title || item.text}</span>
+                            <div>
+                              {(item.title || item.text) && (
+                                <span className="text-dark fw-medium d-block">{item.title || item.text}</span>
+                              )}
+                              {descHtml && (
+                                <div
+                                  className="small text-secondary mt-1"
+                                  dangerouslySetInnerHTML={{ __html: descHtml }}
+                                />
+                              )}
+                            </div>
                           </div>
                         )
                       })}
