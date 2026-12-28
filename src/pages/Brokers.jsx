@@ -130,23 +130,28 @@ export default function Brokers() {
     return { eventTabs: tabs, eventGalleries: galleriesMap }
   }, [portalData])
 
-  // const kamManager = useMemo(() => {
-  //   const b = portalData?.broker
-  //   if (!b) return null
-  //   const cleanPhone = String(b.phone || '').replace(/\D/g, '')
-  //   return {
-  //     name: b.name,
-  //     role: 'Key Account Manager Brokers',
-  //     email: b.email || '',
-  //     whatsappUrl: cleanPhone ? `https://wa.me/${cleanPhone}` : '',
-  //   }
-  // }, [portalData])
-  const kamManager = {
-    name: 'José Gonzales',
-    role: 'Jefe kam Venta Externa',
-    email: 'jgonzalez@ileben.cl',
-    whatsappUrl: 'https://wa.me/56939113307',
-  }
+  const kamItems = useMemo(() => {
+    const raw = Array.isArray(kamSec?.data?.items) ? kamSec.data.items : []
+    return raw.map((item) => {
+      const plainDesc = String(item?.description || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+      const emailMatch = plainDesc.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)
+      const url = String(item?.url || '').trim()
+      const isMailto = url.toLowerCase().startsWith('mailto:')
+      const email = isMailto ? url.slice(7).trim() : (emailMatch ? emailMatch[0] : '')
+      const contactUrl = !isMailto && url ? url : ''
+      const isWhatsapp = /wa\.me|whatsapp/i.test(contactUrl)
+      const extraHtml = emailMatch && plainDesc === emailMatch[0] ? null : cleanHtml(item?.description)
+      return {
+        eyebrow: item?.eyebrow || '',
+        name: item?.title || '',
+        role: item?.footnote || '',
+        email,
+        contactUrl,
+        isWhatsapp,
+        extraHtml,
+      }
+    }).filter((k) => k.name || k.role || k.email || k.contactUrl || k.extraHtml)
+  }, [kamSec])
 
   useEffect(() => {
     if (eventTabs.length > 0 && !eventTabs.some((t) => t.id === activeEventTab)) {
@@ -471,46 +476,59 @@ export default function Brokers() {
                   </div>
                 )}
 
-                {kamSec.content && (
+                {(kamSec.content || kamItems.length > 0) && (
                   <div className="card border-0 bg-light rounded-4 p-4 p-md-4 shadow-sm w-100 text-start" style={{ maxWidth: '840px' }}>
                     <div className="row align-items-center g-3">
-                      <div className="col-lg-7">
-                        {kamSec.eyebrow && (
-                          <div className="d-flex align-items-center gap-2 mb-2">
-                            <span className="badge text-bg-danger text-uppercase px-2 py-1">{kamSec.eyebrow}</span>
-                            {kamSec.subtitle && <span className="text-muted small fw-semibold">{kamSec.subtitle}</span>}
-                          </div>
-                        )}
-                        <div className="text-secondary mb-0 small lh-base" dangerouslySetInnerHTML={{ __html: kamSec.content }} />
-                      </div>
-                      {kamManager && (
-                        <div className="col-lg-5 ps-lg-4">
-                          <div className="d-flex flex-column">
-                            <span className="text-muted small text-uppercase fw-bold" style={{ fontSize: '0.75rem' }}>KAM a cargo</span>
-                            <span className="fw-bold text-dark fs-6">{kamManager.name}</span>
-                            <span className="text-muted small mb-2">{kamManager.role}</span>
-                            <div className="d-flex flex-wrap gap-2">
-                              {kamManager.whatsappUrl && (
-                                <a
-                                  href={kamManager.whatsappUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-3"
-                                >
-                                  <Phone size={13} />
-                                  <span>WhatsApp</span>
-                                </a>
-                              )}
-                              {kamManager.email && (
-                                <a
-                                  href={`mailto:${kamManager.email}`}
-                                  className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 rounded-pill px-3"
-                                >
-                                  <Mail size={13} />
-                                  <span>Email</span>
-                                </a>
-                              )}
+                      {kamSec.content && (
+                        <div className={kamItems.length > 0 ? 'col-lg-7' : 'col-12'}>
+                          {(kamSec.eyebrow || kamSec.subtitle) && (
+                            <div className="d-flex align-items-center gap-2 mb-2">
+                              {kamSec.eyebrow && <span className="badge text-bg-danger text-uppercase px-2 py-1">{kamSec.eyebrow}</span>}
+                              {kamSec.subtitle && <span className="text-muted small fw-semibold">{kamSec.subtitle}</span>}
                             </div>
+                          )}
+                          <div className="text-secondary mb-0 small lh-base" dangerouslySetInnerHTML={{ __html: kamSec.content }} />
+                        </div>
+                      )}
+                      {kamItems.length > 0 && (
+                        <div className={kamSec.content ? 'col-lg-5 ps-lg-4' : 'col-12'}>
+                          <div className="d-flex flex-column gap-3">
+                            {kamItems.map((kam, idx) => (
+                              <div key={idx} className="d-flex flex-column">
+                                {kam.eyebrow && (
+                                  <span className="text-muted small text-uppercase fw-bold" style={{ fontSize: '0.75rem' }}>{kam.eyebrow}</span>
+                                )}
+                                {kam.name && <span className="fw-bold text-dark fs-6">{kam.name}</span>}
+                                {kam.role && <span className="text-muted small mb-2">{kam.role}</span>}
+                                {kam.extraHtml && (
+                                  <div className="text-secondary small mb-2" dangerouslySetInnerHTML={{ __html: kam.extraHtml }} />
+                                )}
+                                {(kam.contactUrl || kam.email) && (
+                                  <div className="d-flex flex-wrap gap-2">
+                                    {kam.contactUrl && (
+                                      <a
+                                        href={kam.contactUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-3"
+                                      >
+                                        <Phone size={13} />
+                                        <span>{kam.isWhatsapp ? 'WhatsApp' : 'Contactar'}</span>
+                                      </a>
+                                    )}
+                                    {kam.email && (
+                                      <a
+                                        href={`mailto:${kam.email}`}
+                                        className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 rounded-pill px-3"
+                                      >
+                                        <Mail size={13} />
+                                        <span>Email</span>
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
                           </div>
                         </div>
                       )}
