@@ -8,14 +8,16 @@ const cleanHtml = (html) => {
   return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() ? html : null
 }
 
+const normalizeModalKey = (key) => String(key || '').trim().replace(/^#+/, '')
+
 const getAnchorModalKey = (anchor) => {
   const rawHref = anchor?.getAttribute('href') || ''
   if (!rawHref.includes('#')) return ''
-  if (rawHref.startsWith('#')) return decodeURIComponent(rawHref.slice(1)).trim()
+  if (rawHref.startsWith('#')) return normalizeModalKey(decodeURIComponent(rawHref.slice(1)))
   try {
     const url = new URL(rawHref, window.location.origin)
     if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.hash) {
-      return decodeURIComponent(url.hash.slice(1)).trim()
+      return normalizeModalKey(decodeURIComponent(url.hash.slice(1)))
     }
   } catch {
     return ''
@@ -31,7 +33,7 @@ export default function CmsSectionModals() {
     const onModalsChange = (e) => {
       const next = Array.isArray(e?.detail) ? e.detail : getActivePageModals()
       setModals(next)
-      setOpenKey((curr) => (curr && next.some((m) => m.key === curr) ? curr : null))
+      setOpenKey((curr) => (curr && next.some((m) => normalizeModalKey(m.key) === curr) ? curr : null))
     }
     window.addEventListener(PAGE_MODALS_EVENT, onModalsChange)
     return () => window.removeEventListener(PAGE_MODALS_EVENT, onModalsChange)
@@ -39,10 +41,10 @@ export default function CmsSectionModals() {
 
   useEffect(() => {
     if (!modals.length) return undefined
-    const keys = new Set(modals.map((m) => m.key))
+    const keys = new Set(modals.map((m) => normalizeModalKey(m.key)).filter(Boolean))
 
     const openFromHash = () => {
-      const hashKey = decodeURIComponent((window.location.hash || '').replace(/^#/, '')).trim()
+      const hashKey = normalizeModalKey(decodeURIComponent(window.location.hash || ''))
       if (hashKey && keys.has(hashKey)) {
         setOpenKey(hashKey)
       }
@@ -71,6 +73,8 @@ export default function CmsSectionModals() {
   return (
     <>
       {modals.map((section) => {
+        const modalKey = normalizeModalKey(section.key)
+        if (!modalKey) return null
         const contentHtml = cleanHtml(section.content)
         const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
         const items = Array.isArray(section.data?.items) ? section.data.items : []
@@ -78,16 +82,16 @@ export default function CmsSectionModals() {
         const ctaHref = section.data?.cta_href || ''
         const secondaryCtaText = section.data?.secondary_cta_text || ''
         const secondaryCtaHref = section.data?.secondary_cta_href || ''
-        const titleId = `${section.key}-title`
+        const titleId = `${modalKey}-title`
 
         return (
           <BsModal
-            key={section.key}
-            id={section.key}
-            show={openKey === section.key}
-            onHide={() => setOpenKey((curr) => (curr === section.key ? null : curr))}
+            key={modalKey}
+            id={modalKey}
+            show={openKey === modalKey}
+            onHide={() => setOpenKey((curr) => (curr === modalKey ? null : curr))}
             labelledBy={section.title ? titleId : undefined}
-            ariaLabel={!section.title ? section.key : undefined}
+            ariaLabel={!section.title ? modalKey : undefined}
             dialogClassName="modal-dialog-centered modal-lg modal-dialog-scrollable"
             contentClassName="border-0 rounded-4 shadow-lg"
           >
@@ -178,7 +182,7 @@ export default function CmsSectionModals() {
                     target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
                     rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => {
-                      if (secondaryCtaHref.startsWith('#') && secondaryCtaHref !== `#${section.key}`) {
+                      if (secondaryCtaHref.startsWith('#') && secondaryCtaHref !== `#${modalKey}`) {
                         setOpenKey(null)
                       }
                     }}
@@ -193,7 +197,7 @@ export default function CmsSectionModals() {
                     target={ctaHref.startsWith('http') ? '_blank' : undefined}
                     rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => {
-                      if (ctaHref.startsWith('#') && ctaHref !== `#${section.key}`) {
+                      if (ctaHref.startsWith('#') && ctaHref !== `#${modalKey}`) {
                         setOpenKey(null)
                       }
                     }}
