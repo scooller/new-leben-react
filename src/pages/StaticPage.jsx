@@ -34,7 +34,7 @@ export default function StaticPage({ slug: propSlug }) {
   const heroMobileImage = apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined
   const heroVideo = apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined
   const activeSections = Array.isArray(apiPage?.sections)
-    ? apiPage.sections.filter((s) => s.is_active !== false)
+    ? apiPage.sections.filter((s) => s.is_active !== false && s.type !== 'modal')
     : []
 
   return (

@@ -1,0 +1,211 @@
+import { useEffect, useState } from 'react'
+import BsModal from './BsModal.jsx'
+import { getActivePageModals, PAGE_MODALS_EVENT } from '../../hooks/usePageAssets.js'
+import { resolveApiUrl } from '../../lib/apiFetch.js'
+
+const cleanHtml = (html) => {
+  if (!html || typeof html !== 'string') return null
+  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() ? html : null
+}
+
+const getAnchorModalKey = (anchor) => {
+  const rawHref = anchor?.getAttribute('href') || ''
+  if (!rawHref.includes('#')) return ''
+  if (rawHref.startsWith('#')) return decodeURIComponent(rawHref.slice(1)).trim()
+  try {
+    const url = new URL(rawHref, window.location.origin)
+    if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.hash) {
+      return decodeURIComponent(url.hash.slice(1)).trim()
+    }
+  } catch {
+    return ''
+  }
+  return ''
+}
+
+export default function CmsSectionModals() {
+  const [modals, setModals] = useState(() => getActivePageModals())
+  const [openKey, setOpenKey] = useState(null)
+
+  useEffect(() => {
+    const onModalsChange = (e) => {
+      const next = Array.isArray(e?.detail) ? e.detail : getActivePageModals()
+      setModals(next)
+      setOpenKey((curr) => (curr && next.some((m) => m.key === curr) ? curr : null))
+    }
+    window.addEventListener(PAGE_MODALS_EVENT, onModalsChange)
+    return () => window.removeEventListener(PAGE_MODALS_EVENT, onModalsChange)
+  }, [])
+
+  useEffect(() => {
+    if (!modals.length) return undefined
+    const keys = new Set(modals.map((m) => m.key))
+
+    const openFromHash = () => {
+      const hashKey = decodeURIComponent((window.location.hash || '').replace(/^#/, '')).trim()
+      if (hashKey && keys.has(hashKey)) {
+        setOpenKey(hashKey)
+      }
+    }
+
+    const onClick = (e) => {
+      const anchor = e.target.closest?.('a[href*="#"]')
+      if (!anchor) return
+      const key = getAnchorModalKey(anchor)
+      if (!key || !keys.has(key)) return
+      e.preventDefault()
+      setOpenKey(key)
+    }
+
+    openFromHash()
+    document.addEventListener('click', onClick)
+    window.addEventListener('hashchange', openFromHash)
+    return () => {
+      document.removeEventListener('click', onClick)
+      window.removeEventListener('hashchange', openFromHash)
+    }
+  }, [modals])
+
+  if (!modals.length) return null
+
+  return (
+    <>
+      {modals.map((section) => {
+        const contentHtml = cleanHtml(section.content)
+        const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
+        const items = Array.isArray(section.data?.items) ? section.data.items : []
+        const ctaText = section.data?.cta_text || ''
+        const ctaHref = section.data?.cta_href || ''
+        const secondaryCtaText = section.data?.secondary_cta_text || ''
+        const secondaryCtaHref = section.data?.secondary_cta_href || ''
+        const titleId = `${section.key}-title`
+
+        return (
+          <BsModal
+            key={section.key}
+            id={section.key}
+            show={openKey === section.key}
+            onHide={() => setOpenKey((curr) => (curr === section.key ? null : curr))}
+            labelledBy={section.title ? titleId : undefined}
+            ariaLabel={!section.title ? section.key : undefined}
+            dialogClassName="modal-dialog-centered modal-lg modal-dialog-scrollable"
+            contentClassName="border-0 rounded-4 shadow-lg"
+          >
+            <div className="modal-header border-0 pb-0 px-4 pt-4">
+              <div>
+                {section.eyebrow && (
+                  <p className="text-danger text-uppercase fw-bold small mb-1">{section.eyebrow}</p>
+                )}
+                {section.title && (
+                  <h2 id={titleId} className="modal-title h4 fw-bold text-dark mb-0">
+                    {section.title}
+                  </h2>
+                )}
+                {section.subtitle && <p className="text-secondary small mb-0 mt-1">{section.subtitle}</p>}
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Cerrar"
+              />
+            </div>
+
+            <div className="modal-body px-4 py-4">
+              {imageUrl && (
+                <div className="mb-3 rounded-3 overflow-hidden">
+                  <img src={imageUrl} alt={section.title || ''} className="img-fluid w-100 d-block" />
+                </div>
+              )}
+
+              {contentHtml && (
+                <div
+                  className="text-secondary lb-wysiwyg-content mb-3"
+                  dangerouslySetInnerHTML={{ __html: contentHtml }}
+                />
+              )}
+
+              {items.length > 0 && (
+                <div className="row g-3">
+                  {items.map((item, idx) => {
+                    const itemDesc = cleanHtml(item.description)
+                    const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
+                    return (
+                      <div key={idx} className={items.length === 1 ? 'col-12' : 'col-12 col-md-6'}>
+                        <div className="p-3 bg-light rounded-3 h-100">
+                          {itemImg && (
+                            <img
+                              src={itemImg}
+                              alt={item.title || ''}
+                              className="img-fluid rounded-2 mb-2 w-100 object-fit-cover"
+                            />
+                          )}
+                          {item.eyebrow && (
+                            <p className="text-danger text-uppercase fw-semibold small mb-1">{item.eyebrow}</p>
+                          )}
+                          {item.title && <h3 className="h6 fw-bold text-dark mb-1">{item.title}</h3>}
+                          {itemDesc && (
+                            <div
+                              className="small text-secondary mb-1"
+                              dangerouslySetInnerHTML={{ __html: itemDesc }}
+                            />
+                          )}
+                          {item.footnote && <p className="small text-muted mb-0">{item.footnote}</p>}
+                          {item.url && (
+                            <a
+                              href={item.url}
+                              className="btn btn-sm btn-outline-danger mt-2"
+                              target={item.url.startsWith('http') ? '_blank' : undefined}
+                              rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                            >
+                              Ver más
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            {(ctaText || secondaryCtaText) && (
+              <div className="modal-footer border-0 pt-0 px-4 pb-4 gap-2">
+                {secondaryCtaText && (
+                  <a
+                    href={secondaryCtaHref || '#'}
+                    className="btn btn-outline-secondary rounded-3"
+                    target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
+                    rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    onClick={() => {
+                      if (secondaryCtaHref.startsWith('#') && secondaryCtaHref !== `#${section.key}`) {
+                        setOpenKey(null)
+                      }
+                    }}
+                  >
+                    {secondaryCtaText}
+                  </a>
+                )}
+                {ctaText && (
+                  <a
+                    href={ctaHref || '#'}
+                    className="btn btn-danger fw-semibold rounded-3"
+                    target={ctaHref.startsWith('http') ? '_blank' : undefined}
+                    rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    onClick={() => {
+                      if (ctaHref.startsWith('#') && ctaHref !== `#${section.key}`) {
+                        setOpenKey(null)
+                      }
+                    }}
+                  >
+                    {ctaText}
+                  </a>
+                )}
+              </div>
+            )}
+          </BsModal>
+        )
+      })}
+    </>
+  )
+}

@@ -19,6 +19,7 @@ import PageLoader from './components/PageLoader.jsx'
 import CookieConsentModal from './components/cookies/CookieConsentModal.jsx'
 import CookieSettingsTrigger from './components/cookies/CookieSettingsTrigger.jsx'
 import AnnouncementModal from './components/announcement/AnnouncementModal.jsx'
+import CmsSectionModals from './components/common/CmsSectionModals.jsx'
 import TerrainErosionCarve from './components/TerrainErosionCarve.jsx'
 
 // Home sections
@@ -208,7 +209,9 @@ export default function App() {
     const tryScrollToAnchor = () => {
       const el = document.getElementById(id)
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        if (!el.classList.contains('modal')) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
       } else if (attempts < 8) {
         attempts++
         timer = setTimeout(tryScrollToAnchor, 100)
@@ -266,6 +269,7 @@ export default function App() {
       <CookieConsentModal />
       <CookieSettingsTrigger />
       <AnnouncementModal />
+      <CmsSectionModals />
       {isDev && (
         <button
           type="button"

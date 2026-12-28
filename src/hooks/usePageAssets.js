@@ -9,6 +9,20 @@ import { useEffect, useState } from 'react'
 import { apiFetch, CACHE_INVALIDATED_EVENT, waitForCacheVersion } from '../lib/apiFetch.js'
 
 const PAGE_CACHE_PREFIX = 'lb_page_cache:'
+export const PAGE_MODALS_EVENT = 'leben:page-modals'
+
+let activePageModals = []
+
+export function getActivePageModals() {
+  return activePageModals
+}
+
+function publishPageModals(modals) {
+  activePageModals = modals
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(PAGE_MODALS_EVENT, { detail: modals }))
+  }
+}
 
 export function readCachedPage(slug) {
   if (!slug || typeof window === 'undefined') return null
@@ -123,6 +137,14 @@ export function usePageState(pageOrSlug) {
 
   const page = isSlug ? fetchedPage : pageOrSlug
   useInjectPageAssets(page, isSlug ? cleanSlug : 'page')
+
+  useEffect(() => {
+    const modals = Array.isArray(page?.sections)
+      ? page.sections.filter((s) => s?.type === 'modal' && s.is_active !== false && s.key)
+      : []
+    publishPageModals(modals)
+    return () => publishPageModals([])
+  }, [page])
 
   return { page, loading: isSlug ? loading : false }
 }
