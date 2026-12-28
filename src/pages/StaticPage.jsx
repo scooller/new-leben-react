@@ -8,6 +8,7 @@ import { useSeo } from '../hooks/useSeo.js'
 import { usePageState } from '../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../lib/apiFetch.js'
 import HeroShell from '../components/sections/HeroShell.jsx'
+import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 
 export default function StaticPage({ slug: propSlug }) {
   const { slug: routeSlug } = useParams()
@@ -33,9 +34,7 @@ export default function StaticPage({ slug: propSlug }) {
   const heroImage = apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : undefined
   const heroMobileImage = apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined
   const heroVideo = apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined
-  const activeSections = Array.isArray(apiPage?.sections)
-    ? apiPage.sections.filter((s) => s.is_active !== false && s.type !== 'modal')
-    : []
+  const orderedSections = getOrderedSections(apiPage)
 
   return (
     <>
@@ -70,64 +69,20 @@ export default function StaticPage({ slug: propSlug }) {
         </HeroShell>
 
         {/* Main Content */}
-        <section className="container py-3 py-md-5 my-2 my-md-3">
-          <div className="row justify-content-center">
-            <div className="col-lg-10">
-              {activeSections.length > 0 && (
-                <div className="mb-3 mb-md-5">
-                  {activeSections.map((sec) => {
-                    const ctaText = sec?.data?.cta_text || sec?.data?.button_label || ''
-                    const ctaHref = sec?.data?.cta_href || sec?.data?.button_url || ''
-                    const items = Array.isArray(sec?.data?.items) ? sec.data.items : []
-                    const hasAny = Boolean(sec.title || sec.subtitle || sec.content || ctaText || items.length > 0)
-                    if (!hasAny) return null
-                    return (
-                      <div key={sec.key} className="mb-4">
-                        {sec.title && <h2 className="h4 fw-bold text-dark mb-2">{sec.title}</h2>}
-                        {sec.subtitle && <p className="text-muted mb-3">{sec.subtitle}</p>}
-                        {sec.content && (
-                          <div className="fs-6 lh-base text-secondary mb-3 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: sec.content }} />
-                        )}
-                        {items.length > 0 && (
-                          <div className="row g-3 mb-3">
-                            {items.map((item, idx) => (
-                              <div key={idx} className="col-12">
-                                <div className="p-3 bg-white border rounded-3 shadow-sm">
-                                  {item.title && <h3 className="h6 fw-bold text-dark mb-1">{item.title}</h3>}
-                                  {item.description && (
-                                    <div className="small text-secondary mb-0" dangerouslySetInnerHTML={{ __html: item.description }} />
-                                  )}
-                                  {item.footnote && <small className="text-muted d-block mt-1">{item.footnote}</small>}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {ctaText && ctaHref && (
-                          <a
-                            href={ctaHref}
-                            target={/^https?:\/\//i.test(ctaHref) ? '_blank' : undefined}
-                            rel={/^https?:\/\//i.test(ctaHref) ? 'noopener noreferrer' : undefined}
-                            className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm"
-                          >
-                            {ctaText}
-                          </a>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
+        {orderedSections.map((sec) => (
+          <CmsSectionRenderer key={sec.key} section={sec} />
+        ))}
 
-              {/* Formulario Trabaja con Nosotros */}
-              {resolvedSlug === 'trabaja-en-leben' && (
-                <div className="mt-5 pt-3">
-                  <TrabajaForm />
-                </div>
-              )}
+        {/* Formulario Trabaja con Nosotros */}
+        {resolvedSlug === 'trabaja-en-leben' && (
+          <section className="container pb-5">
+            <div className="row justify-content-center">
+              <div className="col-lg-10">
+                <TrabajaForm />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
       <Footer />
     </>

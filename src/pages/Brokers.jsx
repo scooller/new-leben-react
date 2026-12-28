@@ -10,6 +10,7 @@ import Footer from '../components/layout/Footer.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import SplitTitle from '../components/SplitTitle.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
+import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 
 // Icons
 import { Check, Mail, ChevronRight, ChevronLeft, Phone } from 'lucide-react'
@@ -45,6 +46,7 @@ export default function Brokers() {
     const list = Array.isArray(apiPage?.sections) ? apiPage.sections : []
     return Object.fromEntries(list.filter((s) => s.is_active !== false).map((s) => [s.key, s]))
   }, [apiPage])
+  const orderedSections = useMemo(() => getOrderedSections(apiPage), [apiPage])
   const heroSec = sectionsByKey.hero
   const benefitsSec = sectionsByKey.benefits
   const tiersSec = sectionsByKey.tiers
@@ -284,9 +286,11 @@ export default function Brokers() {
           )}
         </HeroShell>
 
-        {/* ======================= BENEFITS ======================= */}
-        {benefitsSec && (
-          <section className="py-4 py-md-5 bg-white" id="beneficios">
+        {orderedSections.map((sec) => {
+          if (sec.key === 'benefits') {
+            if (!benefitsSec) return null
+            return (
+          <section key={sec.key} className="py-4 py-md-5 bg-white" id="beneficios">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
                 {benefitsSec.data?.image_url && (
@@ -342,10 +346,12 @@ export default function Brokers() {
               </div>
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= TIERS TABLE ======================= */}
-        <section className="lb-brokers-tiers" id="categorias">
+          if (sec.key === 'tiers') {
+            return (
+        <section key={sec.key} className="lb-brokers-tiers" id="categorias">
           <div className="container">
             {(tiersSec?.eyebrow || tiersSec?.title) && (
               <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center">
@@ -449,10 +455,13 @@ export default function Brokers() {
             </div>
           </div>
         </section>
+            )
+          }
 
-        {/* ======================= KAM INFO BAR ======================= */}
-        {kamSec && (
-          <section className="py-4 py-md-5 bg-white" id="kam">
+          if (sec.key === 'kam') {
+            if (!kamSec) return null
+            return (
+          <section key={sec.key} className="py-4 py-md-5 bg-white" id="kam">
             <div className="container">
               <ScrollAnim animation="fade-up" className="d-flex flex-column align-items-center gap-4 text-center">
                 {kamSec.title && (
@@ -511,10 +520,12 @@ export default function Brokers() {
               </ScrollAnim>
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= REGISTRATION ======================= */}
-        <section className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
+          if (sec.key === 'registration') {
+            return (
+        <section key={sec.key} className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
           <div className="lb-brokers-registration__bg" aria-hidden>
             {regSec?.data?.image_url && <img src={resolveApiUrl(regSec.data.image_url)} alt="" />}
             <div className="lb-brokers-registration__overlay" />
@@ -600,10 +611,13 @@ export default function Brokers() {
             </ScrollAnim>
           </div>
         </section>
+            )
+          }
 
-        {/* ======================= EVENTS ======================= */}
-        {eventTabs.length > 0 && (
-          <section className="py-4 py-md-5 bg-white" id="eventos">
+          if (sec.key === 'events') {
+            if (eventTabs.length === 0) return null
+            return (
+          <section key={sec.key} className="py-4 py-md-5 bg-white" id="eventos">
             <div className="container py-lg-4">
               {(eventsSec?.eyebrow || eventsSec?.title) && (
                 <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
@@ -697,11 +711,12 @@ export default function Brokers() {
               </div>
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= ALLIANCES ======================= */}
-        {alliancesLogos.length > 0 ? (
-          <section className="py-4 py-md-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
+          if (sec.key === 'alliances') {
+            return alliancesLogos.length > 0 ? (
+          <section key={sec.key} className="py-4 py-md-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
             {alliancesSec?.title && (
               <div className="container py-lg-3">
                 <ScrollAnim animation="fade-up" className="text-center mb-4">
@@ -727,10 +742,14 @@ export default function Brokers() {
             </div>
           </section>
         ) : portalError ? (
-          <section className="py-4 border-top bg-white">
+          <section key={sec.key} className="py-4 border-top bg-white">
             <div className="container text-center text-muted small">Sin información de eventos o alianzas disponible.</div>
           </section>
-        ) : null}
+        ) : null
+          }
+
+          return <CmsSectionRenderer key={sec.key} section={sec} />
+        })}
       </main>
       <Footer />
     </>

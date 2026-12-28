@@ -4,6 +4,7 @@ import { Building2, LayoutGrid, Users, MapPin, Mail, Clock, ChevronLeft, Chevron
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
+import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 import SplitTitle from '../components/SplitTitle.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import CountUp from '../components/common/CountUp.jsx'
@@ -178,6 +179,8 @@ export default function Nosotros() {
     ogImage: apiPage?.seo?.og_image ? resolveApiUrl(apiPage.seo.og_image) : undefined,
   })
 
+  const orderedSections = useMemo(() => getOrderedSections(apiPage), [apiPage])
+
   return (
     <>
       <Navbar />
@@ -198,77 +201,83 @@ export default function Nosotros() {
           </div>
         </HeroShell>
 
-        {/* Historia + KPIs */}
-        {(historia?.title || historiaHtml || historiaImage || stats.length > 0) && (
-          <section className="container py-5 my-md-4">
-            {(historia?.title || historiaHtml || historiaImage) && (
-              <div className="row g-4 g-lg-5 align-items-center">
-                {(historia?.title || historiaHtml) && (
-                  <ScrollAnim as="div" className={historiaImage ? 'col-lg-6' : 'col-12'} animation="fade-right">
-                    {historia?.title && (
-                      <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
-                        dangerouslySetInnerHTML={{ __html: historia.title }} />
-                    )}
-                    {historiaHtml && (
-                      <div
-                        className="text-secondary lh-lg lb-nosotros-copy"
-                        dangerouslySetInnerHTML={{ __html: historiaHtml }}
-                      />
-                    )}
-                  </ScrollAnim>
-                )}
+        {orderedSections.map((sec) => {
+          if (sec.key === 'historia') {
+            if (!historia?.title && !historiaHtml && !historiaImage) return null
+            return (
+              <section key={sec.key} id="historia" className="container py-5 my-md-4">
+                <div className="row g-4 g-lg-5 align-items-center">
+                  {(historia?.title || historiaHtml) && (
+                    <ScrollAnim as="div" className={historiaImage ? 'col-lg-6' : 'col-12'} animation="fade-right">
+                      {historia?.title && (
+                        <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
+                          dangerouslySetInnerHTML={{ __html: historia.title }} />
+                      )}
+                      {historiaHtml && (
+                        <div
+                          className="text-secondary lh-lg lb-nosotros-copy"
+                          dangerouslySetInnerHTML={{ __html: historiaHtml }}
+                        />
+                      )}
+                    </ScrollAnim>
+                  )}
 
-                {historiaImage && (
-                  <ScrollAnim as="div" className="col-lg-6" animation="fade-left">
-                    <div className="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm bg-light">
-                      <img
-                        src={historiaImage}
-                        alt={historia?.title || ''}
-                        className="w-100 h-100 object-fit-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </ScrollAnim>
-                )}
-              </div>
-            )}
+                  {historiaImage && (
+                    <ScrollAnim as="div" className="col-lg-6" animation="fade-left">
+                      <div className="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm bg-light">
+                        <img
+                          src={historiaImage}
+                          alt={historia?.title || ''}
+                          className="w-100 h-100 object-fit-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                    </ScrollAnim>
+                  )}
+                </div>
+              </section>
+            )
+          }
 
-            {/* KPIs */}
-            {stats.length > 0 && (
-              <ScrollAnim as="div" className="row g-2 g-sm-4 mx-auto w-md-50 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
-                {stats.map((stat, idx) => {
-                  const footnoteKey = String(stat?.footnote || '').trim()
-                  const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
-                  const Icon = STAT_ICONS[footnoteKey] || Building2
-                  return (
-                    <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
-                      <div className="d-inline-flex flex-column flex-sm-row align-items-md-end align-items-center gap-1 gap-sm-3">
-                        {iconImg ? (
-                          <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
-                        ) : (
-                          <Icon size={45} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
-                        )}
-                        <div className="text-center text-sm-start">
-                          <div className="fs-3 fw-bold text-danger lh-1 mb-1">
-                            <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />
-                          </div>
-                          <div className="small text-uppercase text-dark fw-semibold lh-sm lb-nosotros-kpi__label">
-                            {stat?.title || stat?.label}
+          if (sec.key === 'stats') {
+            if (stats.length === 0) return null
+            return (
+              <section key={sec.key} id="stats" className="container py-4">
+                <ScrollAnim as="div" className="row g-2 g-sm-4 mx-auto w-md-50 justify-content-center align-items-stretch text-center pt-2" animation="fade-up">
+                  {stats.map((stat, idx) => {
+                    const footnoteKey = String(stat?.footnote || '').trim()
+                    const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
+                    const Icon = STAT_ICONS[footnoteKey] || Building2
+                    return (
+                      <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
+                        <div className="d-inline-flex flex-column flex-sm-row align-items-md-end align-items-center gap-1 gap-sm-3">
+                          {iconImg ? (
+                            <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
+                          ) : (
+                            <Icon size={45} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
+                          )}
+                          <div className="text-center text-sm-start">
+                            <div className="fs-3 fw-bold text-danger lh-1 mb-1">
+                              <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />
+                            </div>
+                            <div className="small text-uppercase text-dark fw-semibold lh-sm lb-nosotros-kpi__label">
+                              {stat?.title || stat?.label}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  )
-                })}
-              </ScrollAnim>
-            )}
-          </section>
-        )}
+                    )
+                  })}
+                </ScrollAnim>
+              </section>
+            )
+          }
 
-        {/* Nuestros proyectos — Timeline por año */}
-        {timelineGroups.length > 0 && (
-        <section className="container my-4 my-md-5">
+          if (sec.key === 'proyectos_entregados') {
+            if (timelineGroups.length === 0) return null
+            return (
+              <section key={sec.key} id="proyectos-entregados" className="container my-4 my-md-5">
           <div className="bg-light rounded-4 p-4 p-md-5 lb-shadow-down">
             {proyectosSection?.title && (
               <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
@@ -369,35 +378,40 @@ export default function Nosotros() {
             </div>
           </div>
         </section>
-        )}
+            )
+          }
 
-        {/* ¿Quiénes somos? */}
-        {(quienesSection?.title || quienesImage || quienesVideo) && (
-          <HeroShell
-            parallax
-            cacheKey="nosotros-quienes"
-            className="d-flex align-items-center justify-content-center bg-dark my-5"
-            style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
-            video={quienesVideo}
-            image={quienesImage}
-            overlayClassName="bg-black bg-opacity-25"
-            aria-label={quienesSection?.title || ''}
-          >
-            {quienesSection?.title && (
-              <div className="container position-relative z-1 text-center py-5">
-                <SplitTitle
-                  as="h2"
-                  className="display-6 fw-normal text-white mb-0"
-                  text={quienesSection.title}
-                />
-              </div>
-            )}
-          </HeroShell>
-        )}
+          if (sec.key === 'quienes_somos') {
+            if (!quienesSection?.title && !quienesImage && !quienesVideo) return null
+            return (
+              <HeroShell
+                key={sec.key}
+                parallax
+                cacheKey="nosotros-quienes"
+                className="d-flex align-items-center justify-content-center bg-dark my-5"
+                style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
+                video={quienesVideo}
+                image={quienesImage}
+                overlayClassName="bg-black bg-opacity-25"
+                aria-label={quienesSection?.title || ''}
+              >
+                {quienesSection?.title && (
+                  <div className="container position-relative z-1 text-center py-5">
+                    <SplitTitle
+                      as="h2"
+                      className="display-6 fw-normal text-white mb-0"
+                      text={quienesSection.title}
+                    />
+                  </div>
+                )}
+              </HeroShell>
+            )
+          }
 
-        {/* Ubicación y contacto */}
-        {contactoSection && (
-        <section className="container my-5 pb-4">
+          if (sec.key === 'contacto') {
+            if (!contactoSection) return null
+            return (
+              <section key={sec.key} id="contacto" className="container my-5 pb-4">
           <div className="bg-light p-4 p-md-5 lb-shadow-down">
             {contactoSection.title && (
               <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
@@ -458,7 +472,11 @@ export default function Nosotros() {
             </div>
           </div>
         </section>
-        )}
+            )
+          }
+
+          return <CmsSectionRenderer key={sec.key} section={sec} />
+        })}
       </main>
       <Footer />
     </>

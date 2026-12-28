@@ -29,6 +29,7 @@ import Testimonials from './components/sections/Testimonials.jsx'
 import CTASection from './components/sections/CTASection.jsx'
 import ProjectOfMonthSection from './components/sections/ProjectOfMonthSection.jsx'
 import ProjectContentSection from './components/sections/ProjectContentSection.jsx'
+import CmsSectionRenderer, { getOrderedSections } from './components/sections/CmsSectionRenderer.jsx'
 
 // Pages — lazy loaded
 const ProyectoDetalle = lazy(() => import('./pages/ProyectoDetalle.jsx'))
@@ -56,9 +57,7 @@ function Home() {
   const { page: homePage, loading: homeLoading } = usePageState('home')
   const isHomeWaiting = homeLoading && !homePage
   const orderedSections = homePage?.sections?.length
-    ? [...homePage.sections]
-      .filter((s) => HOME_SECTIONS[s.key] && s.is_active !== false)
-      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    ? getOrderedSections(homePage)
     : DEFAULT_HOME_ORDER.map((key) => ({ key }))
   useSeo({
     title: 'Departamentos y Proyectos en Venta en Chile',
@@ -124,7 +123,11 @@ function Home() {
         poster={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
       />
       {orderedSections.map((section) => (
-        <Fragment key={section.key}>{HOME_SECTIONS[section.key](section, { loading: isHomeWaiting })}</Fragment>
+        <Fragment key={section.key}>
+          {HOME_SECTIONS[section.key]
+            ? HOME_SECTIONS[section.key](section, { loading: isHomeWaiting })
+            : <CmsSectionRenderer section={section} />}
+        </Fragment>
       ))}
     </>
   )

@@ -12,6 +12,7 @@ import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import ProjectsCatalog from '../components/sections/ProjectsCatalog.jsx'
+import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
@@ -197,6 +198,7 @@ export default function Invest() {
   const [advisorsLoading, setAdvisorsLoading] = useState(false)
 
   const data = useMemo(() => mergeInvestContent(apiPage, pageLoaded), [apiPage, pageLoaded])
+  const orderedSections = useMemo(() => getOrderedSections(apiPage), [apiPage])
 
   useSeo({
     title: apiPage?.seo?.title || 'Inversión Inmobiliaria y Departamentos con Rentabilidad | Inmobiliaria Leben',
@@ -446,13 +448,17 @@ export default function Invest() {
           </div>
         </HeroShell>
 
-        {/* ======================= STATS STRIP ======================= */}
-        {(data.stats.length > 0 ||
-          data.statsSection?.eyebrow ||
-          data.statsSection?.title ||
-          data.statsSection?.subtitle ||
-          data.statsSection?.contentHtml) && (
-          <section className="py-5 bg-white">
+        {orderedSections.map((sec) => {
+          if (sec.key === 'stats') {
+            if (
+              data.stats.length === 0 &&
+              !data.statsSection?.eyebrow &&
+              !data.statsSection?.title &&
+              !data.statsSection?.subtitle &&
+              !data.statsSection?.contentHtml
+            ) return null
+            return (
+          <section key={sec.key} id="stats" className="py-5 bg-white">
             <div className="container">
               {(data.statsSection?.eyebrow ||
                 data.statsSection?.title ||
@@ -500,11 +506,13 @@ export default function Invest() {
               )}
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= VALUE PROP ======================= */}
-        {data.valueProp && (
-          <section className="py-4 py-md-5 bg-white" id="oportunidad">
+          if (sec.key === 'value_prop') {
+            if (!data.valueProp) return null
+            return (
+          <section key={sec.key} className="py-4 py-md-5 bg-white" id="oportunidad">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
                 <div className={data.valueProp.image ? 'col-lg-6' : 'col-12'}>
@@ -561,11 +569,13 @@ export default function Invest() {
               </div>
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= LEAD FORM (FULL-WIDTH DARK) ======================= */}
-        {data.leadForm && (
-        <section className="py-5 bg-dark text-white" id="formulario">
+          if (sec.key === 'lead_form') {
+            if (!data.leadForm) return null
+            return (
+        <section key={sec.key} className="py-5 bg-dark text-white" id="formulario">
           <div className="container py-lg-2">
             <ScrollAnim animation="fade-up">
               {(data.leadForm.title || data.leadForm.subtitle) && (
@@ -760,11 +770,13 @@ export default function Invest() {
             </ScrollAnim>
           </div>
         </section>
-        )}
+            )
+          }
 
-        {/* ======================= EXPERT ADVISORY ======================= */}
-        {data.advisory && (
-          <section className="py-5 bg-white">
+          if (sec.key === 'advisory') {
+            if (!data.advisory) return null
+            return (
+          <section key={sec.key} id="advisory" className="py-5 bg-white">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
                 {data.advisory.image && (
@@ -819,11 +831,13 @@ export default function Invest() {
               </div>
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= SMART SECTION (DARK CTA) ======================= */}
-        {data.smartBanner && (
-          <section className="text-white p-0 overflow-hidden" style={{ backgroundColor: '#141414' }}>
+          if (sec.key === 'smart_banner') {
+            if (!data.smartBanner) return null
+            return (
+          <section key={sec.key} id="smart-banner" className="text-white p-0 overflow-hidden" style={{ backgroundColor: '#141414' }}>
             <div className="container-fluid px-0">
               <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
                 {data.smartBanner.image && (
@@ -880,11 +894,13 @@ export default function Invest() {
               </ScrollAnim>
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= INVESTMENT PROCESS (3 STACKED CARDS) ======================= */}
-        {data.process && (
-          <section className="py-5" style={{ backgroundColor: '#faf9f6' }}>
+          if (sec.key === 'process') {
+            if (!data.process) return null
+            return (
+          <section key={sec.key} id="process" className="py-5" style={{ backgroundColor: '#faf9f6' }}>
             <div className="container py-lg-3">
               {(data.process.title || data.process.subtitle) && (
                 <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5">
@@ -939,16 +955,24 @@ export default function Invest() {
               )}
             </div>
           </section>
-        )}
+            )
+          }
 
-        {/* ======================= INVEST PROJECTS CATALOG ======================= */}
-        <ProjectsCatalog
-          id="proyectos-invest"
-          className="pt-5"
-          projects={investProjects}
-          loading={projectsLoading}
-          error={projectsError}
-        />
+          if (sec.key === 'proyectos_invest' || sec.key === 'proyectos-invest') {
+            return (
+              <ProjectsCatalog
+                key={sec.key}
+                id="proyectos-invest"
+                className="pt-5"
+                projects={investProjects}
+                loading={projectsLoading}
+                error={projectsError}
+              />
+            )
+          }
+
+          return <CmsSectionRenderer key={sec.key} section={sec} />
+        })}
       </main>
 
       {/* ======================= INVEST ADVISORS MODAL ======================= */}

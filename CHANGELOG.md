@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.0] - 2026-12-28
+
+### Added
+- `src/components/sections/CmsSectionRenderer.jsx`: renderer genérico Bootstrap 5.3 para cualquier sección agregada en Filament (`faq_accordion`, `cards_grid`, `features_list`, `banner_cta`, `custom`) + helper `getOrderedSections()`.
+
+### Changed
+- `src/App.jsx` (Home), `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`, `src/pages/Nosotros.jsx`, `src/pages/StaticPage.jsx`, `src/pages/CookiesPage.jsx`: todas las páginas CMS ahora respetan `sort_order` del Repeater de Filament (Hero fijo arriba) y renderizan nuevas secciones automáticamente. En `Invest`, el catálogo de proyectos se controla mediante la sección `proyectos_invest` (o `proyectos-invest`), manteniendo `id="proyectos-invest"` y ocultándose si no está activa en Filament.
+
 ## [0.30.0] - 2026-12-28
 
 ### Added
