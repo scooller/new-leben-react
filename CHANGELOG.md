@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.1] - 2026-12-28
+
+### Changed
+- `src/components/sections/CmsSectionRenderer.jsx`: rediseñado `FaqAccordion` a 2 columnas independientes sobre fondo claro (`bg-light`), tarjetas blancas redondeadas con sombra suave, numeración roja (`1.`, `2.`, ...) y chevron rojo con rotación al desplegar.
+
 ## [0.31.0] - 2026-12-28
 
 ### Added

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
 
@@ -46,14 +47,65 @@ function SectionCtas({ ctaText, ctaHref, secondaryCtaText, secondaryCtaHref, cen
 }
 
 function FaqAccordion({ section, items, contentHtml }) {
-  const [openIdx, setOpenIdx] = useState(0)
-  const accId = `acc-${section.key}`
+  const [openIdx, setOpenIdx] = useState(-1)
+  const mid = Math.ceil(items.length / 2)
+  const columns = items.length > 1
+    ? [
+      items.slice(0, mid).map((item, i) => ({ item, idx: i })),
+      items.slice(mid).map((item, i) => ({ item, idx: mid + i })),
+    ]
+    : [items.map((item, i) => ({ item, idx: i }))]
+
+  const renderItem = ({ item, idx }) => {
+    const isOpen = openIdx === idx
+    const answerHtml = cleanHtml(item.description)
+    const rawTitle = String(item.title || item.eyebrow || '').trim()
+    const match = rawTitle.match(/^(\d+\.)\s*(.*)$/)
+    const numLabel = match ? match[1] : `${idx + 1}.`
+    const titleText = match ? match[2] : rawTitle
+
+    return (
+      <div key={idx} className="bg-white rounded-4 shadow-sm overflow-hidden">
+        <h3 className="mb-0">
+          <button
+            type="button"
+            className="btn w-100 d-flex align-items-center justify-content-between gap-3 text-start px-4 py-3 border-0 shadow-none bg-transparent"
+            aria-expanded={isOpen}
+            onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+          >
+            <span className="fw-medium text-dark lh-sm">
+              <span className="text-danger fw-semibold me-1">{numLabel}</span>
+              {titleText}
+            </span>
+            <ChevronDown
+              size={20}
+              strokeWidth={2.25}
+              className="text-danger flex-shrink-0"
+              style={{
+                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.2s ease',
+              }}
+              aria-hidden="true"
+            />
+          </button>
+        </h3>
+        {isOpen && (answerHtml || item.footnote) && (
+          <div className="px-4 pb-4 pt-1 text-secondary small lh-lg">
+            {answerHtml && (
+              <div className="lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: answerHtml }} />
+            )}
+            {item.footnote && <p className="small text-muted mb-0 mt-2">{item.footnote}</p>}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
-    <section id={section.key} className="py-5 bg-white">
-      <div className="container">
+    <section id={section.key} className="py-5 bg-light">
+      <div className="container py-md-3">
         {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
-          <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '760px' }}>
+          <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '820px' }}>
             {section.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{section.eyebrow}</p>}
             {section.title && (
               <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: section.title }} />
@@ -66,33 +118,12 @@ function FaqAccordion({ section, items, contentHtml }) {
         )}
 
         {items.length > 0 && (
-          <div className="accordion mx-auto" id={accId} style={{ maxWidth: '860px' }}>
-            {items.map((item, idx) => {
-              const isOpen = openIdx === idx
-              const answerHtml = cleanHtml(item.description)
-              return (
-                <div key={idx} className="accordion-item border rounded-3 mb-2 overflow-hidden">
-                  <h3 className="accordion-header">
-                    <button
-                      type="button"
-                      className={`accordion-button fw-semibold ${isOpen ? '' : 'collapsed'}`}
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                    >
-                      {item.title || item.eyebrow}
-                    </button>
-                  </h3>
-                  <div className={`accordion-collapse collapse ${isOpen ? 'show' : ''}`}>
-                    <div className="accordion-body text-secondary">
-                      {answerHtml && (
-                        <div className="lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: answerHtml }} />
-                      )}
-                      {item.footnote && <p className="small text-muted mb-0 mt-2">{item.footnote}</p>}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
+          <div className="row g-3 g-lg-4 align-items-start">
+            {columns.map((col, colIdx) => (
+              <div key={colIdx} className={columns.length > 1 ? 'col-12 col-lg-6 d-flex flex-column gap-3' : 'col-12 d-flex flex-column gap-3'}>
+                {col.map(renderItem)}
+              </div>
+            ))}
           </div>
         )}
 
