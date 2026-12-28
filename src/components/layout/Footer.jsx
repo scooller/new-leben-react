@@ -123,7 +123,7 @@ export default function Footer() {
                 setApiCorporate(corp)
               }
             })
-            .catch(() => {})
+            .catch(() => { })
           apiFetch('/api/v1/menus/footer_legal')
             .then(({ data: d, error: e }) => {
               if (!e && Array.isArray(d?.items) && d.items.length > 0 && isMounted) {
@@ -132,9 +132,9 @@ export default function Footer() {
                 setApiLegal(leg)
               }
             })
-            .catch(() => {})
+            .catch(() => { })
         })
-        .catch(() => {})
+        .catch(() => { })
     }
 
     fetchFooter()
@@ -162,7 +162,7 @@ export default function Footer() {
           {/* Col 1: Logo + badges */}
           <div className="col-12 col-md-3 d-flex flex-column gap-3">
             <div className="fs-2 fw-bold">
-              <img src="/images/brand/leben_bptl_pro.svg" alt="Leben Grupo Inmobiliario" className="flex-shrink-0 img-logo img-fluid" fetchPriority="high" loading="lazy" decoding="async" />
+              <img src="/images/brand/leben_bptl_pro_new.svg" alt="Leben Grupo Inmobiliario" className="flex-shrink-0 img-logo img-fluid" fetchPriority="high" loading="lazy" decoding="async" />
             </div>
             <div className="d-flex gap-2">
               {social.map((s, i) => {

@@ -13,7 +13,7 @@ export const videos = {
 export const images = {
   logoIcon: img('brand/icon.svg'),
   logoText: img('brand/leben.svg'),
-  logoBest: img('brand/sello.png'),
+  logoBest: img('brand/Sell BPtL blanco.svg'),
   sello5: img('brand/sello-5.svg'),
   sello4: img('brand/sello4.png'),
   sello10: img('brand/logo-isotipo.webp'),

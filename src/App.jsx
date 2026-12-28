@@ -71,7 +71,7 @@ function Home() {
         name: 'Inmobiliaria Leben',
         legalName: 'Leben Grupo Inmobiliario',
         url: 'https://ileben.cl',
-        logo: 'https://ileben.cl/images/brand/leben_bptl_pro.svg',
+        logo: '/images/brand/leben_bptl_pro_new.svg',
         image: 'https://ileben.cl/images/home/hero-institucional.jpg',
         description: 'Desarrollador y gestor inmobiliario con proyectos residenciales de alta gama en el sur y centro de Chile.',
         telephone: '+56 9 3950 0089',
