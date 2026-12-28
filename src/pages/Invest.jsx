@@ -20,6 +20,7 @@ import { apiFetch, fetchProjectsCatalog, resolveApiUrl } from '../lib/apiFetch.j
 import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
+import SectionMedia from '../components/common/SectionMedia.jsx'
 
 const RENT_OPTIONS = [
   'Menos de $1.000.000',
@@ -122,6 +123,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
         contentHtml: cleanHtml(vpSec.content),
         description: vpSec.subtitle || '',
         image: resolveImg(vpSec.data?.image_url),
+        video: resolveImg(vpSec.data?.video_url),
+        videoControls: Boolean(vpSec.data?.video_controls),
         items: vpItems,
       }
       : null,
@@ -140,6 +143,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
         contentHtml: cleanHtml(advSec.content),
         description: advSec.subtitle || '',
         image: resolveImg(advSec.data?.image_url),
+        video: resolveImg(advSec.data?.video_url),
+        videoControls: Boolean(advSec.data?.video_controls),
         cards: advItems,
       }
       : null,
@@ -152,6 +157,8 @@ function mergeInvestContent(apiPage, pageLoaded) {
         ctaText: smartSec.data?.cta_text || '',
         ctaHref: smartSec.data?.cta_href || '',
         image: resolveImg(smartSec.data?.image_url),
+        video: resolveImg(smartSec.data?.video_url),
+        videoControls: Boolean(smartSec.data?.video_controls),
       }
       : null,
     process: procSec
@@ -515,7 +522,7 @@ export default function Invest() {
           <section key={sec.key} className="py-4 py-md-5 bg-white" id="oportunidad">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
-                <div className={data.valueProp.image ? 'col-lg-6' : 'col-12'}>
+                <div className={data.valueProp.image || data.valueProp.video ? 'col-lg-6' : 'col-12'}>
                   <ScrollAnim animation="fade-up">
                     {data.valueProp.eyebrow && <p className="lb-invest-eyebrow">{data.valueProp.eyebrow}</p>}
                     {data.valueProp.title && (
@@ -554,15 +561,26 @@ export default function Invest() {
                   </ScrollAnim>
                 </div>
 
-                {data.valueProp.image && (
+                {(data.valueProp.video || data.valueProp.image) && (
                   <div className="col-lg-6">
                     <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
-                      <ImageWithSkeleton
-                        src={data.valueProp.image}
-                        alt={data.valueProp.eyebrow || ''}
-                        className="img-fluid w-100 d-block"
-                        minHeight="360px"
-                      />
+                      {data.valueProp.video ? (
+                        <SectionMedia
+                          videoUrl={data.valueProp.video}
+                          imageUrl={data.valueProp.image}
+                          alt={data.valueProp.eyebrow || ''}
+                          controls={data.valueProp.videoControls}
+                          className="w-100 h-100 object-fit-cover d-block"
+                          style={{ minHeight: '360px' }}
+                        />
+                      ) : (
+                        <ImageWithSkeleton
+                          src={data.valueProp.image}
+                          alt={data.valueProp.eyebrow || ''}
+                          className="img-fluid w-100 d-block"
+                          minHeight="360px"
+                        />
+                      )}
                     </ScrollAnim>
                   </div>
                 )}
@@ -779,21 +797,32 @@ export default function Invest() {
           <section key={sec.key} id="advisory" className="py-5 bg-white">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
-                {data.advisory.image && (
+                {(data.advisory.video || data.advisory.image) && (
                   <div className="col-lg-6">
                     <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
-                      <ImageWithSkeleton
-                        src={data.advisory.image}
-                        alt={data.advisory.title || ''}
-                        className="img-fluid w-100 d-block"
-                        style={{ minHeight: '440px', objectFit: 'cover' }}
-                        minHeight="440px"
-                      />
+                      {data.advisory.video ? (
+                        <SectionMedia
+                          videoUrl={data.advisory.video}
+                          imageUrl={data.advisory.image}
+                          alt={data.advisory.title || ''}
+                          controls={data.advisory.videoControls}
+                          className="w-100 h-100 object-fit-cover d-block"
+                          style={{ minHeight: '440px' }}
+                        />
+                      ) : (
+                        <ImageWithSkeleton
+                          src={data.advisory.image}
+                          alt={data.advisory.title || ''}
+                          className="img-fluid w-100 d-block"
+                          style={{ minHeight: '440px', objectFit: 'cover' }}
+                          minHeight="440px"
+                        />
+                      )}
                     </ScrollAnim>
                   </div>
                 )}
 
-                <div className={data.advisory.image ? 'col-lg-6' : 'col-12'}>
+                <div className={data.advisory.video || data.advisory.image ? 'col-lg-6' : 'col-12'}>
                   <ScrollAnim animation="fade-up" delay={0.15}>
                     {data.advisory.eyebrow && <p className="lb-invest-eyebrow">{data.advisory.eyebrow}</p>}
                     {data.advisory.title && <h2 className="h2 fw-semibold text-dark mb-3">{data.advisory.title}</h2>}
@@ -840,21 +869,31 @@ export default function Invest() {
           <section key={sec.key} id="smart-banner" className="text-white p-0 overflow-hidden" style={{ backgroundColor: '#141414' }}>
             <div className="container-fluid px-0">
               <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
-                {data.smartBanner.image && (
+                {(data.smartBanner.video || data.smartBanner.image) && (
                   <div className="col-lg-5">
                     <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
-                      <ImageWithSkeleton
-                        src={data.smartBanner.image}
-                        alt={data.smartBanner.eyebrow || ''}
-                        className="w-100 h-100 object-fit-cover"
-                        minHeight="420px"
-                        dark
-                      />
+                      {data.smartBanner.video ? (
+                        <SectionMedia
+                          videoUrl={data.smartBanner.video}
+                          imageUrl={data.smartBanner.image}
+                          alt={data.smartBanner.eyebrow || ''}
+                          controls={data.smartBanner.videoControls}
+                          className="w-100 h-100 object-fit-cover d-block"
+                        />
+                      ) : (
+                        <ImageWithSkeleton
+                          src={data.smartBanner.image}
+                          alt={data.smartBanner.eyebrow || ''}
+                          className="w-100 h-100 object-fit-cover"
+                          minHeight="420px"
+                          dark
+                        />
+                      )}
                     </div>
                   </div>
                 )}
 
-                <div className={`${data.smartBanner.image ? 'col-lg-7' : 'col-12'} d-flex align-items-center`}>
+                <div className={`${data.smartBanner.video || data.smartBanner.image ? 'col-lg-7' : 'col-12'} d-flex align-items-center`}>
                   <div className="p-4 p-md-5 w-100" style={{ maxWidth: '720px' }}>
                     {data.smartBanner.eyebrow && <p className="lb-invest-eyebrow">{data.smartBanner.eyebrow}</p>}
                     {data.smartBanner.title && (

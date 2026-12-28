@@ -3,11 +3,23 @@ import { Link } from 'react-router-dom'
 import Carousel from 'bootstrap/js/dist/carousel'
 import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
 import ScrollAnim from '../ScrollAnim.jsx'
+import SectionMedia from '../common/SectionMedia.jsx'
 
 const CAROUSEL_ID = 'bannerCtaCarousel'
 const isExternalUrl = (url) => /^https?:\/\//i.test(String(url || '').trim())
 
 function SlidePicture({ slide }) {
+  if (slide.videoUrl) {
+    return (
+      <SectionMedia
+        videoUrl={slide.videoUrl}
+        imageUrl={slide.desktopImage}
+        alt={slide.alt}
+        controls={slide.videoControls}
+        className="w-100 d-block object-fit-cover"
+      />
+    )
+  }
   return (
     <picture>
       {slide.mobileImage && (
@@ -76,13 +88,18 @@ export default function CTASection({ section: propSection, loading: propLoading 
     const singleDesktop = section?.data?.image_url
       ? resolveApiUrl(section.data.image_url)
       : null
+    const singleVideo = section?.data?.video_url
+      ? resolveApiUrl(section.data.video_url)
+      : null
 
-    return singleDesktop
+    return singleDesktop || singleVideo
       ? [
         {
           id: 'default',
           desktopImage: singleDesktop,
           mobileImage: null,
+          videoUrl: singleVideo,
+          videoControls: Boolean(section?.data?.video_controls),
           url: String(section?.data?.cta_href || section?.data?.button_url || '').trim() || null,
           alt: section?.title || '',
         },

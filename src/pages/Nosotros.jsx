@@ -8,6 +8,7 @@ import CmsSectionRenderer, { getOrderedSections } from '../components/sections/C
 import SplitTitle from '../components/SplitTitle.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import CountUp from '../components/common/CountUp.jsx'
+import SectionMedia from '../components/common/SectionMedia.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { footerContent } from '../data/content.js'
 import { useSeo } from '../hooks/useSeo.js'
@@ -85,6 +86,8 @@ export default function Nosotros() {
 
   const historiaHtml = historia?.content || ''
   const historiaImage = historia?.data?.image_url ? resolveApiUrl(historia.data.image_url) : ''
+  const historiaVideo = historia?.data?.video_url ? resolveApiUrl(historia.data.video_url) : ''
+  const historiaVideoControls = Boolean(historia?.data?.video_controls)
   const stats = Array.isArray(statsSection?.data?.items) ? statsSection.data.items : []
 
   const timelineGroups = useMemo(() => {
@@ -203,12 +206,12 @@ export default function Nosotros() {
 
         {orderedSections.map((sec) => {
           if (sec.key === 'historia') {
-            if (!historia?.title && !historiaHtml && !historiaImage) return null
+            if (!historia?.title && !historiaHtml && !historiaImage && !historiaVideo) return null
             return (
               <section key={sec.key} id="historia" className="container py-5 my-md-4">
                 <div className="row g-4 g-lg-5 align-items-center">
                   {(historia?.title || historiaHtml) && (
-                    <ScrollAnim as="div" className={historiaImage ? 'col-lg-6' : 'col-12'} animation="fade-right">
+                    <ScrollAnim as="div" className={historiaImage || historiaVideo ? 'col-lg-6' : 'col-12'} animation="fade-right">
                       {historia?.title && (
                         <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
                           dangerouslySetInnerHTML={{ __html: historia.title }} />
@@ -222,15 +225,15 @@ export default function Nosotros() {
                     </ScrollAnim>
                   )}
 
-                  {historiaImage && (
+                  {(historiaVideo || historiaImage) && (
                     <ScrollAnim as="div" className="col-lg-6" animation="fade-left">
                       <div className="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm bg-light">
-                        <img
-                          src={historiaImage}
+                        <SectionMedia
+                          videoUrl={historiaVideo}
+                          imageUrl={historiaImage}
                           alt={historia?.title || ''}
-                          className="w-100 h-100 object-fit-cover"
-                          loading="lazy"
-                          decoding="async"
+                          controls={historiaVideoControls}
+                          className="w-100 h-100 object-fit-cover d-block"
                         />
                       </div>
                     </ScrollAnim>

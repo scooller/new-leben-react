@@ -11,6 +11,7 @@ import ScrollAnim from '../components/ScrollAnim.jsx'
 import SplitTitle from '../components/SplitTitle.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
+import SectionMedia from '../components/common/SectionMedia.jsx'
 
 // Icons
 import { Check, Mail, ChevronRight, ChevronLeft, Phone } from 'lucide-react'
@@ -298,14 +299,20 @@ export default function Brokers() {
           <section key={sec.key} className="py-4 py-md-5 bg-white" id="beneficios">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
-                {benefitsSec.data?.image_url && (
+                {(benefitsSec.data?.video_url || benefitsSec.data?.image_url) && (
                   <ScrollAnim as="div" animation="fade-right" className="col-lg-5">
                     <div className="rounded-4 overflow-hidden shadow-sm" style={{ aspectRatio: '480 / 400' }}>
-                      <img src={resolveApiUrl(benefitsSec.data.image_url)} alt={benefitsSec.title || ''} className="w-100 h-100 object-fit-cover d-block" />
+                      <SectionMedia
+                        videoUrl={benefitsSec.data?.video_url ? resolveApiUrl(benefitsSec.data.video_url) : null}
+                        imageUrl={benefitsSec.data?.image_url ? resolveApiUrl(benefitsSec.data.image_url) : null}
+                        alt={benefitsSec.title || ''}
+                        controls={Boolean(benefitsSec.data?.video_controls)}
+                        className="w-100 h-100 object-fit-cover d-block"
+                      />
                     </div>
                   </ScrollAnim>
                 )}
-                <div className={benefitsSec.data?.image_url ? 'col-lg-7' : 'col-12'}>
+                <div className={benefitsSec.data?.video_url || benefitsSec.data?.image_url ? 'col-lg-7' : 'col-12'}>
                   <ScrollAnim animation="fade-up">
                     {benefitsSec.eyebrow && <p className="lb-eyebrow">{benefitsSec.eyebrow}</p>}
                     {benefitsSec.title && <SplitTitle as="h2" text={benefitsSec.title} className="lb-brokers-section-title" />}
@@ -545,7 +552,14 @@ export default function Brokers() {
             return (
         <section key={sec.key} className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
           <div className="lb-brokers-registration__bg" aria-hidden>
-            {regSec?.data?.image_url && <img src={resolveApiUrl(regSec.data.image_url)} alt="" />}
+            {(regSec?.data?.video_url || regSec?.data?.image_url) && (
+              <SectionMedia
+                videoUrl={regSec?.data?.video_url ? resolveApiUrl(regSec.data.video_url) : null}
+                imageUrl={regSec?.data?.image_url ? resolveApiUrl(regSec.data.image_url) : null}
+                ariaHidden
+                className="w-100 h-100 object-fit-cover d-block"
+              />
+            )}
             <div className="lb-brokers-registration__overlay" />
           </div>
           <div className="container position-relative z-1 py-lg-4">

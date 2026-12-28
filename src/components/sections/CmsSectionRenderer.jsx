@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
+import SectionMedia from '../common/SectionMedia.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
 
 const cleanHtml = (html) => {
@@ -145,6 +146,7 @@ export default function CmsSectionRenderer({ section }) {
   const contentHtml = cleanHtml(section.content)
   const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
   const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
+  const videoControls = Boolean(section.data?.video_controls)
   const mapEmbedUrl = section.data?.map_embed_url || null
   const items = Array.isArray(section.data?.items) ? section.data.items : []
   const ctaText = section.data?.cta_text || section.data?.button_label || ''
@@ -173,13 +175,12 @@ export default function CmsSectionRenderer({ section }) {
   if (section.type === 'banner_cta') {
     return (
       <section id={section.key} className="py-5 bg-dark text-white position-relative overflow-hidden">
-        {imageUrl && (
-          <img
-            src={imageUrl}
-            alt=""
-            aria-hidden="true"
+        {(videoUrl || imageUrl) && (
+          <SectionMedia
+            videoUrl={videoUrl}
+            imageUrl={imageUrl}
+            ariaHidden
             className="position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-25 pe-none"
-            loading="lazy"
           />
         )}
         <div className="container position-relative z-1 py-md-4 text-center" style={{ maxWidth: '820px' }}>
@@ -370,7 +371,12 @@ export default function CmsSectionRenderer({ section }) {
               <ScrollAnim animation="fade-left">
                 {videoUrl ? (
                   <div className="ratio ratio-16x9 rounded-4 overflow-hidden shadow-sm bg-dark">
-                    <video src={videoUrl} controls playsInline className="w-100 h-100 object-fit-cover" />
+                    <SectionMedia
+                      videoUrl={videoUrl}
+                      imageUrl={imageUrl}
+                      alt={section.title || ''}
+                      controls={videoControls}
+                    />
                   </div>
                 ) : imageUrl ? (
                   <div className="rounded-4 overflow-hidden shadow-sm">

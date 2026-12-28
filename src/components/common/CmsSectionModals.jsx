@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import BsModal from './BsModal.jsx'
+import SectionMedia from './SectionMedia.jsx'
 import { getActivePageModals, PAGE_MODALS_EVENT } from '../../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
 
@@ -86,6 +87,8 @@ export default function CmsSectionModals() {
         if (!modalKey) return null
         const contentHtml = cleanHtml(section.content)
         const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
+        const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
+        const videoControls = Boolean(section.data?.video_controls)
         const items = Array.isArray(section.data?.items) ? section.data.items : []
         const ctaText = section.data?.cta_text || ''
         const ctaHref = section.data?.cta_href || ''
@@ -128,9 +131,15 @@ export default function CmsSectionModals() {
             </div>
 
             <div className="modal-body px-4 py-4">
-              {imageUrl && (
-                <div className="mb-3 rounded-3 overflow-hidden">
-                  <img src={imageUrl} alt={section.title || ''} className="img-fluid w-100 d-block" />
+              {(videoUrl || imageUrl) && (
+                <div className={`mb-3 rounded-3 overflow-hidden ${videoUrl ? 'ratio ratio-16x9 bg-dark' : ''}`.trim()}>
+                  <SectionMedia
+                    videoUrl={videoUrl}
+                    imageUrl={imageUrl}
+                    alt={section.title || ''}
+                    controls={videoControls}
+                    className={videoUrl ? 'w-100 h-100 object-fit-cover d-block' : 'img-fluid w-100 d-block'}
+                  />
                 </div>
               )}
 

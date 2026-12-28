@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.34.0] - 2026-12-28
+
+### Added
+- `src/components/common/SectionMedia.jsx`: componente reutilizable para video/imagen en secciones CMS (`autoPlay`, `loop`, `muted`, `playsInline`, `object-fit-cover` y `poster` con la imagen por defecto; controles opcionales vía `data.video_controls` y respeto a `prefers-reduced-motion`).
+
+### Changed
+- `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`, `src/pages/Nosotros.jsx`, `src/components/sections/CTASection.jsx`, `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`: conectadas todas las secciones CMS con imagen a `<SectionMedia />` para reproducir video automáticamente cuando existe `data.video_url`.
+
 ## [0.33.0] - 2026-12-28
 
 ### Added
