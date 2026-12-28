@@ -13,55 +13,6 @@ import { useSeo } from '../hooks/useSeo.js'
 import { usePageState } from '../hooks/usePageAssets.js'
 import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
 
-const DEFAULT_HERO_TITLE = '17 años creando espacios donde lo cotidiano se vuelve extraordinario'
-const DEFAULT_HERO_IMAGE = ''
-const DEFAULT_HISTORIA_IMAGE = ''
-const DEFAULT_HISTORIA_HTML = [
-  'Leben es un grupo inmobiliario que desarrolla proyectos residenciales con un modelo integrado de diseño y construcción.',
-  'Nos caracteriza poner al cliente siempre en el centro de todas nuestras decisiones, desarrollando proyectos con alto estándar de calidad y una atención personalizada.',
-  'Nuestra propuesta de valor se basa en acompañar a cada cliente desde la cotización hasta la postventa, con transparencia y respaldo institucional.',
-].map((p) => `<p>${p}</p>`).join('')
-
-const DEFAULT_STATS = [
-  { eyebrow: '29', title: 'Proyectos inmobiliarios', footnote: 'building' },
-  { eyebrow: '2622', title: 'Deptos entregados', footnote: 'grid' },
-  { eyebrow: '+318', title: 'Colaboradores activos', footnote: 'users' },
-]
-
-// ponytail: official timeline fallback from user reference until DB seeder/Curator populates dev/prod
-const DEFAULT_TIMELINE = [
-  { eyebrow: '2025', title: 'Edificio Nórdico', footnote: 'Puerto Varas' },
-  { eyebrow: '2025', title: 'Edificio Baum', footnote: 'La Florida' },
-  { eyebrow: '2022', title: 'Edificio Bold', footnote: 'Valdivia' },
-  { eyebrow: '2022', title: 'Edificio Living Town', footnote: 'Santiago Centro' },
-  { eyebrow: '2022', title: 'Edificio Capitanes', footnote: 'Providencia' },
-  { eyebrow: '2021', title: 'Edificio Inn', footnote: 'Puerto Varas', url: '/proyectos/inn' },
-  { eyebrow: '2021', title: 'Edificio Indigo', footnote: 'Puerto Varas', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/INDIGO-PERS.jpg' },
-  { eyebrow: '2020', title: 'Edificio Suecia', footnote: 'Providencia', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/SUECIA-PERS.jpg' },
-  { eyebrow: '2020', title: 'Edificio Own', footnote: 'Ñuñoa', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/OWN-PERS.jpg' },
-  { eyebrow: '2020', title: 'Edificio Indi', footnote: 'Independencia', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/INDI-PERS.jpg' },
-  { eyebrow: '2020', title: 'Edificio Okinawa', footnote: 'La Florida', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/OKINAWA-PERS.jpg' },
-  { eyebrow: '2020', title: 'Edificio Mood', footnote: 'La Florida', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/MOOD-PERS.jpg' },
-  { eyebrow: '2019', title: 'Edificio Santo', footnote: 'Santiago Centro', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/SANTO-PERS.jpg' },
-  { eyebrow: '2019', title: 'Edificio Argomedo', footnote: 'Santiago Centro', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/ARGOMEDO-PERS.jpg' },
-  { eyebrow: '2019', title: 'Edificio San Diego', footnote: 'Multifamily' },
-  { eyebrow: '2019', title: 'Edificio Matte', footnote: 'Providencia', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/MATTE-PERS.jpg' },
-  { eyebrow: '2018', title: 'Edificio Nómada', footnote: 'Puerto Varas', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/NOMADA-PERS.jpg' },
-  { eyebrow: '2018', title: 'Edificio Tocornal', footnote: 'Multifamily' },
-  { eyebrow: '2014/2017', title: 'Edificio Open Concept', footnote: 'La Dehesa', image_url: 'https://ileben.cl/wp-content/uploads/2025/10/OPEN_CONCEPT-PERS.jpg' },
-  { eyebrow: '2014/2017', title: 'Edificio Del Este', footnote: 'Vitacura', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2018-01-12-2255ILP5781.jpg' },
-  { eyebrow: '2014/2017', title: 'Edificio Choice', footnote: 'Las Condes', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2018-12-27-4808JZF6175.jpg' },
-  { eyebrow: '2014/2017', title: 'Edificio Bloom', footnote: 'Providencia', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2017-10-05-332RDZ2647.jpg' },
-  { eyebrow: '2014/2017', title: 'Edificio Reflex', footnote: 'Providencia', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2019-05-03-6934FQK2888.jpg' },
-  { eyebrow: '2014/2017', title: 'Edificio Jazz Life', footnote: 'La Dehesa' },
-  { eyebrow: '2014/2017', title: 'Edificio Zone', footnote: 'Estación Central' },
-  { eyebrow: '2014/2017', title: 'Edificio Parque La Huasa', footnote: 'La Dehesa' },
-  { eyebrow: '2013', title: 'Terrados de Santa Teresa', footnote: 'Creación Constructora AP', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2017-09-28-7945POL3316.jpg' },
-  { eyebrow: '2010/2011', title: 'Edificio Neo Atrium', footnote: '', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2017-09-28-6556VPX5814.jpg' },
-  { eyebrow: '2010/2011', title: 'Edificio Diseño Tres', footnote: '', image_url: 'https://ileben.cl/wp-content/uploads/2021/03/2017-09-28-6310HL3812.jpg' },
-  { eyebrow: '2009', title: 'Inicio Leben Grupo Inmobiliario', footnote: '' },
-]
-
 const STAT_ICONS = {
   building: Building2,
   grid: LayoutGrid,
@@ -126,21 +77,18 @@ export default function Nosotros() {
   const quienesSection = sectionsByKey.quienes_somos
   const contactoSection = sectionsByKey.contacto
 
-  const heroTitle = apiPage?.hero?.title || apiPage?.title || DEFAULT_HERO_TITLE
-  const heroImage = apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : DEFAULT_HERO_IMAGE
+  const heroTitle = apiPage?.hero?.title || apiPage?.title || ''
+  const heroImage = apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : undefined
   const heroMobileImage = apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined
   const heroVideo = apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined
 
-  const historiaHtml = historia?.content || DEFAULT_HISTORIA_HTML
-  const historiaImage = historia?.data?.image_url ? resolveApiUrl(historia.data.image_url) : DEFAULT_HISTORIA_IMAGE
-  const stats = Array.isArray(statsSection?.data?.items) && statsSection.data.items.length > 0
-    ? statsSection.data.items
-    : DEFAULT_STATS
+  const historiaHtml = historia?.content || ''
+  const historiaImage = historia?.data?.image_url ? resolveApiUrl(historia.data.image_url) : ''
+  const stats = Array.isArray(statsSection?.data?.items) ? statsSection.data.items : []
 
   const timelineGroups = useMemo(() => {
     const apiItems = Array.isArray(proyectosSection?.data?.items) ? proyectosSection.data.items : []
-    const hasYears = apiItems.some((item) => String(item?.eyebrow || item?.year || '').trim() !== '')
-    return groupByYear(hasYears ? apiItems : DEFAULT_TIMELINE)
+    return apiItems.length > 0 ? groupByYear(apiItems) : []
   }, [proyectosSection])
 
   const activeYear = useMemo(() => {
@@ -244,70 +192,89 @@ export default function Nosotros() {
           parallax
         >
           <div className="container position-relative z-1 text-center pb-4 pb-md-5">
-            <SplitTitle as="h1" className="lb-hero-title text-uppercase mx-auto mb-0" text={heroTitle} stagger={0.06} />
+            {heroTitle && (
+              <SplitTitle as="h1" className="lb-hero-title text-uppercase mx-auto mb-0" text={heroTitle} stagger={0.06} />
+            )}
           </div>
         </HeroShell>
 
-        {/* Una empresa con respaldo */}
-        <section className="container py-5 my-md-4">
-          <div className="row g-4 g-lg-5 align-items-center">
-            <ScrollAnim as="div" className="col-lg-6" animation="fade-right">
-              <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
-                dangerouslySetInnerHTML={{ __html: historia?.title || 'Una empresa con respaldo' }} />
-              <div
-                className="text-secondary lh-lg lb-nosotros-copy"
-                dangerouslySetInnerHTML={{ __html: historiaHtml }}
-              />
-            </ScrollAnim>
-
-            <ScrollAnim as="div" className="col-lg-6" animation="fade-left">
-              <div className="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm bg-light">
-                <img
-                  src={historiaImage}
-                  alt={historia?.title || 'Leben Grupo Inmobiliario'}
-                  className="w-100 h-100 object-fit-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </ScrollAnim>
-          </div>
-
-          {/* KPIs */}
-          <ScrollAnim as="div" className="row g-2 g-sm-4 mx-auto w-md-50 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
-            {stats.map((stat, idx) => {
-              const footnoteKey = String(stat?.footnote || '').trim()
-              const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
-              const Icon = STAT_ICONS[footnoteKey] || Building2
-              return (
-                <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
-                  <div className="d-inline-flex flex-column flex-sm-row align-items-md-end align-items-center gap-1 gap-sm-3">
-                    {iconImg ? (
-                      <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
-                    ) : (
-                      <Icon size={45} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
+        {/* Historia + KPIs */}
+        {(historia?.title || historiaHtml || historiaImage || stats.length > 0) && (
+          <section className="container py-5 my-md-4">
+            {(historia?.title || historiaHtml || historiaImage) && (
+              <div className="row g-4 g-lg-5 align-items-center">
+                {(historia?.title || historiaHtml) && (
+                  <ScrollAnim as="div" className={historiaImage ? 'col-lg-6' : 'col-12'} animation="fade-right">
+                    {historia?.title && (
+                      <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
+                        dangerouslySetInnerHTML={{ __html: historia.title }} />
                     )}
-                    <div className="text-center text-sm-start">
-                      <div className="fs-3 fw-bold text-danger lh-1 mb-1">
-                        <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />
-                      </div>
-                      <div className="small text-uppercase text-dark fw-semibold lh-sm lb-nosotros-kpi__label">
-                        {stat?.title || stat?.label}
+                    {historiaHtml && (
+                      <div
+                        className="text-secondary lh-lg lb-nosotros-copy"
+                        dangerouslySetInnerHTML={{ __html: historiaHtml }}
+                      />
+                    )}
+                  </ScrollAnim>
+                )}
+
+                {historiaImage && (
+                  <ScrollAnim as="div" className="col-lg-6" animation="fade-left">
+                    <div className="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm bg-light">
+                      <img
+                        src={historiaImage}
+                        alt={historia?.title || ''}
+                        className="w-100 h-100 object-fit-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  </ScrollAnim>
+                )}
+              </div>
+            )}
+
+            {/* KPIs */}
+            {stats.length > 0 && (
+              <ScrollAnim as="div" className="row g-2 g-sm-4 mx-auto w-md-50 justify-content-center align-items-stretch text-center mt-4 mt-md-5 pt-3" animation="fade-up">
+                {stats.map((stat, idx) => {
+                  const footnoteKey = String(stat?.footnote || '').trim()
+                  const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
+                  const Icon = STAT_ICONS[footnoteKey] || Building2
+                  return (
+                    <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
+                      <div className="d-inline-flex flex-column flex-sm-row align-items-md-end align-items-center gap-1 gap-sm-3">
+                        {iconImg ? (
+                          <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
+                        ) : (
+                          <Icon size={45} strokeWidth={1.5} className="text-secondary flex-shrink-0" aria-hidden="true" />
+                        )}
+                        <div className="text-center text-sm-start">
+                          <div className="fs-3 fw-bold text-danger lh-1 mb-1">
+                            <CountUp value={stat?.eyebrow || stat?.value} delay={idx * 0.12} />
+                          </div>
+                          <div className="small text-uppercase text-dark fw-semibold lh-sm lb-nosotros-kpi__label">
+                            {stat?.title || stat?.label}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              )
-            })}
-          </ScrollAnim>
-        </section>
+                  )
+                })}
+              </ScrollAnim>
+            )}
+          </section>
+        )}
 
         {/* Nuestros proyectos — Timeline por año */}
+        {timelineGroups.length > 0 && (
         <section className="container my-4 my-md-5">
           <div className="bg-light rounded-4 p-4 p-md-5 lb-shadow-down">
-            <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
-              {proyectosSection?.title || 'Nuestros proyectos'}
-            </h2>
+            {proyectosSection?.title && (
+              <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
+                {proyectosSection.title}
+              </h2>
+            )}
 
             <div className="row g-4">
               {/* Rail de años */}
@@ -402,33 +369,41 @@ export default function Nosotros() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ¿Quiénes somos? */}
-        <HeroShell
-          parallax
-          cacheKey="nosotros-quienes"
-          className="d-flex align-items-center justify-content-center bg-dark my-5"
-          style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
-          video={quienesVideo}
-          image={quienesImage}
-          overlayClassName="bg-black bg-opacity-25"
-          aria-label={quienesSection?.title || '¿Quiénes somos?'}
-        >
-          <div className="container position-relative z-1 text-center py-5">
-            <SplitTitle
-              as="h2"
-              className="display-6 fw-normal text-white mb-0"
-              text={quienesSection?.title || '¿Quiénes somos?'}
-            />
-          </div>
-        </HeroShell>
+        {(quienesSection?.title || quienesImage || quienesVideo) && (
+          <HeroShell
+            parallax
+            cacheKey="nosotros-quienes"
+            className="d-flex align-items-center justify-content-center bg-dark my-5"
+            style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
+            video={quienesVideo}
+            image={quienesImage}
+            overlayClassName="bg-black bg-opacity-25"
+            aria-label={quienesSection?.title || ''}
+          >
+            {quienesSection?.title && (
+              <div className="container position-relative z-1 text-center py-5">
+                <SplitTitle
+                  as="h2"
+                  className="display-6 fw-normal text-white mb-0"
+                  text={quienesSection.title}
+                />
+              </div>
+            )}
+          </HeroShell>
+        )}
 
         {/* Ubicación y contacto */}
+        {contactoSection && (
         <section className="container my-5 pb-4">
           <div className="bg-light p-4 p-md-5 lb-shadow-down">
-            <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
-              {contactoSection?.title || 'Ubicación y contacto'}
-            </h2>
+            {contactoSection.title && (
+              <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
+                {contactoSection.title}
+              </h2>
+            )}
 
             <div className="row g-4 align-items-center">
               <div className="col-lg-5">
@@ -483,6 +458,7 @@ export default function Nosotros() {
             </div>
           </div>
         </section>
+        )}
       </main>
       <Footer />
     </>

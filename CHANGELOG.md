@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0] - 2026-12-28
+
+### Changed
+- Eliminados todos los textos y botones estáticos de fallback en páginas y secciones CMS: si un campo viene vacío o nulo desde `/api/v1/pages/{slug}`, el elemento no se renderiza.
+  - `src/pages/Invest.jsx`: eliminada dependencia a `src/data/invest.js` para textos/botones/imágenes; corrige el Hero para leer estrictamente `hero.title`, `hero.subtitle` (línea en cursiva), `hero.content` (WYSIWYG), `data.cta_text`/`data.cta_href` y `data.secondary_cta_text`/`data.secondary_cta_href`.
+  - `src/components/sections/Hero.jsx`, `Diferenciadores.jsx`, `CTASection.jsx`, `ProjectContentSection.jsx`: eliminados textos/medios de fallback; cada bloque se oculta si no tiene datos desde API.
+  - `src/pages/Nosotros.jsx`, `StaticPage.jsx`, `Brokers.jsx`, `CookiesPage.jsx`: unificados con `usePageState()` y renderizado estricto desde API sin textos hardcodeados de respaldo.
+
 ## [0.27.0] - 2026-12-26
 
 ### Added

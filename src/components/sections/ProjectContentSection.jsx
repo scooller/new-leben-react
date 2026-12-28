@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { projectContent } from '../../data/content.js'
 import { apiFetch, fetchProjectsCatalog } from '../../lib/apiFetch.js'
 import { mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
 import ProjectCard from '../ProjectCard.jsx'
@@ -12,7 +11,6 @@ import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 
 export default function ProjectContentSection({ section }) {
-  const { monthLabel, gallery } = projectContent
   const sectionRef = useRef(null)
   const isLoaded = useSelector((s) => s.ui.isLoaded)
   const [featuredProjects, setFeaturedProjects] = useState([])
@@ -60,8 +58,8 @@ export default function ProjectContentSection({ section }) {
 
   if (!loading && featuredProjects.length === 0) return null
 
-  const title = section?.title || apiMonthLabel || monthLabel
-  const buttonText = section?.data?.cta_text || gallery.buttonText
+  const title = section?.title || apiMonthLabel || ''
+  const buttonText = section?.data?.cta_text || ''
   const buttonHref = section?.data?.cta_href || '/cotizador#proyectos'
 
   return (
@@ -70,9 +68,11 @@ export default function ProjectContentSection({ section }) {
       <div ref={sectionRef}>
         <section className="lb-videos container lb-radius-tl lb-radius-tr" id="proyecto-del-mes">
           <div className="d-flex flex-column gap-3">
-            <div className="d-flex justify-content-between align-items-center lb-section-header lb-parallax-text">
-              <SplitTitle className="lb-month-label" text={title} />
-            </div>
+            {title && (
+              <div className="d-flex justify-content-between align-items-center lb-section-header lb-parallax-text">
+                <SplitTitle className="lb-month-label" text={title} />
+              </div>
+            )}
 
             <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
               {loading
@@ -88,13 +88,15 @@ export default function ProjectContentSection({ section }) {
                 ))}
             </div>
 
-            <div className="row justify-content-end align-items-center pt-4 lb-parallax-text">
-              <ScrollAnim className="col-md-6 col-12 d-flex justify-content-md-end justify-content-start">
-                <Link to={buttonHref} className="btn btn-dark text-decoration-none flex-fill flex-sm-grow-0">
-                  {buttonText}
-                </Link>
-              </ScrollAnim>
-            </div>
+            {buttonText && (
+              <div className="row justify-content-end align-items-center pt-4 lb-parallax-text">
+                <ScrollAnim className="col-md-6 col-12 d-flex justify-content-md-end justify-content-start">
+                  <Link to={buttonHref} className="btn btn-dark text-decoration-none flex-fill flex-sm-grow-0">
+                    {buttonText}
+                  </Link>
+                </ScrollAnim>
+              </div>
+            )}
           </div>
         </section>
       </div>

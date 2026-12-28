@@ -16,7 +16,7 @@ import { Check, Mail, ChevronRight, ChevronLeft, Phone } from 'lucide-react'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import { useSeo } from '../hooks/useSeo.js'
-import { usePageAssets } from '../hooks/usePageAssets.js'
+import { usePageState } from '../hooks/usePageAssets.js'
 import { BadgePercentIcon } from '../components/icons/badge-percent.jsx'
 import { HomeIcon } from '../components/icons/home.jsx'
 import { BellIcon } from '../components/icons/bell.jsx'
@@ -35,10 +35,30 @@ const benefitIcons = {
 
 export default function Brokers() {
   useGsapAnimations()
-  const apiPage = usePageAssets('brokers')
+  const { page: apiPage } = usePageState('brokers')
+  const sectionsByKey = useMemo(() => {
+    const list = Array.isArray(apiPage?.sections) ? apiPage.sections : []
+    return Object.fromEntries(list.filter((s) => s.is_active !== false).map((s) => [s.key, s]))
+  }, [apiPage])
+  const heroSec = sectionsByKey.hero
+  const benefitsSec = sectionsByKey.benefits
+  const tiersSec = sectionsByKey.tiers
+  const kamSec = sectionsByKey.kam
+  const regSec = sectionsByKey.registration
+  const eventsSec = sectionsByKey.events
+  const alliancesSec = sectionsByKey.alliances
+
+  const heroTitle = heroSec?.title || apiPage?.title || ''
+  const heroSubtitle = heroSec?.subtitle || apiPage?.subtitle || ''
+  const heroContentHtml = heroSec?.content || ''
+  const heroCtaText = heroSec?.data?.cta_text || ''
+  const heroCtaHref = heroSec?.data?.cta_href || '#registro'
+  const heroSecondaryCtaText = heroSec?.data?.secondary_cta_text || ''
+  const heroSecondaryCtaHref = heroSec?.data?.secondary_cta_href || '#registro'
+
   useSeo({
-    title: 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
-    description: 'Únete al Círculo de Brokers de Leben y comercializa proyectos de alta gama en el sur de Chile y Santiago con soporte integral y atractivas comisiones.',
+    title: apiPage?.seo?.title || apiPage?.title || 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
+    description: apiPage?.seo?.description || 'Únete al Círculo de Brokers de Leben y comercializa proyectos de alta gama en el sur de Chile y Santiago con soporte integral y atractivas comisiones.',
     canonical: '/brokers',
   })
   const [portalData, setPortalData] = useState(null)
@@ -222,76 +242,101 @@ export default function Brokers() {
           className="lb-brokers-hero container-fluid d-flex align-items-center"
           bgClassName="object-pos-top"
           video={apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined}
-          image={apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : data.hero.backgroundImage}
+          image={apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : undefined}
           mobileImage={apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined}
           bgWrapClassName="lb-brokers-hero__bg"
           overlayClassName="lb-brokers-hero__overlay"
         >
-          <div className="container">
-            <ScrollAnim animation="fade-up" className="d-flex flex-column gap-4" style={{ maxWidth: '640px' }}>
-              <h1
-                className="lb-brokers-hero__title mb-0"
-                dangerouslySetInnerHTML={{ __html: data.hero.title }}
-              />
-              <p className="lead text-white text-opacity-75 mb-0">{data.hero.subtitle}</p>
-              <div>
-                <a href={data.hero.ctaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow">
-                  {data.hero.ctaText}
-                </a>
-              </div>
-            </ScrollAnim>
-          </div>
+          {(heroTitle || heroSubtitle || heroContentHtml || heroCtaText || heroSecondaryCtaText) && (
+            <div className="container">
+              <ScrollAnim animation="fade-up" className="d-flex flex-column gap-4" style={{ maxWidth: '640px' }}>
+                {heroTitle && (
+                  <h1
+                    className="lb-brokers-hero__title mb-0"
+                    dangerouslySetInnerHTML={{ __html: heroTitle }}
+                  />
+                )}
+                {heroSubtitle && <p className="lead text-white text-opacity-75 mb-0">{heroSubtitle}</p>}
+                {heroContentHtml && (
+                  <div className="text-white text-opacity-75 mb-0" dangerouslySetInnerHTML={{ __html: heroContentHtml }} />
+                )}
+                {(heroCtaText || heroSecondaryCtaText) && (
+                  <div className="d-flex flex-column align-items-start gap-2">
+                    {heroCtaText && (
+                      <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow">
+                        {heroCtaText}
+                      </a>
+                    )}
+                    {heroSecondaryCtaText && (
+                      <a href={heroSecondaryCtaHref} className="text-white fw-semibold small text-decoration-none">
+                        {heroSecondaryCtaText}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </ScrollAnim>
+            </div>
+          )}
         </HeroShell>
 
         {/* ======================= BENEFITS ======================= */}
-        <section className="py-4 py-md-5 bg-white" id="beneficios">
-          <div className="container py-lg-4">
-            <div className="row align-items-center g-5">
-              <ScrollAnim as="div" animation="fade-right" className="col-lg-5">
-                <div className="rounded-4 overflow-hidden shadow-sm" style={{ aspectRatio: '480 / 400' }}>
-                  <img src={data.benefits.managerPhoto} alt="Manager Leben" className="w-100 h-100 object-fit-cover d-block" />
+        {benefitsSec && (
+          <section className="py-4 py-md-5 bg-white" id="beneficios">
+            <div className="container py-lg-4">
+              <div className="row align-items-center g-5">
+                {benefitsSec.data?.image_url && (
+                  <ScrollAnim as="div" animation="fade-right" className="col-lg-5">
+                    <div className="rounded-4 overflow-hidden shadow-sm" style={{ aspectRatio: '480 / 400' }}>
+                      <img src={resolveApiUrl(benefitsSec.data.image_url)} alt={benefitsSec.title || ''} className="w-100 h-100 object-fit-cover d-block" />
+                    </div>
+                  </ScrollAnim>
+                )}
+                <div className={benefitsSec.data?.image_url ? 'col-lg-7' : 'col-12'}>
+                  <ScrollAnim animation="fade-up">
+                    {benefitsSec.eyebrow && <p className="lb-eyebrow">{benefitsSec.eyebrow}</p>}
+                    {benefitsSec.title && <SplitTitle as="h2" text={benefitsSec.title} className="lb-brokers-section-title" />}
+                    {benefitsSec.content && (
+                      <div className="text-secondary mt-3" dangerouslySetInnerHTML={{ __html: benefitsSec.content }} />
+                    )}
+                  </ScrollAnim>
+                  {Array.isArray(benefitsSec.data?.items) && benefitsSec.data.items.length > 0 && (
+                    <ScrollAnim animation="fade-up" delay={0.15} stagger={0.08} className="d-flex flex-column gap-3 mt-4">
+                      {benefitsSec.data.items.map((item, i) => {
+                        const Icon = benefitIcons[item.footnote || item.icon] || AwardIcon
+                        return (
+                          <div
+                            key={i}
+                            className="d-flex align-items-center gap-3"
+                            onMouseEnter={() => benefitRefs.current[i]?.startAnimation()}
+                            onMouseLeave={() => benefitRefs.current[i]?.stopAnimation()}
+                          >
+                            <span
+                              className="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm lh-1"
+                              style={{ width: '32px', height: '32px' }}
+                            >
+                              <Icon size={16} ref={(el) => { benefitRefs.current[i] = el }} />
+                            </span>
+                            <span className="text-dark fw-medium">{item.title || item.text}</span>
+                          </div>
+                        )
+                      })}
+                    </ScrollAnim>
+                  )}
                 </div>
-              </ScrollAnim>
-              <div className="col-lg-7">
-                <ScrollAnim animation="fade-up">
-                  <p className="lb-eyebrow">{data.benefits.eyebrow}</p>
-                  <SplitTitle as="h2" text={data.benefits.title} className="lb-brokers-section-title">
-                    <span className="text-danger">{data.benefits.titleAccent}</span>
-                  </SplitTitle>
-                </ScrollAnim>
-                <ScrollAnim animation="fade-up" delay={0.15} stagger={0.08} className="d-flex flex-column gap-3 mt-4">
-                  {data.benefits.items.map((item, i) => {
-                    const Icon = benefitIcons[item.icon]
-                    return (
-                      <div
-                        key={i}
-                        className="d-flex align-items-center gap-3"
-                        onMouseEnter={() => benefitRefs.current[i]?.startAnimation()}
-                        onMouseLeave={() => benefitRefs.current[i]?.stopAnimation()}
-                      >
-                        <span
-                          className="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm lh-1"
-                          style={{ width: '32px', height: '32px' }}
-                        >
-                          <Icon size={16} ref={(el) => { benefitRefs.current[i] = el }} />
-                        </span>
-                        <span className="text-dark fw-medium">{item.text}</span>
-                      </div>
-                    )
-                  })}
-                </ScrollAnim>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ======================= TIERS TABLE ======================= */}
         <section className="lb-brokers-tiers" id="categorias">
           <div className="container">
-            <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center">
-              <p className="lb-eyebrow text-uppercase">{data.tiers.eyebrow}</p>
-              <SplitTitle as="h2" text={data.tiers.title} className="lb-brokers-section-title" />
-            </ScrollAnim>
+            {(tiersSec?.eyebrow || tiersSec?.title) && (
+              <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center">
+                {tiersSec.eyebrow && <p className="lb-eyebrow text-uppercase">{tiersSec.eyebrow}</p>}
+                {tiersSec.title && <SplitTitle as="h2" text={tiersSec.title} className="lb-brokers-section-title" />}
+              </ScrollAnim>
+            )}
 
             {/* Category Carousel Tabs */}
             <div className="lb-brokers-tiers__tabs" role="tablist">
@@ -390,96 +435,83 @@ export default function Brokers() {
         </section>
 
         {/* ======================= KAM INFO BAR ======================= */}
-        <section className="py-4 py-md-5 bg-white" id="kam">
-          <div className="container">
-            <ScrollAnim animation="fade-up" className="d-flex flex-column align-items-center gap-4 text-center">
-              <div className="d-flex align-items-center gap-2 fs-5 fw-bold text-dark">
-                <Mail size={22} className="text-danger flex-shrink-0" />
-                <span>{data.kam.text}</span>
-              </div>
+        {kamSec && (
+          <section className="py-4 py-md-5 bg-white" id="kam">
+            <div className="container">
+              <ScrollAnim animation="fade-up" className="d-flex flex-column align-items-center gap-4 text-center">
+                {kamSec.title && (
+                  <div className="d-flex align-items-center gap-2 fs-5 fw-bold text-dark">
+                    <Mail size={22} className="text-danger flex-shrink-0" />
+                    <span>{kamSec.title}</span>
+                  </div>
+                )}
 
-              {/* Tarjeta explicativa del rol KAM y contacto */}
-              {data.kam.definition && (
-                <div className="card border-0 bg-light rounded-4 p-4 p-md-4 shadow-sm w-100 text-start" style={{ maxWidth: '840px' }}>
-                  <div className="row align-items-center g-3">
-                    <div className="col-lg-7">
-                      <div className="d-flex align-items-center gap-2 mb-2">
-                        <span className="badge text-bg-danger text-uppercase px-2 py-1">¿Qué es un KAM?</span>
-                        <span className="text-muted small fw-semibold">Key Account Manager</span>
+                {kamSec.content && (
+                  <div className="card border-0 bg-light rounded-4 p-4 p-md-4 shadow-sm w-100 text-start" style={{ maxWidth: '840px' }}>
+                    <div className="row align-items-center g-3">
+                      <div className="col-lg-7">
+                        {kamSec.eyebrow && (
+                          <div className="d-flex align-items-center gap-2 mb-2">
+                            <span className="badge text-bg-danger text-uppercase px-2 py-1">{kamSec.eyebrow}</span>
+                            {kamSec.subtitle && <span className="text-muted small fw-semibold">{kamSec.subtitle}</span>}
+                          </div>
+                        )}
+                        <div className="text-secondary mb-0 small lh-base" dangerouslySetInnerHTML={{ __html: kamSec.content }} />
                       </div>
-                      <p className="text-secondary mb-0 small lh-base">
-                        {data.kam.definition}
-                      </p>
-                    </div>
-                    {kamManager && (
-                      <div className="col-lg-5 ps-lg-4">
-                        <div className="d-flex flex-column">
-                          <span className="text-muted small text-uppercase fw-bold" style={{ fontSize: '0.75rem' }}>KAM a cargo</span>
-                          <span className="fw-bold text-dark fs-6">{kamManager.name}</span>
-                          <span className="text-muted small mb-2">{kamManager.role}</span>
-                          <div className="d-flex flex-wrap gap-2">
-                            {kamManager.whatsappUrl && (
-                              <a
-                                href={kamManager.whatsappUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-3"
-                              >
-                                <Phone size={13} />
-                                <span>WhatsApp</span>
-                              </a>
-                            )}
-                            {kamManager.email && (
-                              <a
-                                href={`mailto:${kamManager.email}`}
-                                className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 rounded-pill px-3"
-                              >
-                                <Mail size={13} />
-                                <span>Email</span>
-                              </a>
-                            )}
+                      {kamManager && (
+                        <div className="col-lg-5 ps-lg-4">
+                          <div className="d-flex flex-column">
+                            <span className="text-muted small text-uppercase fw-bold" style={{ fontSize: '0.75rem' }}>KAM a cargo</span>
+                            <span className="fw-bold text-dark fs-6">{kamManager.name}</span>
+                            <span className="text-muted small mb-2">{kamManager.role}</span>
+                            <div className="d-flex flex-wrap gap-2">
+                              {kamManager.whatsappUrl && (
+                                <a
+                                  href={kamManager.whatsappUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 rounded-pill px-3"
+                                >
+                                  <Phone size={13} />
+                                  <span>WhatsApp</span>
+                                </a>
+                              )}
+                              {kamManager.email && (
+                                <a
+                                  href={`mailto:${kamManager.email}`}
+                                  className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 rounded-pill px-3"
+                                >
+                                  <Mail size={13} />
+                                  <span>Email</span>
+                                </a>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
-
-              <div className="lb-brokers-kam__chevrons">
-                {data.kam.tiers.map((tier, i) => (
-                  <div key={i} className={`lb-brokers-kam-chevron lb-brokers-kam-chevron--${i}`}>
-                    <span className="lb-brokers-kam-chevron__label">PARTNER</span>
-                    <span className="lb-brokers-kam-chevron__name">{tier.label}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="row row-cols-1 row-cols-md-3 g-4 w-100 text-start" style={{ maxWidth: '860px' }}>
-                {data.kam.tiers.map((tier, i) => (
-                  <div key={i} className="col">
-                    <p className="small text-secondary lh-base mb-0">
-                      Ser <strong className="fst-italic text-dark">{tier.highlight}</strong> {tier.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </ScrollAnim>
-          </div>
-        </section>
+                )}
+              </ScrollAnim>
+            </div>
+          </section>
+        )}
 
         {/* ======================= REGISTRATION ======================= */}
         <section className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
           <div className="lb-brokers-registration__bg" aria-hidden>
-            <img src={data.registration.backgroundImage} alt="" />
+            {regSec?.data?.image_url && <img src={resolveApiUrl(regSec.data.image_url)} alt="" />}
             <div className="lb-brokers-registration__overlay" />
           </div>
           <div className="container position-relative z-1 py-lg-4">
             <ScrollAnim animation="fade-up" className="card bg-black text-white border border-light border-opacity-10 rounded-4 p-4 p-md-5 mx-auto shadow-lg" style={{ maxWidth: '840px' }}>
-              <div className="lb-brokers-section-heading text-center mb-3">
-                <p className="lb-eyebrow">{data.registration.eyebrow}</p>
-                <SplitTitle as="h2" text={data.registration.title} className="lb-brokers-registration__title text-white" />
-              </div>
-              <p className="text-white text-opacity-75 text-center mb-4">{data.registration.description}</p>
+              {(regSec?.eyebrow || regSec?.title) && (
+                <div className="lb-brokers-section-heading text-center mb-3">
+                  {regSec.eyebrow && <p className="lb-eyebrow">{regSec.eyebrow}</p>}
+                  {regSec.title && <SplitTitle as="h2" text={regSec.title} className="lb-brokers-registration__title text-white" />}
+                </div>
+              )}
+              {regSec?.subtitle && <p className="text-white text-opacity-75 text-center mb-4">{regSec.subtitle}</p>}
               {formError && (
                 <div className="alert alert-danger d-flex align-items-center gap-2 mb-3 py-2 px-3 small" role="alert">
                   <span>{formError}</span>
@@ -542,9 +574,11 @@ export default function Brokers() {
                 </div>
                 <div className="d-flex flex-column align-items-center gap-3 mt-4">
                   <button type="submit" className="btn btn-danger fw-bold w-100 py-3 rounded-pill shadow">
-                    {data.registration.submitText}
+                    {regSec?.data?.cta_text || 'Enviar'}
                   </button>
-                  <p className="small text-white text-opacity-50 text-center mb-0">{data.registration.disclaimer}</p>
+                  {regSec?.content && (
+                    <div className="small text-white text-opacity-50 text-center mb-0" dangerouslySetInnerHTML={{ __html: regSec.content }} />
+                  )}
                 </div>
               </form>
             </ScrollAnim>
@@ -555,10 +589,12 @@ export default function Brokers() {
         {eventTabs.length > 0 && (
           <section className="py-4 py-md-5 bg-white" id="eventos">
             <div className="container py-lg-4">
-              <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
-                <p className="lb-eyebrow">{data.events.eyebrow}</p>
-                <SplitTitle as="h2" text={data.events.title} className="lb-brokers-section-title" />
-              </ScrollAnim>
+              {(eventsSec?.eyebrow || eventsSec?.title) && (
+                <ScrollAnim animation="fade-up" className="lb-brokers-section-heading text-center mb-4">
+                  {eventsSec.eyebrow && <p className="lb-eyebrow">{eventsSec.eyebrow}</p>}
+                  {eventsSec.title && <SplitTitle as="h2" text={eventsSec.title} className="lb-brokers-section-title" />}
+                </ScrollAnim>
+              )}
 
               <ScrollAnim animation="scale" delay={0.1} className="d-flex justify-content-center flex-wrap gap-2 my-4">
                 {eventTabs.map((tab) => (
@@ -650,11 +686,13 @@ export default function Brokers() {
         {/* ======================= ALLIANCES ======================= */}
         {alliancesLogos.length > 0 ? (
           <section className="py-4 py-md-5 border-top border-bottom bg-white overflow-hidden" id="alianzas">
-            <div className="container py-lg-3">
-              <ScrollAnim animation="fade-up" className="text-center mb-4">
-                <p className="lb-eyebrow mb-0">{data.alliances.title}</p>
-              </ScrollAnim>
-            </div>
+            {alliancesSec?.title && (
+              <div className="container py-lg-3">
+                <ScrollAnim animation="fade-up" className="text-center mb-4">
+                  <p className="lb-eyebrow mb-0">{alliancesSec.title}</p>
+                </ScrollAnim>
+              </div>
+            )}
 
             <div className="lb-brokers-alliances-marquee py-2">
               <div className="lb-brokers-alliances-track">

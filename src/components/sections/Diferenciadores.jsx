@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { ChevronDown } from 'lucide-react'
 import { gsap } from 'gsap'
-import { diferenciadores, searchFilters, images } from '../../data/content.js'
+import { searchFilters, images } from '../../data/content.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import { setFilterField, setFilters, toggleFilterItem, clearFilterField } from '../../store/slices/filterSlice.js'
@@ -84,8 +84,6 @@ function MultiselectPill({ label, options = [], selected = [], onToggle, onClear
   )
 }
 
-const DEFAULT_DIFF_TITLE = 'Descubre cómo hacemos la diferencia en la experiencia inmobiliaria'
-
 export default function Diferenciadores({ section }) {
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -156,21 +154,18 @@ export default function Diferenciadores({ section }) {
     navigate(query ? `/cotizador?${query}` : '/cotizador')
   }
 
-  const sectionTitle = section?.title || DEFAULT_DIFF_TITLE
+  const sectionTitle = section?.title || ''
   const mainImage = section?.data?.image_url ? resolveApiUrl(section.data.image_url) : images.pareja
-  const apiItems = Array.isArray(section?.data?.items) && section.data.items.length > 0 ? section.data.items : null
+  const apiItems = Array.isArray(section?.data?.items) && section.data.items.length > 0 ? section.data.items : []
   const items = apiItems
-    ? apiItems
-      .map((item, idx) => {
-        const html = item?.title || item?.description || item?.text || ''
-        const rawIcon = item?.image_url || item?.badge_image || ''
-        const icon = rawIcon
-          ? resolveApiUrl(rawIcon)
-          : (diferenciadores[idx]?.image ? images[diferenciadores[idx].image] : null)
-        return { html, icon }
-      })
-      .filter((item) => item.html || item.icon)
-    : diferenciadores.map((item) => ({ html: item.text, icon: images[item.image] }))
+    .map((item) => {
+      const html = item?.title || item?.description || item?.text || ''
+      const rawIcon = item?.image_url || item?.badge_image || ''
+      const icon = rawIcon ? resolveApiUrl(rawIcon) : null
+      return { html, icon }
+    })
+    .filter((item) => item.html || item.icon)
+  const hasDiffContent = Boolean(sectionTitle || items.length > 0)
 
   return (
     <section ref={sectionRef} className="lb-diff d-flex flex-column align-items-center justify-content-center" id="nosotros">
@@ -222,7 +217,7 @@ export default function Diferenciadores({ section }) {
         </div>
       </ScrollAnim>
 
-      {section?.is_active !== false && (
+      {section?.is_active !== false && hasDiffContent && (
         <div className="container-fluid diferenciadores">
           <div className="container mx-auto row g-0 align-items-stretch justify-content-center position-relative">
             <div className="col-md-5 order-md-0 order-1 position-relative d-flex align-items-center justify-content-center">
@@ -243,9 +238,11 @@ export default function Diferenciadores({ section }) {
             </div>
             <ScrollAnim as="div" className="col-md-7 order-md-1 order-0 d-flex flex-column gap-3 lb-diff-list" animation="fade-left" stagger={0.12}>
               {/* Title */}
-              <ScrollAnim as="div" className="position-relative w-md-80 ms-0 ms-md-4" animation="fade-right">
-                <SplitTitle as="h2" className="lb-diff-title mb-4 mx-auto" text={sectionTitle} />
-              </ScrollAnim>
+              {sectionTitle && (
+                <ScrollAnim as="div" className="position-relative w-md-80 ms-0 ms-md-4" animation="fade-right">
+                  <SplitTitle as="h2" className="lb-diff-title mb-4 mx-auto" text={sectionTitle} />
+                </ScrollAnim>
+              )}
               {items.map((item, i) => (
                 <div
                   className="lb-diff-row d-flex align-items-center gap-3 rounded-3 lb-img-trigger w-md-80 ms-0 ms-md-4 me-auto"

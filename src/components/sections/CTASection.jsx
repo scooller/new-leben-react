@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Carousel from 'bootstrap/js/dist/carousel'
-import { images } from '../../data/content.js'
 import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 
@@ -76,7 +75,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
 
     const singleDesktop = section?.data?.image_url
       ? resolveApiUrl(section.data.image_url)
-      : images.ctaSection
+      : null
 
     return singleDesktop
       ? [

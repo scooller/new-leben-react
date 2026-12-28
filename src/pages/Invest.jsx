@@ -15,11 +15,18 @@ import ProjectsCatalog from '../components/sections/ProjectsCatalog.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
-import { investData as fallbackData } from '../data/invest.js'
 import { apiFetch, fetchProjectsCatalog, resolveApiUrl } from '../lib/apiFetch.js'
 import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
+
+const RENT_OPTIONS = [
+  'Menos de $1.000.000',
+  'Entre $1.000.000 y $1.800.000',
+  'Entre $1.800.000 y $2.500.000',
+  'Entre $2.500.000 y $3.500.000',
+  'Sobre $3.500.000',
+]
 
 const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
@@ -66,123 +73,87 @@ function ImageWithSkeleton({ src, alt, className = '', style, minHeight = '320px
 }
 
 function mergeInvestContent(apiPage, pageLoaded) {
-  if (!apiPage || !Array.isArray(apiPage.sections)) {
-    return {
-      ...fallbackData,
-      hero: {
-        ...fallbackData.hero,
-        backgroundImage: pageLoaded ? fallbackData.hero.backgroundImage : null,
-      },
-      valueProp: {
-        ...fallbackData.valueProp,
-        image: pageLoaded ? fallbackData.valueProp.image : null,
-      },
-      advisory: {
-        ...fallbackData.advisory,
-        image: pageLoaded ? fallbackData.advisory.image : null,
-      },
-      smartBanner: {
-        ...fallbackData.smartBanner,
-        image: pageLoaded ? fallbackData.smartBanner.image : null,
-      },
-      process: {
-        ...fallbackData.process,
-        steps: fallbackData.process.steps.map((s) => ({
-          ...s,
-          image: pageLoaded ? s.image : null,
-        })),
-      },
-    }
-  }
-
+  const sections = Array.isArray(apiPage?.sections) ? apiPage.sections : []
   const byKey = Object.fromEntries(
-    apiPage.sections.filter((s) => s.is_active !== false).map((s) => [s.key, s])
+    sections.filter((s) => s.is_active !== false).map((s) => [s.key, s])
   )
 
   const heroSec = byKey.hero
-  const statsItems = byKey.stats?.data?.items
+  const statsItems = Array.isArray(byKey.stats?.data?.items) ? byKey.stats.data.items : []
   const vpSec = byKey.value_prop
-  const vpItems = vpSec?.data?.items
+  const vpItems = Array.isArray(vpSec?.data?.items) ? vpSec.data.items : []
   const formSec = byKey.lead_form
   const advSec = byKey.advisory
-  const advItems = advSec?.data?.items
+  const advItems = Array.isArray(advSec?.data?.items) ? advSec.data.items : []
   const smartSec = byKey.smart_banner
   const procSec = byKey.process
-  const procItems = procSec?.data?.items
+  const procItems = Array.isArray(procSec?.data?.items) ? procSec.data.items : []
 
-  const heroContent = cleanHtml(heroSec?.content)
-  const vpContent = cleanHtml(vpSec?.content)
-  const advContent = cleanHtml(advSec?.content)
-  const smartContent = cleanHtml(smartSec?.content)
-
-  const resolveImg = (apiUrl, fallbackUrl) => {
-    if (!pageLoaded) return null
-    return apiUrl ? resolveApiUrl(apiUrl) : fallbackUrl
-  }
+  const resolveImg = (apiUrl) => (pageLoaded && apiUrl ? resolveApiUrl(apiUrl) : null)
 
   return {
     hero: {
-      title: heroSec?.title || fallbackData.hero.title,
-      titleItalic: heroSec?.subtitle && heroSec.subtitle !== fallbackData.hero.subtitle
-        ? heroSec.subtitle
-        : fallbackData.hero.titleItalic,
-      contentHtml: heroContent,
-      subtitle: fallbackData.hero.subtitle,
-      ctaText: heroSec?.data?.cta_text || fallbackData.hero.ctaText,
-      ctaHref: heroSec?.data?.cta_href || fallbackData.hero.ctaHref,
-      secondaryCtaText: fallbackData.hero.secondaryCtaText,
-      secondaryCtaHref: fallbackData.hero.secondaryCtaHref,
-      backgroundImage: resolveImg(apiPage.hero?.image_url, fallbackData.hero.backgroundImage),
-      mobileBackgroundImage: apiPage.hero?.mobile_image_url ? resolveImg(apiPage.hero.mobile_image_url, null) : null,
-      videoUrl: apiPage.hero?.video_url ? resolveImg(apiPage.hero.video_url, null) : null,
+      title: heroSec?.title || '',
+      titleItalic: heroSec?.subtitle || '',
+      contentHtml: cleanHtml(heroSec?.content),
+      ctaText: heroSec?.data?.cta_text || '',
+      ctaHref: heroSec?.data?.cta_href || '#formulario',
+      secondaryCtaText: heroSec?.data?.secondary_cta_text || '',
+      secondaryCtaHref: heroSec?.data?.secondary_cta_href || '#formulario',
+      backgroundImage: resolveImg(apiPage?.hero?.image_url),
+      mobileBackgroundImage: resolveImg(apiPage?.hero?.mobile_image_url),
+      videoUrl: resolveImg(apiPage?.hero?.video_url),
     },
-    stats: Array.isArray(statsItems) && statsItems.length > 0 ? statsItems : fallbackData.stats,
-    valueProp: {
-      eyebrow: vpSec?.eyebrow || fallbackData.valueProp.eyebrow,
-      title: vpSec?.title || fallbackData.valueProp.title,
-      contentHtml: vpContent,
-      description: vpSec?.subtitle || fallbackData.valueProp.description,
-      prompt: fallbackData.valueProp.prompt,
-      image: resolveImg(vpSec?.data?.image_url, fallbackData.valueProp.image),
-      items: Array.isArray(vpItems) && vpItems.length > 0 ? vpItems : fallbackData.valueProp.items,
-    },
-    leadForm: {
-      ...fallbackData.leadForm,
-      title: formSec?.title || fallbackData.leadForm.title,
-      subtitle: formSec?.subtitle || fallbackData.leadForm.subtitle,
-      submitText: formSec?.data?.cta_text || fallbackData.leadForm.submitText,
-    },
-    advisory: {
-      eyebrow: advSec?.eyebrow || fallbackData.advisory.eyebrow,
-      title: advSec?.title || fallbackData.advisory.title,
-      contentHtml: advContent,
-      description: advSec?.subtitle || fallbackData.advisory.description,
-      image: resolveImg(advSec?.data?.image_url, fallbackData.advisory.image),
-      cards: Array.isArray(advItems) && advItems.length > 0 ? advItems : fallbackData.advisory.cards,
-    },
-    smartBanner: {
-      eyebrow: smartSec?.eyebrow || fallbackData.smartBanner.eyebrow,
-      title: smartSec?.title || fallbackData.smartBanner.title,
-      contentHtml: smartContent,
-      disclaimer: fallbackData.smartBanner.disclaimer,
-      description: smartSec?.subtitle || fallbackData.smartBanner.description,
-      ctaText: smartSec?.data?.cta_text || fallbackData.smartBanner.ctaText,
-      image: resolveImg(smartSec?.data?.image_url, fallbackData.smartBanner.image),
-    },
-    process: {
-      title: procSec?.title || fallbackData.process.title,
-      subtitle: procSec?.subtitle || fallbackData.process.subtitle,
-      steps:
-        Array.isArray(procItems) && procItems.length > 0
-          ? procItems.map((item, i) => ({
-            ...item,
-            image: resolveImg(item.image_url, fallbackData.process.steps[i]?.image || null),
-          }))
-          : fallbackData.process.steps.map((s) => ({
-            ...s,
-            image: pageLoaded ? s.image : null,
-          })),
-    },
+    stats: statsItems,
+    valueProp: vpSec
+      ? {
+        eyebrow: vpSec.eyebrow || '',
+        title: vpSec.title || '',
+        contentHtml: cleanHtml(vpSec.content),
+        description: vpSec.subtitle || '',
+        image: resolveImg(vpSec.data?.image_url),
+        items: vpItems,
+      }
+      : null,
+    leadForm: formSec
+      ? {
+        title: formSec.title || '',
+        subtitle: formSec.subtitle || '',
+        rentOptions: RENT_OPTIONS,
+        submitText: formSec.data?.cta_text || 'Enviar',
+      }
+      : null,
+    advisory: advSec
+      ? {
+        eyebrow: advSec.eyebrow || '',
+        title: advSec.title || '',
+        contentHtml: cleanHtml(advSec.content),
+        description: advSec.subtitle || '',
+        image: resolveImg(advSec.data?.image_url),
+        cards: advItems,
+      }
+      : null,
+    smartBanner: smartSec
+      ? {
+        eyebrow: smartSec.eyebrow || '',
+        title: smartSec.title || '',
+        contentHtml: cleanHtml(smartSec.content),
+        description: smartSec.subtitle || '',
+        ctaText: smartSec.data?.cta_text || '',
+        ctaHref: smartSec.data?.cta_href || '',
+        image: resolveImg(smartSec.data?.image_url),
+      }
+      : null,
+    process: procSec
+      ? {
+        title: procSec.title || '',
+        subtitle: procSec.subtitle || '',
+        steps: procItems.map((item) => ({
+          ...item,
+          image: resolveImg(item.image_url),
+        })),
+      }
+      : null,
   }
 }
 
@@ -422,129 +393,141 @@ export default function Invest() {
         >
           <div className="container position-relative z-2">
             <div style={{ maxWidth: '720px' }}>
-              <ScrollAnim animation="fade-up" delay={0.1}>
-                <h1 className="display-3 fw-bold text-white mb-2 lh-sm">
-                  <span className="d-block">{data.hero.title}</span>
-                  {data.hero.titleItalic && (
-                    <span className="d-block fst-italic fw-normal fs-1">{data.hero.titleItalic}</span>
-                  )}
-                </h1>
-              </ScrollAnim>
+              {(data.hero.title || data.hero.titleItalic) && (
+                <ScrollAnim animation="fade-up" delay={0.1}>
+                  <h1 className="display-3 fw-bold text-white mb-2 lh-sm">
+                    {data.hero.title && <span className="d-block">{data.hero.title}</span>}
+                    {data.hero.titleItalic && (
+                      <span className="d-block fst-italic fw-normal fs-1">{data.hero.titleItalic}</span>
+                    )}
+                  </h1>
+                </ScrollAnim>
+              )}
 
-              <ScrollAnim animation="fade-up" delay={0.2}>
-                {data.hero.contentHtml ? (
+              {data.hero.contentHtml && (
+                <ScrollAnim animation="fade-up" delay={0.2}>
                   <div
                     className="text-white text-opacity-75 mb-4"
                     style={{ maxWidth: '520px' }}
                     dangerouslySetInnerHTML={{ __html: data.hero.contentHtml }}
                   />
-                ) : (
-                  <p className="text-white text-opacity-75 mb-4" style={{ whiteSpace: 'pre-line', maxWidth: '520px' }}>
-                    {data.hero.subtitle}
-                  </p>
-                )}
-              </ScrollAnim>
+                </ScrollAnim>
+              )}
 
-              <ScrollAnim animation="fade-up" delay={0.3}>
-                <div className="d-flex flex-column align-items-start gap-3">
-                  <a href={data.hero.ctaHref} className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm">
-                    {data.hero.ctaText}
-                  </a>
-                  {data.hero.secondaryCtaText && (
-                    <a
-                      href={data.hero.secondaryCtaHref}
-                      className="text-white fw-semibold small text-decoration-none"
-                    >
-                      {data.hero.secondaryCtaText}
-                    </a>
-                  )}
-                </div>
-              </ScrollAnim>
+              {(data.hero.ctaText || data.hero.secondaryCtaText) && (
+                <ScrollAnim animation="fade-up" delay={0.3}>
+                  <div className="d-flex flex-column align-items-start gap-3">
+                    {data.hero.ctaText && (
+                      <a href={data.hero.ctaHref} className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm">
+                        {data.hero.ctaText}
+                      </a>
+                    )}
+                    {data.hero.secondaryCtaText && (
+                      <a
+                        href={data.hero.secondaryCtaHref}
+                        className="text-white fw-semibold small text-decoration-none"
+                      >
+                        {data.hero.secondaryCtaText}
+                      </a>
+                    )}
+                  </div>
+                </ScrollAnim>
+              )}
             </div>
           </div>
         </HeroShell>
 
         {/* ======================= STATS STRIP ======================= */}
-        <section className="py-5 bg-white">
-          <div className="container">
-            <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 text-center align-items-start">
-              {data.stats.map((stat, i) => (
-                <div key={i} className="col">
-                  <ScrollAnim animation="fade-up" delay={0.06 * i}>
-                    {stat.eyebrow && <p className="lb-invest-eyebrow mb-2">{stat.eyebrow}</p>}
-                    <p className="h3 fw-bold text-dark lh-sm mb-1">{stat.title}</p>
-                    {stat.footnote && <p className="small text-secondary mb-0">{stat.footnote}</p>}
-                  </ScrollAnim>
-                </div>
-              ))}
+        {data.stats.length > 0 && (
+          <section className="py-5 bg-white">
+            <div className="container">
+              <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 text-center align-items-start">
+                {data.stats.map((stat, i) => (
+                  <div key={i} className="col">
+                    <ScrollAnim animation="fade-up" delay={0.06 * i}>
+                      {stat.eyebrow && <p className="lb-invest-eyebrow mb-2">{stat.eyebrow}</p>}
+                      {stat.title && <p className="h3 fw-bold text-dark lh-sm mb-1">{stat.title}</p>}
+                      {stat.footnote && <p className="small text-secondary mb-0">{stat.footnote}</p>}
+                    </ScrollAnim>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ======================= VALUE PROP ======================= */}
-        <section className="py-4 py-md-5 bg-white" id="oportunidad">
-          <div className="container py-lg-4">
-            <div className="row align-items-center g-5">
-              <div className="col-lg-6">
-                <ScrollAnim animation="fade-up">
-                  <p className="lb-invest-eyebrow">{data.valueProp.eyebrow}</p>
-                  <h2
-                    className="h2 fw-semibold text-dark mb-3"
-                    dangerouslySetInnerHTML={{ __html: data.valueProp.title }}
-                  />
-                  {data.valueProp.contentHtml ? (
-                    <div
-                      className="text-secondary mb-4"
-                      dangerouslySetInnerHTML={{ __html: data.valueProp.contentHtml }}
-                    />
-                  ) : (
-                    <>
-                      <p className="text-secondary mb-3">{data.valueProp.description}</p>
-                      <p className="fw-semibold text-dark mb-4">{data.valueProp.prompt}</p>
-                    </>
-                  )}
+        {data.valueProp && (
+          <section className="py-4 py-md-5 bg-white" id="oportunidad">
+            <div className="container py-lg-4">
+              <div className="row align-items-center g-5">
+                <div className={data.valueProp.image ? 'col-lg-6' : 'col-12'}>
+                  <ScrollAnim animation="fade-up">
+                    {data.valueProp.eyebrow && <p className="lb-invest-eyebrow">{data.valueProp.eyebrow}</p>}
+                    {data.valueProp.title && (
+                      <h2
+                        className="h2 fw-semibold text-dark mb-3"
+                        dangerouslySetInnerHTML={{ __html: data.valueProp.title }}
+                      />
+                    )}
+                    {data.valueProp.contentHtml ? (
+                      <div
+                        className="text-secondary mb-4"
+                        dangerouslySetInnerHTML={{ __html: data.valueProp.contentHtml }}
+                      />
+                    ) : data.valueProp.description ? (
+                      <p className="text-secondary mb-4">{data.valueProp.description}</p>
+                    ) : null}
 
-                  <div className="d-flex flex-column gap-3">
-                    {data.valueProp.items.map((item, i) => (
-                      <div key={i} className="d-flex align-items-start gap-3">
-                        <div
-                          className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0 mt-1"
-                          style={{ width: '24px', height: '24px' }}
-                        >
-                          <Check size={14} strokeWidth={3} />
-                        </div>
-                        <div>
-                          <span className="text-dark">{item.title || item.text}</span>
-                          {item.footnote && <span className="small text-muted d-block mt-1">{item.footnote}</span>}
-                        </div>
+                    {data.valueProp.items.length > 0 && (
+                      <div className="d-flex flex-column gap-3">
+                        {data.valueProp.items.map((item, i) => (
+                          <div key={i} className="d-flex align-items-start gap-3">
+                            <div
+                              className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0 mt-1"
+                              style={{ width: '24px', height: '24px' }}
+                            >
+                              <Check size={14} strokeWidth={3} />
+                            </div>
+                            <div>
+                              <span className="text-dark">{item.title || item.text}</span>
+                              {item.footnote && <span className="small text-muted d-block mt-1">{item.footnote}</span>}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </ScrollAnim>
-              </div>
+                    )}
+                  </ScrollAnim>
+                </div>
 
-              <div className="col-lg-6">
-                <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
-                  <ImageWithSkeleton
-                    src={data.valueProp.image}
-                    alt="Oportunidad Única"
-                    className="img-fluid w-100 d-block"
-                    minHeight="360px"
-                  />
-                </ScrollAnim>
+                {data.valueProp.image && (
+                  <div className="col-lg-6">
+                    <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
+                      <ImageWithSkeleton
+                        src={data.valueProp.image}
+                        alt={data.valueProp.eyebrow || ''}
+                        className="img-fluid w-100 d-block"
+                        minHeight="360px"
+                      />
+                    </ScrollAnim>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ======================= LEAD FORM (FULL-WIDTH DARK) ======================= */}
+        {data.leadForm && (
         <section className="py-5 bg-dark text-white" id="formulario">
           <div className="container py-lg-2">
             <ScrollAnim animation="fade-up">
-              <div className="text-center mb-4">
-                <h2 className="h2 fw-bold text-white mb-2">{data.leadForm.title}</h2>
-                <p className="text-secondary mb-0">{data.leadForm.subtitle}</p>
-              </div>
+              {(data.leadForm.title || data.leadForm.subtitle) && (
+                <div className="text-center mb-4">
+                  {data.leadForm.title && <h2 className="h2 fw-bold text-white mb-2">{data.leadForm.title}</h2>}
+                  {data.leadForm.subtitle && <p className="text-secondary mb-0">{data.leadForm.subtitle}</p>}
+                </div>
+              )}
 
               {formSubmitted && (
                 <div className="alert alert-success d-flex align-items-center gap-2 mb-4" role="alert">
@@ -731,153 +714,186 @@ export default function Invest() {
             </ScrollAnim>
           </div>
         </section>
+        )}
 
         {/* ======================= EXPERT ADVISORY ======================= */}
-        <section className="py-5 bg-white">
-          <div className="container py-lg-4">
-            <div className="row align-items-center g-5">
-              <div className="col-lg-6">
-                <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
-                  <ImageWithSkeleton
-                    src={data.advisory.image}
-                    alt="Asesoría experta"
-                    className="img-fluid w-100 d-block"
-                    style={{ minHeight: '440px', objectFit: 'cover' }}
-                    minHeight="440px"
-                  />
-                </ScrollAnim>
-              </div>
-
-              <div className="col-lg-6">
-                <ScrollAnim animation="fade-up" delay={0.15}>
-                  <p className="lb-invest-eyebrow">{data.advisory.eyebrow}</p>
-                  <h2 className="h2 fw-semibold text-dark mb-3">{data.advisory.title}</h2>
-                  {data.advisory.contentHtml ? (
-                    <div
-                      className="text-secondary mb-4"
-                      dangerouslySetInnerHTML={{ __html: data.advisory.contentHtml }}
-                    />
-                  ) : (
-                    <p className="text-secondary mb-4">{data.advisory.description}</p>
-                  )}
-
-                  <div className="d-flex flex-column gap-3">
-                    {data.advisory.cards.map((c, i) => (
-                      <div key={i} className="d-flex align-items-start gap-3">
-                        <div className="text-success flex-shrink-0 mt-1">
-                          <CheckCircle2 size={18} strokeWidth={2.5} />
-                        </div>
-                        <div>
-                          <h3 className="h6 fw-semibold text-dark mb-1">{c.title}</h3>
-                          <div
-                            className="small text-muted mb-0"
-                            dangerouslySetInnerHTML={{ __html: c.description || '' }}
-                          />
-                        </div>
-                      </div>
-                    ))}
+        {data.advisory && (
+          <section className="py-5 bg-white">
+            <div className="container py-lg-4">
+              <div className="row align-items-center g-5">
+                {data.advisory.image && (
+                  <div className="col-lg-6">
+                    <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
+                      <ImageWithSkeleton
+                        src={data.advisory.image}
+                        alt={data.advisory.title || ''}
+                        className="img-fluid w-100 d-block"
+                        style={{ minHeight: '440px', objectFit: 'cover' }}
+                        minHeight="440px"
+                      />
+                    </ScrollAnim>
                   </div>
-                </ScrollAnim>
+                )}
+
+                <div className={data.advisory.image ? 'col-lg-6' : 'col-12'}>
+                  <ScrollAnim animation="fade-up" delay={0.15}>
+                    {data.advisory.eyebrow && <p className="lb-invest-eyebrow">{data.advisory.eyebrow}</p>}
+                    {data.advisory.title && <h2 className="h2 fw-semibold text-dark mb-3">{data.advisory.title}</h2>}
+                    {data.advisory.contentHtml ? (
+                      <div
+                        className="text-secondary mb-4"
+                        dangerouslySetInnerHTML={{ __html: data.advisory.contentHtml }}
+                      />
+                    ) : data.advisory.description ? (
+                      <p className="text-secondary mb-4">{data.advisory.description}</p>
+                    ) : null}
+
+                    {data.advisory.cards.length > 0 && (
+                      <div className="d-flex flex-column gap-3">
+                        {data.advisory.cards.map((c, i) => (
+                          <div key={i} className="d-flex align-items-start gap-3">
+                            <div className="text-success flex-shrink-0 mt-1">
+                              <CheckCircle2 size={18} strokeWidth={2.5} />
+                            </div>
+                            <div>
+                              {c.title && <h3 className="h6 fw-semibold text-dark mb-1">{c.title}</h3>}
+                              {c.description && (
+                                <div
+                                  className="small text-muted mb-0"
+                                  dangerouslySetInnerHTML={{ __html: c.description }}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </ScrollAnim>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ======================= SMART SECTION (DARK CTA) ======================= */}
-        <section className="text-white p-0 overflow-hidden" style={{ backgroundColor: '#141414' }}>
-          <div className="container-fluid px-0">
-            <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
-              <div className="col-lg-5">
-                <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
-                  <ImageWithSkeleton
-                    src={data.smartBanner.image}
-                    alt="Tranquilidad Total"
-                    className="w-100 h-100 object-fit-cover"
-                    minHeight="420px"
-                    dark
-                  />
-                </div>
-              </div>
-
-              <div className="col-lg-7 d-flex align-items-center">
-                <div className="p-4 p-md-5 w-100" style={{ maxWidth: '720px' }}>
-                  <p className="lb-invest-eyebrow">{data.smartBanner.eyebrow}</p>
-                  <h2
-                    className="display-6 fw-medium text-white mb-3"
-                    dangerouslySetInnerHTML={{ __html: data.smartBanner.title }}
-                  />
-                  {data.smartBanner.contentHtml ? (
-                    <div
-                      className="text-white text-opacity-75 mb-4"
-                      dangerouslySetInnerHTML={{ __html: data.smartBanner.contentHtml }}
-                    />
-                  ) : (
-                    <>
-                      <p className="small text-white text-opacity-75 mb-3" style={{ fontSize: '0.75rem' }}>
-                        {data.smartBanner.disclaimer}
-                      </p>
-                      <p className="text-white text-opacity-75 mb-4">{data.smartBanner.description}</p>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={openAdvisorsModal}
-                    className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100"
-                  >
-                    {data.smartBanner.ctaText}
-                  </button>
-                </div>
-              </div>
-            </ScrollAnim>
-          </div>
-        </section>
-
-        {/* ======================= INVESTMENT PROCESS (3 STACKED CARDS) ======================= */}
-        <section className="py-5" style={{ backgroundColor: '#faf9f6' }}>
-          <div className="container py-lg-3">
-            <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5">
-              <h2 className="h2 fw-bold text-dark mb-2">{data.process.title}</h2>
-              <p className="text-secondary mx-auto mb-0" style={{ maxWidth: '680px' }}>
-                {data.process.subtitle}
-              </p>
-            </ScrollAnim>
-
-            <div className="mx-auto d-flex flex-column gap-4 mt-3" style={{ maxWidth: '1076px' }}>
-              {data.process.steps.map((st, i) => (
-                <ScrollAnim
-                  key={i}
-                  animation="fade-up"
-                  delay={0.08 * i}
-                  className="card border-0 rounded-4 overflow-hidden shadow-sm lb-invest-step"
-                  style={{ backgroundColor: '#f5f8fc' }}
-                >
-                  <div className="position-relative" style={{ height: '160px' }}>
-                    <ImageWithSkeleton
-                      src={st.image}
-                      alt={st.title}
-                      className="w-100 h-100 object-fit-cover"
-                      minHeight="160px"
-                    />
-                    <div
-                      className="position-absolute rounded-circle bg-danger text-white d-flex align-items-center justify-content-center shadow"
-                      style={{ bottom: '-24px', left: '24px', width: '48px', height: '48px', zIndex: 2 }}
-                    >
-                      <Presentation size={20} />
+        {data.smartBanner && (
+          <section className="text-white p-0 overflow-hidden" style={{ backgroundColor: '#141414' }}>
+            <div className="container-fluid px-0">
+              <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
+                {data.smartBanner.image && (
+                  <div className="col-lg-5">
+                    <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
+                      <ImageWithSkeleton
+                        src={data.smartBanner.image}
+                        alt={data.smartBanner.eyebrow || ''}
+                        className="w-100 h-100 object-fit-cover"
+                        minHeight="420px"
+                        dark
+                      />
                     </div>
                   </div>
+                )}
 
-                  <div className="card-body px-4 pt-4 pb-4 mt-2">
-                    <h3 className="card-title h5 fw-bold text-dark mb-2">{st.title}</h3>
-                    <div
-                      className="card-text small text-secondary mb-0"
-                      dangerouslySetInnerHTML={{ __html: st.description || '' }}
-                    />
+                <div className={`${data.smartBanner.image ? 'col-lg-7' : 'col-12'} d-flex align-items-center`}>
+                  <div className="p-4 p-md-5 w-100" style={{ maxWidth: '720px' }}>
+                    {data.smartBanner.eyebrow && <p className="lb-invest-eyebrow">{data.smartBanner.eyebrow}</p>}
+                    {data.smartBanner.title && (
+                      <h2
+                        className="display-6 fw-medium text-white mb-3"
+                        dangerouslySetInnerHTML={{ __html: data.smartBanner.title }}
+                      />
+                    )}
+                    {data.smartBanner.contentHtml ? (
+                      <div
+                        className="text-white text-opacity-75 mb-4"
+                        dangerouslySetInnerHTML={{ __html: data.smartBanner.contentHtml }}
+                      />
+                    ) : data.smartBanner.description ? (
+                      <p className="text-white text-opacity-75 mb-4">{data.smartBanner.description}</p>
+                    ) : null}
+                    {data.smartBanner.ctaText && (
+                      data.smartBanner.ctaHref ? (
+                        <a
+                          href={data.smartBanner.ctaHref}
+                          className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100"
+                        >
+                          {data.smartBanner.ctaText}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={openAdvisorsModal}
+                          className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100"
+                        >
+                          {data.smartBanner.ctaText}
+                        </button>
+                      )
+                    )}
                   </div>
-                </ScrollAnim>
-              ))}
+                </div>
+              </ScrollAnim>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
+
+        {/* ======================= INVESTMENT PROCESS (3 STACKED CARDS) ======================= */}
+        {data.process && (
+          <section className="py-5" style={{ backgroundColor: '#faf9f6' }}>
+            <div className="container py-lg-3">
+              {(data.process.title || data.process.subtitle) && (
+                <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5">
+                  {data.process.title && <h2 className="h2 fw-bold text-dark mb-2">{data.process.title}</h2>}
+                  {data.process.subtitle && (
+                    <p className="text-secondary mx-auto mb-0" style={{ maxWidth: '680px' }}>
+                      {data.process.subtitle}
+                    </p>
+                  )}
+                </ScrollAnim>
+              )}
+
+              {data.process.steps.length > 0 && (
+                <div className="mx-auto d-flex flex-column gap-4 mt-3" style={{ maxWidth: '1076px' }}>
+                  {data.process.steps.map((st, i) => (
+                    <ScrollAnim
+                      key={i}
+                      animation="fade-up"
+                      delay={0.08 * i}
+                      className="card border-0 rounded-4 overflow-hidden shadow-sm lb-invest-step"
+                      style={{ backgroundColor: '#f5f8fc' }}
+                    >
+                      {st.image && (
+                        <div className="position-relative" style={{ height: '160px' }}>
+                          <ImageWithSkeleton
+                            src={st.image}
+                            alt={st.title || ''}
+                            className="w-100 h-100 object-fit-cover"
+                            minHeight="160px"
+                          />
+                          <div
+                            className="position-absolute rounded-circle bg-danger text-white d-flex align-items-center justify-content-center shadow"
+                            style={{ bottom: '-24px', left: '24px', width: '48px', height: '48px', zIndex: 2 }}
+                          >
+                            <Presentation size={20} />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="card-body px-4 pt-4 pb-4 mt-2">
+                        {st.title && <h3 className="card-title h5 fw-bold text-dark mb-2">{st.title}</h3>}
+                        {st.description && (
+                          <div
+                            className="card-text small text-secondary mb-0"
+                            dangerouslySetInnerHTML={{ __html: st.description }}
+                          />
+                        )}
+                      </div>
+                    </ScrollAnim>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* ======================= INVEST PROJECTS CATALOG ======================= */}
         <ProjectsCatalog
