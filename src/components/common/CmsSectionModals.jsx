@@ -10,6 +10,15 @@ const cleanHtml = (html) => {
 
 const normalizeModalKey = (key) => String(key || '').trim().replace(/^#+/, '')
 
+const MODAL_SIZE_CLASS = {
+  sm: 'modal-sm',
+  md: '',
+  lg: 'modal-lg',
+  xl: 'modal-xl',
+  fullscreen: 'modal-fullscreen',
+  'fullscreen-md-down': 'modal-fullscreen-md-down',
+}
+
 const getAnchorModalKey = (anchor) => {
   const rawHref = anchor?.getAttribute('href') || ''
   if (!rawHref.includes('#')) return ''
@@ -83,6 +92,9 @@ export default function CmsSectionModals() {
         const secondaryCtaText = section.data?.secondary_cta_text || ''
         const secondaryCtaHref = section.data?.secondary_cta_href || ''
         const titleId = `${modalKey}-title`
+        const modalSize = section.data?.modal_size || 'lg'
+        const sizeClass = MODAL_SIZE_CLASS[modalSize] ?? 'modal-lg'
+        const isFullscreen = modalSize === 'fullscreen'
 
         return (
           <BsModal
@@ -92,8 +104,8 @@ export default function CmsSectionModals() {
             onHide={() => setOpenKey((curr) => (curr === modalKey ? null : curr))}
             labelledBy={section.title ? titleId : undefined}
             ariaLabel={!section.title ? modalKey : undefined}
-            dialogClassName="modal-dialog-centered modal-lg modal-dialog-scrollable"
-            contentClassName="border-0 rounded-4 shadow-lg"
+            dialogClassName={`modal-dialog-centered modal-dialog-scrollable ${sizeClass}`.trim()}
+            contentClassName={isFullscreen ? 'border-0 rounded-0 shadow-none' : 'border-0 rounded-4 shadow-lg'}
           >
             <div className="modal-header border-0 pb-0 px-4 pt-4">
               <div>
