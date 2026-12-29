@@ -1016,7 +1016,8 @@ export default function Invest() {
               <ProjectsCatalog
                 key={sec.key}
                 id="proyectos-invest"
-                className="pt-5"
+                title={sec.title || ''}
+                className={joinCssClasses('pt-5', sanitizeCssClass(sec.data?.section_class))}
                 projects={investProjects}
                 loading={projectsLoading}
                 error={projectsError}

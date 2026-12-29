@@ -202,11 +202,11 @@ export default function CmsSectionModals() {
             </div>
 
             {(ctaText || secondaryCtaText) && (
-              <div className="modal-footer border-0 pt-0 px-4 pb-4 gap-2">
+              <div className="modal-footer border-0 pt-0 px-3 px-sm-4 pb-4 flex-nowrap justify-content-center gap-2">
                 {secondaryCtaText && (
                   <a
                     href={secondaryCtaHref || '#'}
-                    className="btn btn-outline-secondary rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
+                    className="btn btn-outline-secondary rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
                     target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
                     rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => {
@@ -222,7 +222,7 @@ export default function CmsSectionModals() {
                 {ctaText && (
                   <a
                     href={ctaHref || '#'}
-                    className="btn btn-danger fw-semibold rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
+                    className="btn btn-danger fw-semibold rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
                     target={ctaHref.startsWith('http') ? '_blank' : undefined}
                     rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => {

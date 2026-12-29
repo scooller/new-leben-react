@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.2] - 2026-12-29
+
+### Fixed
+- `src/components/sections/ProjectsCatalog.jsx`, `src/pages/Invest.jsx`: la sección de proyectos ahora prioriza `title` desde el backend (`sec.title`) con fallback `'Proyectos'`, y aplica `sec.data.section_class`.
+
+## [0.36.1] - 2026-12-29
+
+### Fixed
+- `src/components/common/CmsSectionModals.jsx`: evitado el salto de línea entre botones con ícono en `.modal-footer` (`flex-nowrap`, `justify-content-center`, `m-0`, `text-nowrap` eliminando el margen duplicado de Bootstrap con `gap-2`).
+
 ## [0.36.0] - 2026-12-29
 
 ### Added

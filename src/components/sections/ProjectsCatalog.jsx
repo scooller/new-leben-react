@@ -110,6 +110,7 @@ export default function ProjectsCatalog({
   groupByZone = true,
   category = 'todos',
   onReset,
+  title = '',
   id = 'proyectos',
   className = '',
 }) {
@@ -133,7 +134,7 @@ export default function ProjectsCatalog({
   return (
     <section className={`lb-featured container-fluid pb-4 pt-1 pb-md-5 ${className}`.trim()} id={id}>
       <div className="container d-flex flex-column">
-        <SplitTitle as="h2" className='mb-3 pb-3'>Proyectos</SplitTitle>
+        <SplitTitle as="h2" className='mb-3 pb-3'>{title || 'Proyectos'}</SplitTitle>
         {/* Filter bar */}
         <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between lb-filter-bar bg-white rounded-3 shadow-sm p-3 mb-4">
           <div className="d-flex flex-wrap gap-2 align-items-center flex-fill">
