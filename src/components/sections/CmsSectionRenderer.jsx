@@ -460,8 +460,8 @@ export default function CmsSectionRenderer({ section }) {
   return (
     <section id={section.key} className={joinCssClasses('py-5 bg-white', sectionClass)}>
       <div className="container">
-        <div className="row g-4 g-lg-5 align-items-center">
-          <div className={hasMedia ? 'col-lg-6' : 'col-12'}>
+        <div className="row g-4 g-lg-5 align-items-stretch">
+          <div className={hasMedia ? 'col-lg-6 align-self-center' : 'col-12'}>
             <ScrollAnim animation="fade-up">
               {eyebrowText && <p className="text-danger text-uppercase fw-bold small mb-2">{eyebrowText}</p>}
               {titleHtml && (
@@ -498,25 +498,16 @@ export default function CmsSectionRenderer({ section }) {
           </div>
           {hasMedia && (
             <div className="col-lg-6">
-              <ScrollAnim animation="fade-left">
-                {videoUrl ? (
-                  <div className="ratio ratio-16x9 rounded-4 overflow-hidden shadow-sm bg-dark">
+              <ScrollAnim animation="fade-left" className="h-100">
+                {(videoUrl || imageUrl || mobileImageUrl) ? (
+                  <div className={joinCssClasses('lb-split-media rounded-4 shadow-sm', videoUrl ? 'bg-dark' : '')}>
                     <SectionMedia
                       videoUrl={videoUrl}
                       imageUrl={imageUrl}
                       mobileImageUrl={mobileImageUrl}
                       alt={section.title || ''}
                       controls={videoControls}
-                      className={joinCssClasses('w-100 h-100 object-fit-cover d-block', imageClass)}
-                    />
-                  </div>
-                ) : (imageUrl || mobileImageUrl) ? (
-                  <div className="rounded-4 overflow-hidden shadow-sm">
-                    <SectionMedia
-                      imageUrl={imageUrl}
-                      mobileImageUrl={mobileImageUrl}
-                      alt={section.title || ''}
-                      className={joinCssClasses('img-fluid w-100 d-block', imageClass)}
+                      className={joinCssClasses('w-100 d-block', imageClass)}
                     />
                   </div>
                 ) : mapEmbedUrl ? (

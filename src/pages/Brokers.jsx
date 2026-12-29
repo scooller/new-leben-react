@@ -304,22 +304,22 @@ export default function Brokers() {
             return (
           <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(sec.data?.section_class))} id="beneficios">
             <div className="container py-lg-4">
-              <div className="row align-items-center g-5">
+              <div className="row align-items-stretch g-5">
                 {(benefitsSec.data?.video_url || benefitsSec.data?.image_url || benefitsSec.data?.mobile_image_url) && (
                   <ScrollAnim as="div" animation="fade-right" className="col-lg-5">
-                    <div className="rounded-4 overflow-hidden shadow-sm" style={{ aspectRatio: '480 / 400' }}>
+                    <div className="lb-split-media rounded-4 shadow-sm">
                       <SectionMedia
                         videoUrl={benefitsSec.data?.video_url ? resolveApiUrl(benefitsSec.data.video_url) : null}
                         imageUrl={benefitsSec.data?.image_url ? resolveApiUrl(benefitsSec.data.image_url) : null}
                         mobileImageUrl={benefitsSec.data?.mobile_image_url ? resolveApiUrl(benefitsSec.data.mobile_image_url) : null}
                         alt={benefitsSec.title || ''}
                         controls={Boolean(benefitsSec.data?.video_controls)}
-                        className={joinCssClasses('w-100 h-100 object-fit-cover d-block', sanitizeCssClass(benefitsSec.data?.image_class))}
+                        className={joinCssClasses('w-100 d-block', sanitizeCssClass(benefitsSec.data?.image_class))}
                       />
                     </div>
                   </ScrollAnim>
                 )}
-                <div className={benefitsSec.data?.video_url || benefitsSec.data?.image_url ? 'col-lg-7' : 'col-12'}>
+                <div className={benefitsSec.data?.video_url || benefitsSec.data?.image_url || benefitsSec.data?.mobile_image_url ? 'col-lg-7 align-self-center' : 'col-12'}>
                   <ScrollAnim animation="fade-up">
                     {benefitsSec.eyebrow && <p className="lb-eyebrow">{benefitsSec.eyebrow}</p>}
                     {benefitsSec.title && <SplitTitle as="h2" text={benefitsSec.title} className="lb-brokers-section-title" />}

@@ -545,8 +545,8 @@ export default function Invest() {
             return (
           <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(sec.data?.section_class))} id="oportunidad">
             <div className="container py-lg-4">
-              <div className="row align-items-center g-5">
-                <div className={data.valueProp.image || data.valueProp.video ? 'col-lg-6' : 'col-12'}>
+              <div className="row align-items-stretch g-5">
+                <div className={data.valueProp.image || data.valueProp.mobileImage || data.valueProp.video ? 'col-lg-6 align-self-center' : 'col-12'}>
                   <ScrollAnim animation="fade-up">
                     {data.valueProp.eyebrow && <p className="lb-invest-eyebrow">{data.valueProp.eyebrow}</p>}
                     {data.valueProp.title && (
@@ -587,7 +587,7 @@ export default function Invest() {
 
                 {(data.valueProp.video || data.valueProp.image || data.valueProp.mobileImage) && (
                   <div className="col-lg-6">
-                    <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
+                    <ScrollAnim animation="fade-up" delay={0.15} className="lb-split-media rounded-4 shadow-sm">
                       {data.valueProp.video ? (
                         <SectionMedia
                           videoUrl={data.valueProp.video}
@@ -595,16 +595,15 @@ export default function Invest() {
                           mobileImageUrl={data.valueProp.mobileImage}
                           alt={data.valueProp.eyebrow || ''}
                           controls={data.valueProp.videoControls}
-                          className="w-100 h-100 object-fit-cover d-block"
-                          style={{ minHeight: '360px' }}
+                          className="w-100 d-block"
                         />
                       ) : (
                         <ImageWithSkeleton
                           src={data.valueProp.image}
                           mobileSrc={data.valueProp.mobileImage}
                           alt={data.valueProp.eyebrow || ''}
-                          className="img-fluid w-100 d-block"
-                          minHeight="360px"
+                          className="w-100 d-block"
+                          minHeight="35dvh"
                         />
                       )}
                     </ScrollAnim>
@@ -823,10 +822,10 @@ export default function Invest() {
             return (
           <section key={sec.key} id="advisory" className="py-5 bg-white">
             <div className="container py-lg-4">
-              <div className="row align-items-center g-5">
+              <div className="row align-items-stretch g-5">
                 {(data.advisory.video || data.advisory.image || data.advisory.mobileImage) && (
                   <div className="col-lg-6">
-                    <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
+                    <ScrollAnim animation="fade-up" className="lb-split-media rounded-4 shadow-sm">
                       {data.advisory.video ? (
                         <SectionMedia
                           videoUrl={data.advisory.video}
@@ -834,24 +833,22 @@ export default function Invest() {
                           mobileImageUrl={data.advisory.mobileImage}
                           alt={data.advisory.title || ''}
                           controls={data.advisory.videoControls}
-                          className="w-100 h-100 object-fit-cover d-block"
-                          style={{ minHeight: '440px' }}
+                          className="w-100 d-block"
                         />
                       ) : (
                         <ImageWithSkeleton
                           src={data.advisory.image}
                           mobileSrc={data.advisory.mobileImage}
                           alt={data.advisory.title || ''}
-                          className="img-fluid w-100 d-block"
-                          style={{ minHeight: '440px', objectFit: 'cover' }}
-                          minHeight="440px"
+                          className="w-100 d-block"
+                          minHeight="35dvh"
                         />
                       )}
                     </ScrollAnim>
                   </div>
                 )}
 
-                <div className={data.advisory.video || data.advisory.image ? 'col-lg-6' : 'col-12'}>
+                <div className={data.advisory.video || data.advisory.image || data.advisory.mobileImage ? 'col-lg-6 align-self-center' : 'col-12'}>
                   <ScrollAnim animation="fade-up" delay={0.15}>
                     {data.advisory.eyebrow && <p className="lb-invest-eyebrow">{data.advisory.eyebrow}</p>}
                     {data.advisory.title && <h2 className="h2 fw-semibold text-dark mb-3">{data.advisory.title}</h2>}
@@ -900,7 +897,7 @@ export default function Invest() {
               <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
                 {(data.smartBanner.video || data.smartBanner.image || data.smartBanner.mobileImage) && (
                   <div className="col-lg-5">
-                    <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
+                    <div className="lb-split-media">
                       {data.smartBanner.video ? (
                         <SectionMedia
                           videoUrl={data.smartBanner.video}
@@ -908,15 +905,15 @@ export default function Invest() {
                           mobileImageUrl={data.smartBanner.mobileImage}
                           alt={data.smartBanner.eyebrow || ''}
                           controls={data.smartBanner.videoControls}
-                          className="w-100 h-100 object-fit-cover d-block"
+                          className="w-100 d-block"
                         />
                       ) : (
                         <ImageWithSkeleton
                           src={data.smartBanner.image}
                           mobileSrc={data.smartBanner.mobileImage}
                           alt={data.smartBanner.eyebrow || ''}
-                          className="w-100 h-100 object-fit-cover"
-                          minHeight="420px"
+                          className="w-100 d-block"
+                          minHeight="35dvh"
                           dark
                         />
                       )}

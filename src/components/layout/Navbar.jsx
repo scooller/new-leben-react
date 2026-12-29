@@ -213,10 +213,10 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
             return
           }
           // Fallback si el backend aún no expone /api/v1/menus
-          apiFetch('/api/v1/menus/header_main').then(({ data: d, error: e }) => !e && applyMain(d?.items)).catch(() => {})
-          apiFetch('/api/v1/menus/header_dropdown').then(({ data: d, error: e }) => !e && applyDropdown(d?.items)).catch(() => {})
+          apiFetch('/api/v1/menus/header_main').then(({ data: d, error: e }) => !e && applyMain(d?.items)).catch(() => { })
+          apiFetch('/api/v1/menus/header_dropdown').then(({ data: d, error: e }) => !e && applyDropdown(d?.items)).catch(() => { })
         })
-        .catch(() => {})
+        .catch(() => { })
     }
 
     fetchMenus()
@@ -257,132 +257,132 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
   return (
     <>
       <nav className={`lb-navbar position-fixed top-0 start-0 end-0${scrolled ? ' lb-navbar-scrolled' : ''}${solid ? ' lb-navbar--solid' : ''}${className ? ` ${className}` : ''}`} style={{ zIndex: 90 }}>
-        <div className="container d-flex align-items-center justify-content-between">
-        {/* Logo group */}
-        <Link className="lb-navbar__logo d-flex align-items-center gap-2 text-decoration-none" to="/">
-          <img src={images.logoIcon} alt="" width="23" height="22" className="flex-shrink-0" fetchPriority="high" />
-          <img src={images.logoText} alt="iLeben" height="22" className="flex-shrink-0" fetchPriority="high" />
-          <span className="lb-nav-separator d-none d-md-block" />
-          <span className="d-none d-md-flex align-items-baseline gap-1 lh-1">
-            <img src={images.logoBest} alt="iLeben" height="40" className="flex-shrink-0" fetchPriority="high" />
-          </span>
-        </Link>
+        <div className="container d-flex align-items-center justify-content-between gx-5 gx-md-auto">
+          {/* Logo group */}
+          <Link className="lb-navbar__logo d-flex align-items-center gap-2 text-decoration-none" to="/">
+            <img src={images.logoIcon} alt="" width="23" height="22" className="flex-shrink-0" fetchPriority="high" />
+            <img src={images.logoText} alt="iLeben" height="22" className="flex-shrink-0" fetchPriority="high" />
+            <span className="lb-nav-separator d-none d-md-block" />
+            <span className="d-none d-md-flex align-items-baseline gap-1 lh-1">
+              <img src={images.logoBest} alt="iLeben" height="40" className="flex-shrink-0" fetchPriority="high" />
+            </span>
+          </Link>
 
-        {/* Desktop nav */}
-        <div className="lb-navbar__links d-none d-lg-flex align-items-center gap-2 ms-auto">
-          {mainLinks.map((link) =>
-            <Navlink key={link.label} link={link} className={`lb-nav-link text-decoration-none ${link.class ? link.class : ''}`} />,
-          )}
-        </div>
+          {/* Desktop nav */}
+          <div className="lb-navbar__links d-none d-lg-flex align-items-center gap-2 ms-auto">
+            {mainLinks.map((link) =>
+              <Navlink key={link.label} link={link} className={`lb-nav-link text-decoration-none ${link.class ? link.class : ''}`} />,
+            )}
+          </div>
 
-        {/* Mobile nav */}
-        <div className="lb-navbar__links-mobile d-lg-none d-flex align-items-center gap-2 ms-auto">
-          {mainMobileLinks.map((link) =>
-            <Navlink key={link.label} link={link} className="lb-nav-link text-decoration-none" />,
-          )}
-        </div>
+          {/* Mobile nav */}
+          <div className="lb-navbar__links-mobile d-lg-none d-flex align-items-center gap-2 ms-auto">
+            {mainMobileLinks.map((link) =>
+              <Navlink key={link.label} link={link} className="lb-nav-link text-decoration-none" />,
+            )}
+          </div>
 
-        {/* Right side */}
-        <div className="d-flex align-items-center gap-3">
-          {/* Mobile offcanvas trigger (< lg) */}
-          <button
-            type="button"
-            className="btn lb-hamburger d-lg-none"
-            data-bs-toggle="offcanvas"
-            data-bs-target="#lbMobileNav"
-            aria-controls="lbMobileNav"
-            aria-label="Abrir menú de navegación"
-          >
-            <span className="lb-burger-line" />
-            <span className="lb-burger-line" />
-            <span className="lb-burger-line" />
-          </button>
-
-          {/* Desktop hamburger dropdown (>= lg) — Bootstrap native */}
-          <div className="dropdown d-none d-lg-block">
+          {/* Right side */}
+          <div className="d-flex align-items-center gap-3">
+            {/* Mobile offcanvas trigger (< lg) */}
             <button
-              className="btn btn-sm lb-hamburger dropdown-toggle"
-              data-bs-toggle="dropdown"
-              data-bs-auto-close="true"
-              aria-label="Menu"
+              type="button"
+              className="btn lb-hamburger d-lg-none"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#lbMobileNav"
+              aria-controls="lbMobileNav"
+              aria-label="Abrir menú de navegación"
             >
               <span className="lb-burger-line" />
               <span className="lb-burger-line" />
               <span className="lb-burger-line" />
             </button>
 
-            <div className="dropdown-menu lb-dropdown end-0 rounded-3 shadow overflow-hidden">
-              {/* Flat links */}
-              {menuLinks.map((link) =>
-                <Navlink key={link.label} link={link} className="lb-dropdown-link dropdown-item text-decoration-none" />,
-              )}
-              <hr className="lb-dropdown-divider my-1" />
-              {/* Grouped links with sub-headers */}
-              {menuGroups.map((group) => (
-                <div key={group.title} className="lb-dropdown-group">
-                  <span className="lb-dropdown-header-text">{group.title}</span>
-                  {group.items.map((link) =>
-                    <Navlink key={link.label} link={link} className="lb-dropdown-link dropdown-item text-decoration-none" />,
-                  )}
-                </div>
-              ))}
-              {/* Dynamic page links under Navegación */}
-              {pageLinks.length > 0 && (
-                <div className="lb-dropdown-group">
-                  <span className="lb-dropdown-header-text">Navegación</span>
-                  {pageLinks.map((link) =>
-                    <Navlink key={link.label} link={link} className="lb-dropdown-link dropdown-item text-decoration-none" />,
-                  )}
-                </div>
-              )}
+            {/* Desktop hamburger dropdown (>= lg) — Bootstrap native */}
+            <div className="dropdown d-none d-lg-block">
+              <button
+                className="btn btn-sm lb-hamburger dropdown-toggle"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="true"
+                aria-label="Menu"
+              >
+                <span className="lb-burger-line" />
+                <span className="lb-burger-line" />
+                <span className="lb-burger-line" />
+              </button>
+
+              <div className="dropdown-menu lb-dropdown end-0 rounded-3 shadow overflow-hidden">
+                {/* Flat links */}
+                {menuLinks.map((link) =>
+                  <Navlink key={link.label} link={link} className="lb-dropdown-link dropdown-item text-decoration-none" />,
+                )}
+                <hr className="lb-dropdown-divider my-1" />
+                {/* Grouped links with sub-headers */}
+                {menuGroups.map((group) => (
+                  <div key={group.title} className="lb-dropdown-group">
+                    <span className="lb-dropdown-header-text">{group.title}</span>
+                    {group.items.map((link) =>
+                      <Navlink key={link.label} link={link} className="lb-dropdown-link dropdown-item text-decoration-none" />,
+                    )}
+                  </div>
+                ))}
+                {/* Dynamic page links under Navegación */}
+                {pageLinks.length > 0 && (
+                  <div className="lb-dropdown-group">
+                    <span className="lb-dropdown-header-text">Navegación</span>
+                    {pageLinks.map((link) =>
+                      <Navlink key={link.label} link={link} className="lb-dropdown-link dropdown-item text-decoration-none" />,
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </nav>
-    {typeof document !== 'undefined' && createPortal(
-      <div className="offcanvas offcanvas-end d-lg-none" tabIndex="-1" id="lbMobileNav" aria-labelledby="lbMobileNavLabel">
-        <div className="offcanvas-header border-bottom">
-          <span id="lbMobileNavLabel" className="fw-bold">Menú</span>
-          <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar menú" />
-        </div>
-        <div className="offcanvas-body d-flex flex-column gap-1 py-3">
-          {mainLinks.map((link) => (
-            <div key={link.label} data-bs-dismiss="offcanvas">
-              <Navlink link={link} className={`lb-dropdown-link dropdown-item py-2 text-decoration-none ${link.class ? link.class : ''}`} />
-            </div>
-          ))}
-          {mainLinks.length > 0 && <hr className="lb-dropdown-divider my-2" />}
-          {menuLinks.map((link) => (
-            <div key={link.label} data-bs-dismiss="offcanvas">
-              <Navlink link={link} className="lb-dropdown-link dropdown-item py-2 text-decoration-none" />
-            </div>
-          ))}
-          {menuLinks.length > 0 && <hr className="lb-dropdown-divider my-2" />}
-          {menuGroups.map((group) => (
-            <div key={group.title} className="lb-dropdown-group">
-              <span className="lb-dropdown-header-text">{group.title}</span>
-              {group.items.map((link) => (
-                <div key={link.label} data-bs-dismiss="offcanvas">
-                  <Navlink link={link} className="lb-dropdown-link dropdown-item py-2 text-decoration-none" />
-                </div>
-              ))}
-            </div>
-          ))}
-          {pageLinks.length > 0 && (
-            <div className="lb-dropdown-group">
-              <span className="lb-dropdown-header-text">Navegación</span>
-              {pageLinks.map((link) => (
-                <div key={link.label} data-bs-dismiss="offcanvas">
-                  <Navlink link={link} className="lb-dropdown-link dropdown-item py-2 text-decoration-none" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>,
-      document.body
-    )}
+      </nav>
+      {typeof document !== 'undefined' && createPortal(
+        <div className="offcanvas offcanvas-end d-lg-none" tabIndex="-1" id="lbMobileNav" aria-labelledby="lbMobileNavLabel">
+          <div className="offcanvas-header border-bottom">
+            <span id="lbMobileNavLabel" className="fw-bold">Menú</span>
+            <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar menú" />
+          </div>
+          <div className="offcanvas-body d-flex flex-column gap-1 py-3">
+            {mainLinks.map((link) => (
+              <div key={link.label} data-bs-dismiss="offcanvas">
+                <Navlink link={link} className={`lb-dropdown-link dropdown-item py-2 text-decoration-none ${link.class ? link.class : ''}`} />
+              </div>
+            ))}
+            {mainLinks.length > 0 && <hr className="lb-dropdown-divider my-2" />}
+            {menuLinks.map((link) => (
+              <div key={link.label} data-bs-dismiss="offcanvas">
+                <Navlink link={link} className="lb-dropdown-link dropdown-item py-2 text-decoration-none" />
+              </div>
+            ))}
+            {menuLinks.length > 0 && <hr className="lb-dropdown-divider my-2" />}
+            {menuGroups.map((group) => (
+              <div key={group.title} className="lb-dropdown-group">
+                <span className="lb-dropdown-header-text">{group.title}</span>
+                {group.items.map((link) => (
+                  <div key={link.label} data-bs-dismiss="offcanvas">
+                    <Navlink link={link} className="lb-dropdown-link dropdown-item py-2 text-decoration-none" />
+                  </div>
+                ))}
+              </div>
+            ))}
+            {pageLinks.length > 0 && (
+              <div className="lb-dropdown-group">
+                <span className="lb-dropdown-header-text">Navegación</span>
+                {pageLinks.map((link) => (
+                  <div key={link.label} data-bs-dismiss="offcanvas">
+                    <Navlink link={link} className="lb-dropdown-link dropdown-item py-2 text-decoration-none" />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
     </>
   )
 }

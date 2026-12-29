@@ -211,9 +211,9 @@ export default function Nosotros() {
             if (!historia?.title && !historiaHtml && !historiaImage && !historiaVideo) return null
             return (
               <section key={sec.key} id="historia" className={joinCssClasses('container py-5 my-md-4', sanitizeCssClass(sec.data?.section_class))}>
-                <div className="row g-4 g-lg-5 align-items-center">
+                <div className="row g-4 g-lg-5 align-items-stretch">
                   {(historia?.title || historiaHtml) && (
-                    <ScrollAnim as="div" className={historiaImage || historiaVideo ? 'col-lg-6' : 'col-12'} animation="fade-right">
+                    <ScrollAnim as="div" className={historiaImage || historiaVideo ? 'col-lg-6 align-self-center' : 'col-12'} animation="fade-right">
                       {historia?.title && (
                         <h2 className="h4 fw-semibold text-uppercase tracking-wider d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-3 mb-4"
                           dangerouslySetInnerHTML={{ __html: historia.title }} />
@@ -229,14 +229,14 @@ export default function Nosotros() {
 
                   {(historiaVideo || historiaImage) && (
                     <ScrollAnim as="div" className="col-lg-6" animation="fade-left">
-                      <div className="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm bg-light">
+                      <div className="lb-split-media rounded-4 shadow-sm bg-light">
                         <SectionMedia
                           videoUrl={historiaVideo}
                           imageUrl={historiaImage}
                           mobileImageUrl={historia?.data?.mobile_image_url ? resolveApiUrl(historia.data.mobile_image_url) : null}
                           alt={historia?.title || ''}
                           controls={historiaVideoControls}
-                          className="w-100 h-100 object-fit-cover d-block"
+                          className={joinCssClasses('w-100 d-block', sanitizeCssClass(historia?.data?.image_class))}
                         />
                       </div>
                     </ScrollAnim>

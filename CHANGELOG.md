@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.5] - 2026-12-29
+
+### Changed
+- `src/styles/components/_utilities.scss`: agregada clase reutilizable `.lb-split-media` (en `lg+` el texto define el alto de la fila con mínimo `45dvh` y la imagen/video se adapta con `position: absolute; inset: 0; object-fit: cover`; en mobile `< lg` conserva ancho 100% y alto `auto` con `min-height: 35dvh` para evitar recortes).
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/pages/Nosotros.jsx`, `src/pages/Brokers.jsx`, `src/pages/Invest.jsx`: aplicadas columnas `align-items-stretch` + `.lb-split-media` en todas las secciones de 2 columnas texto + imagen/video.
+
 ## [0.38.4] - 2026-12-29
 
 ### Removed
