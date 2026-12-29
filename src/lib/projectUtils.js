@@ -93,7 +93,7 @@ export function mapApiProject(p) {
     location: p.direccion,
     comuna: (p.comuna || 'Otros').trim(),
     image: p.salesforce_portada_url || '',
-    entrega: etapaLabel(p.etapa),
+    entrega: p.etapa_label || etapaLabel(p.etapa),
     tipologia,
     precioDesde,
     paginaWeb: p.pagina_web || '',
