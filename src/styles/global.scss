@@ -179,13 +179,55 @@ body {
 }
 
 .modal-backdrop {
-  --bs-backdrop-bg: #000;
-  --bs-backdrop-opacity: 0.78;
+  --bs-backdrop-bg: transparent;
+  --bs-backdrop-opacity: 1;
 }
 
 .modal-backdrop.show {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(10, 14, 20, 0.45);
+  opacity: 1;
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.modal .modal-content:not(.bg-white) {
+  background-color: rgba(18, 20, 24, 0.72);
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+
+  .modal-title,
+  .text-dark {
+    color: #fff !important;
+  }
+
+  .text-secondary,
+  .text-muted,
+  .lb-wysiwyg-content {
+    color: rgba(255, 255, 255, 0.78) !important;
+  }
+
+  .bg-light {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+
+  .btn-outline-secondary,
+  .btn-outline-dark {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.6);
+      color: #fff;
+    }
+  }
 }
 
 @keyframes lb-modal-backdrop-in {

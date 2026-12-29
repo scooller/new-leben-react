@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.1] - 2026-12-29
+
+### Changed
+- `src/styles/global.scss`: aplicado efecto glassmorphism oscuro a `.modal-backdrop.show` (`rgba(10,14,20,0.45)` + `blur(12px) saturate(140%)`) y `.modal .modal-content` (`rgba(18,20,24,0.72)` + `blur(18px) saturate(160%)` + borde translúcido y ajuste automático de contraste de textos, `.btn-close`, `.bg-light` y botones outline).
+
 ## [0.40.0] - 2026-12-29
 
 ### Added
