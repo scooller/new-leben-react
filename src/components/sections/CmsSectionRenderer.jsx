@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
 import ButtonIcon from '../common/ButtonIcon.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
@@ -54,7 +52,7 @@ function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCta
 }
 
 function FaqAccordion({ section, items, contentHtml }) {
-  const [openIdx, setOpenIdx] = useState(-1)
+  const accordionId = `faq-${String(section.key || 'accordion').replace(/[^a-zA-Z0-9_-]/g, '-')}`
   const mid = Math.ceil(items.length / 2)
   const columns = items.length > 1
     ? [
@@ -64,44 +62,44 @@ function FaqAccordion({ section, items, contentHtml }) {
     : [items.map((item, i) => ({ item, idx: i }))]
 
   const renderItem = ({ item, idx }) => {
-    const isOpen = openIdx === idx
     const answerHtml = cleanHtml(item.description)
     const rawTitle = String(item.title || item.eyebrow || '').trim()
     const match = rawTitle.match(/^(\d+\.)\s*(.*)$/)
     const numLabel = match ? match[1] : `${idx + 1}.`
     const titleText = match ? match[2] : rawTitle
+    const headingId = `${accordionId}-heading-${idx}`
+    const collapseId = `${accordionId}-collapse-${idx}`
 
     return (
-      <div key={idx} className="bg-white rounded-4 shadow-sm overflow-hidden">
-        <h3 className="mb-0">
+      <div key={idx} className="accordion-item border-0 bg-white rounded-4 shadow-sm overflow-hidden">
+        <h3 className="accordion-header mb-0" id={headingId}>
           <button
             type="button"
-            className="btn w-100 d-flex align-items-center justify-content-between gap-3 text-start px-4 py-3 border-0 shadow-none bg-transparent"
-            aria-expanded={isOpen}
-            onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+            className="accordion-button collapsed bg-transparent shadow-none fw-medium text-dark lh-sm px-4 py-3"
+            data-bs-toggle="collapse"
+            data-bs-target={`#${collapseId}`}
+            aria-expanded="false"
+            aria-controls={collapseId}
           >
-            <span className="fw-medium text-dark lh-sm">
+            <span>
               <span className="text-danger fw-semibold me-1">{numLabel}</span>
               {titleText}
             </span>
-            <ChevronDown
-              size={20}
-              strokeWidth={2.25}
-              className="text-danger flex-shrink-0"
-              style={{
-                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.2s ease',
-              }}
-              aria-hidden="true"
-            />
           </button>
         </h3>
-        {isOpen && (answerHtml || item.footnote) && (
-          <div className="px-4 pb-4 pt-1 text-secondary small lh-lg">
-            {answerHtml && (
-              <div className="lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: answerHtml }} />
-            )}
-            {item.footnote && <p className="small text-muted mb-0 mt-2">{item.footnote}</p>}
+        {(answerHtml || item.footnote) && (
+          <div
+            id={collapseId}
+            className="accordion-collapse collapse"
+            aria-labelledby={headingId}
+            data-bs-parent={`#${accordionId}`}
+          >
+            <div className="accordion-body px-4 pb-4 pt-1 text-secondary small lh-lg">
+              {answerHtml && (
+                <div className="lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: answerHtml }} />
+              )}
+              {item.footnote && <p className="small text-muted mb-0 mt-2">{item.footnote}</p>}
+            </div>
           </div>
         )}
       </div>
@@ -130,7 +128,7 @@ function FaqAccordion({ section, items, contentHtml }) {
         )}
 
         {items.length > 0 && (
-          <div className="row g-3 g-lg-4 align-items-start">
+          <div id={accordionId} className="accordion row g-3 g-lg-4 align-items-start">
             {columns.map((col, colIdx) => (
               <div key={colIdx} className={columns.length > 1 ? 'col-12 col-lg-6 d-flex flex-column gap-3' : 'col-12 d-flex flex-column gap-3'}>
                 {col.map(renderItem)}
