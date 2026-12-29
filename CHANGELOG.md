@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.1] - 2026-12-29
+
+### Fixed
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/sections/CTASection.jsx`: cuando una sección `banner_cta` en cualquier página tiene `data.items` con imágenes, reutiliza `<CTASection />` como carrusel Bootstrap con ID único por sección y soporte de `banner_width` (`full` 100dvh vs `container` alto automático).
+
+## [0.38.0] - 2026-12-29
+
+### Added
+- `src/styles/components/_utilities.scss`: utilidades `.dvh-100` (`height: 100dvh`) y `.min-dvh-100` (`min-height: 100dvh`).
+
+### Changed
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`: limpieza de títulos/eyebrow/subtítulos vacíos (`cleanHtml` / `trim`) para evitar tags vacíos, y soporte de `data.banner_width` (`full` con `100dvh` por defecto vs `container` con `w-100 h-auto` limpio cuando no hay texto encima).
+
 ## [0.37.0] - 2026-12-29
 
 ### Added

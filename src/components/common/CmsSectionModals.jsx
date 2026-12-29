@@ -87,6 +87,9 @@ export default function CmsSectionModals() {
       {modals.map((section) => {
         const modalKey = normalizeModalKey(section.key)
         if (!modalKey) return null
+        const titleText = cleanHtml(section.title)
+        const eyebrowText = String(section.eyebrow || '').trim()
+        const subtitleText = String(section.subtitle || '').trim()
         const contentHtml = cleanHtml(section.content)
         const sectionClass = sanitizeCssClass(section.data?.section_class)
         const imageClass = sanitizeCssClass(section.data?.image_class)
@@ -112,22 +115,22 @@ export default function CmsSectionModals() {
             id={modalKey}
             show={openKey === modalKey}
             onHide={() => setOpenKey((curr) => (curr === modalKey ? null : curr))}
-            labelledBy={section.title ? titleId : undefined}
-            ariaLabel={!section.title ? modalKey : undefined}
+            labelledBy={titleText ? titleId : undefined}
+            ariaLabel={!titleText ? modalKey : undefined}
             dialogClassName={joinCssClasses('modal-dialog-centered modal-dialog-scrollable', sizeClass, sectionClass)}
             contentClassName={isFullscreen ? 'border-0 rounded-0 shadow-none' : 'border-0 rounded-4 shadow-lg'}
           >
             <div className="modal-header border-0 pb-0 px-4 pt-4">
               <div>
-                {section.eyebrow && (
-                  <p className="text-danger text-uppercase fw-bold small mb-1">{section.eyebrow}</p>
+                {eyebrowText && (
+                  <p className="text-danger text-uppercase fw-bold small mb-1">{eyebrowText}</p>
                 )}
-                {section.title && (
+                {titleText && (
                   <h2 id={titleId} className="modal-title h4 fw-bold text-dark mb-0">
-                    {section.title}
+                    {titleText}
                   </h2>
                 )}
-                {section.subtitle && <p className="text-secondary small mb-0 mt-1">{section.subtitle}</p>}
+                {subtitleText && <p className="text-secondary small mb-0 mt-1">{subtitleText}</p>}
               </div>
               <button
                 type="button"

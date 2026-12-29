@@ -9,28 +9,29 @@ import SectionMedia from '../common/SectionMedia.jsx'
 const CAROUSEL_ID = 'bannerCtaCarousel'
 const isExternalUrl = (url) => /^https?:\/\//i.test(String(url || '').trim())
 
-function SlidePicture({ slide }) {
+function SlidePicture({ slide, fullWidth = false }) {
   const imgClass = sanitizeCssClass(slide.imageClass)
   if (slide.videoUrl) {
     return (
       <SectionMedia
         videoUrl={slide.videoUrl}
         imageUrl={slide.desktopImage}
+        mobileImageUrl={slide.mobileImage}
         alt={slide.alt}
         controls={slide.videoControls}
-        className={joinCssClasses('w-100 d-block object-fit-cover', imgClass)}
+        className={joinCssClasses('w-100 d-block object-fit-cover', fullWidth ? 'dvh-100' : '', imgClass)}
       />
     )
   }
   return (
     <picture>
       {slide.mobileImage && (
-        <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+        <source media="(max-width: 767.98px)" srcSet={slide.mobileImage} />
       )}
       <img
         src={slide.desktopImage}
         alt={slide.alt}
-        className={joinCssClasses('img-fluid d-block w-100 mx-auto', imgClass)}
+        className={joinCssClasses(fullWidth ? 'w-100 dvh-100 object-fit-cover d-block' : 'img-fluid d-block w-100 mx-auto', imgClass)}
         loading="lazy"
         decoding="async"
       />
@@ -126,9 +127,20 @@ export default function CTASection({ section: propSection, loading: propLoading 
 
   if (loaded && total === 0) return null
 
+  const carouselId = section?.key
+    ? `${CAROUSEL_ID}-${String(section.key).replace(/[^a-zA-Z0-9_-]/g, '-')}`
+    : CAROUSEL_ID
+  const isFullWidth = section?.data?.banner_width === 'full'
+
   return (
-    <ScrollAnim as="section" className={joinCssClasses('lb-cta', sanitizeCssClass(section?.data?.section_class))} animation="scale" duration={1}>
-      <div className="container text-center p-0 lb-shadow-down">
+    <ScrollAnim
+      as="section"
+      id={section?.key || undefined}
+      className={joinCssClasses(isFullWidth ? 'position-relative overflow-hidden' : 'lb-cta', sanitizeCssClass(section?.data?.section_class))}
+      animation="scale"
+      duration={1}
+    >
+      <div className={isFullWidth ? 'w-100 text-center p-0' : 'container text-center p-0 lb-shadow-down'}>
         {!loaded ? (
           <div className="placeholder-glow w-100" style={{ aspectRatio: '17 / 5' }} aria-hidden="true">
             <span className="placeholder w-100 h-100 bg-secondary opacity-25 d-block" />
@@ -136,7 +148,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
         ) : (
           <div
             ref={carouselRef}
-            id={CAROUSEL_ID}
+            id={carouselId}
             className="carousel slide carousel-fade"
           >
             {total > 1 && (
@@ -145,7 +157,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
                   <button
                     key={slide.id}
                     type="button"
-                    data-bs-target={`#${CAROUSEL_ID}`}
+                    data-bs-target={`#${carouselId}`}
                     data-bs-slide-to={idx}
                     className={idx === 0 ? 'active' : undefined}
                     aria-current={idx === 0 ? 'true' : undefined}
@@ -157,7 +169,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
 
             <div className="carousel-inner">
               {slides.map((slide, idx) => {
-                const content = <SlidePicture slide={slide} />
+                const content = <SlidePicture slide={slide} fullWidth={isFullWidth} />
                 const canLink = Boolean(slide.url && !(slide.videoUrl && slide.videoControls))
                 const isInternalRoute = canLink && slide.url.startsWith('/') && !slide.url.startsWith('//')
                 return (
@@ -192,7 +204,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
                 <button
                   type="button"
                   className="carousel-control-prev"
-                  data-bs-target={`#${CAROUSEL_ID}`}
+                  data-bs-target={`#${carouselId}`}
                   data-bs-slide="prev"
                 >
                   <span className="carousel-control-prev-icon" aria-hidden="true" />
@@ -201,7 +213,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
                 <button
                   type="button"
                   className="carousel-control-next"
-                  data-bs-target={`#${CAROUSEL_ID}`}
+                  data-bs-target={`#${carouselId}`}
                   data-bs-slide="next"
                 >
                   <span className="carousel-control-next-icon" aria-hidden="true" />

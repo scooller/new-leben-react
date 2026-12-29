@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
 import ButtonIcon from '../common/ButtonIcon.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
+import CTASection from './CTASection.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
 import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
@@ -108,17 +109,20 @@ function FaqAccordion({ section, items, contentHtml }) {
   }
 
   const sectionClass = sanitizeCssClass(section.data?.section_class)
+  const titleHtml = cleanHtml(section.title)
+  const eyebrowText = String(section.eyebrow || '').trim()
+  const subtitleText = String(section.subtitle || '').trim()
 
   return (
     <section id={section.key} className={joinCssClasses('py-5 bg-light', sectionClass)}>
       <div className="container py-md-3">
-        {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
+        {(eyebrowText || titleHtml || subtitleText || contentHtml) && (
           <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '820px' }}>
-            {section.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{section.eyebrow}</p>}
-            {section.title && (
-              <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: section.title }} />
+            {eyebrowText && <p className="text-danger text-uppercase fw-bold small mb-2">{eyebrowText}</p>}
+            {titleHtml && (
+              <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: titleHtml }} />
             )}
-            {section.subtitle && <p className="text-secondary mb-0">{section.subtitle}</p>}
+            {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
             {contentHtml && (
               <div className="text-secondary mt-2 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
             )}
@@ -152,6 +156,9 @@ function FaqAccordion({ section, items, contentHtml }) {
 export default function CmsSectionRenderer({ section }) {
   if (!section || section.is_active === false || section.type === 'modal') return null
 
+  const titleHtml = cleanHtml(section.title)
+  const eyebrowText = String(section.eyebrow || '').trim()
+  const subtitleText = String(section.subtitle || '').trim()
   const contentHtml = cleanHtml(section.content)
   const sectionClass = sanitizeCssClass(section.data?.section_class)
   const imageClass = sanitizeCssClass(section.data?.image_class)
@@ -159,6 +166,7 @@ export default function CmsSectionRenderer({ section }) {
   const mobileImageUrl = section.data?.mobile_image_url ? resolveApiUrl(section.data.mobile_image_url) : null
   const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
   const videoControls = Boolean(section.data?.video_controls)
+  const bannerWidth = section.data?.banner_width === 'container' ? 'container' : 'full'
   const bannerUrl = String(section.data?.banner_url || '').trim() || null
   const mapEmbedUrl = section.data?.map_embed_url || null
   const items = Array.isArray(section.data?.items) ? section.data.items : []
@@ -170,9 +178,9 @@ export default function CmsSectionRenderer({ section }) {
   const secondaryCtaIcon = section.data?.secondary_cta_icon || ''
 
   const hasContent = Boolean(
-    section.eyebrow ||
-    section.title ||
-    section.subtitle ||
+    eyebrowText ||
+    titleHtml ||
+    subtitleText ||
     contentHtml ||
     imageUrl ||
     mobileImageUrl ||
@@ -189,16 +197,74 @@ export default function CmsSectionRenderer({ section }) {
   }
 
   if (section.type === 'banner_cta') {
+    const hasItemSlides = items.some((item) => item?.image_url || item?.mobile_image_url)
+    if (hasItemSlides) {
+      return <CTASection section={section} />
+    }
+
+    const hasMedia = Boolean(videoUrl || imageUrl || mobileImageUrl)
+    const hasTextOrCta = Boolean(eyebrowText || titleHtml || subtitleText || contentHtml || ctaText || secondaryCtaText)
     const canLinkBanner = Boolean(bannerUrl && !(videoUrl && videoControls))
     const isInternalBannerLink = canLinkBanner && bannerUrl.startsWith('/') && !bannerUrl.startsWith('//')
     const isExternalBannerLink = canLinkBanner && /^https?:\/\//i.test(bannerUrl)
-    const bannerAriaLabel = section.title
-      ? String(section.title).replace(/<[^>]*>/g, '').trim() || 'Ver más'
+    const bannerAriaLabel = titleHtml
+      ? String(titleHtml).replace(/<[^>]*>/g, '').trim() || 'Ver más'
       : 'Ver más'
 
-    return (
-      <section id={section.key} className={joinCssClasses('py-5 bg-dark text-white position-relative overflow-hidden', sectionClass)}>
-        {(videoUrl || imageUrl || mobileImageUrl) && (
+    const bannerLinkEl = canLinkBanner ? (
+      isInternalBannerLink ? (
+        <Link to={bannerUrl} className="stretched-link" aria-label={bannerAriaLabel} />
+      ) : (
+        <a
+          href={bannerUrl}
+          className="stretched-link"
+          aria-label={bannerAriaLabel}
+          target={isExternalBannerLink ? '_blank' : undefined}
+          rel={isExternalBannerLink ? 'noopener noreferrer' : undefined}
+        />
+      )
+    ) : null
+
+    // Pure media banner (no text or CTA buttons overlaid)
+    if (!hasTextOrCta && hasMedia) {
+      if (bannerWidth === 'container') {
+        return (
+          <section id={section.key} className={joinCssClasses('py-4 py-md-5', sectionClass)}>
+            <div className="container">
+              <div className="position-relative overflow-hidden rounded-4">
+                <SectionMedia
+                  videoUrl={videoUrl}
+                  imageUrl={imageUrl}
+                  mobileImageUrl={mobileImageUrl}
+                  alt={bannerAriaLabel}
+                  controls={videoControls}
+                  className={joinCssClasses('w-100 h-auto d-block', imageClass)}
+                />
+                {bannerLinkEl}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      return (
+        <section id={section.key} className={joinCssClasses('position-relative overflow-hidden dvh-100', sectionClass)}>
+          <SectionMedia
+            videoUrl={videoUrl}
+            imageUrl={imageUrl}
+            mobileImageUrl={mobileImageUrl}
+            alt={bannerAriaLabel}
+            controls={videoControls}
+            className={joinCssClasses('w-100 h-100 object-fit-cover d-block', imageClass)}
+          />
+          {bannerLinkEl}
+        </section>
+      )
+    }
+
+    const overlayBody = (
+      <>
+        {hasMedia && (
           <SectionMedia
             videoUrl={videoUrl}
             imageUrl={imageUrl}
@@ -208,43 +274,51 @@ export default function CmsSectionRenderer({ section }) {
             className={joinCssClasses('position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-25', videoControls ? '' : 'pe-none', imageClass)}
           />
         )}
-        {canLinkBanner && (
-          isInternalBannerLink ? (
-            <Link to={bannerUrl} className="stretched-link" aria-label={bannerAriaLabel} />
-          ) : (
-            <a
-              href={bannerUrl}
-              className="stretched-link"
-              aria-label={bannerAriaLabel}
-              target={isExternalBannerLink ? '_blank' : undefined}
-              rel={isExternalBannerLink ? 'noopener noreferrer' : undefined}
-            />
-          )
-        )}
+        {bannerLinkEl}
         <div className="container position-relative z-1 py-md-4 text-center" style={{ maxWidth: '820px' }}>
           <ScrollAnim animation="fade-up">
-            {section.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{section.eyebrow}</p>}
-            {section.title && (
-              <h2 className="display-6 fw-bold text-white mb-3" dangerouslySetInnerHTML={{ __html: section.title }} />
+            {eyebrowText && <p className="text-danger text-uppercase fw-bold small mb-2">{eyebrowText}</p>}
+            {titleHtml && (
+              <h2 className="display-6 fw-bold text-white mb-3" dangerouslySetInnerHTML={{ __html: titleHtml }} />
             )}
-            {section.subtitle && <p className="lead text-white text-opacity-75 mb-3">{section.subtitle}</p>}
+            {subtitleText && <p className="lead text-white text-opacity-75 mb-3">{subtitleText}</p>}
             {contentHtml && (
               <div className="text-white text-opacity-75 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
             )}
-            <div className="position-relative z-2">
-              <SectionCtas
-                ctaText={ctaText}
-                ctaHref={ctaHref}
-                ctaIcon={ctaIcon}
-                secondaryCtaText={secondaryCtaText}
-                secondaryCtaHref={secondaryCtaHref}
-                secondaryCtaIcon={secondaryCtaIcon}
-                centered
-                dark
-              />
-            </div>
+            {(ctaText || secondaryCtaText) && (
+              <div className="position-relative z-2">
+                <SectionCtas
+                  ctaText={ctaText}
+                  ctaHref={ctaHref}
+                  ctaIcon={ctaIcon}
+                  secondaryCtaText={secondaryCtaText}
+                  secondaryCtaHref={secondaryCtaHref}
+                  secondaryCtaIcon={secondaryCtaIcon}
+                  centered
+                  dark
+                />
+              </div>
+            )}
           </ScrollAnim>
         </div>
+      </>
+    )
+
+    if (bannerWidth === 'container') {
+      return (
+        <section id={section.key} className={joinCssClasses('py-4 py-md-5', sectionClass)}>
+          <div className="container">
+            <div className="py-5 px-4 bg-dark text-white position-relative overflow-hidden rounded-4">
+              {overlayBody}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    return (
+      <section id={section.key} className={joinCssClasses('py-5 bg-dark text-white position-relative overflow-hidden d-flex align-items-center min-dvh-100', sectionClass)}>
+        {overlayBody}
       </section>
     )
   }
@@ -253,13 +327,13 @@ export default function CmsSectionRenderer({ section }) {
     return (
       <section id={section.key} className={joinCssClasses('py-5 bg-white', sectionClass)}>
         <div className="container">
-          {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
+          {(eyebrowText || titleHtml || subtitleText || contentHtml) && (
             <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '760px' }}>
-              {section.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{section.eyebrow}</p>}
-              {section.title && (
-                <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: section.title }} />
+              {eyebrowText && <p className="text-danger text-uppercase fw-bold small mb-2">{eyebrowText}</p>}
+              {titleHtml && (
+                <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: titleHtml }} />
               )}
-              {section.subtitle && <p className="text-secondary mb-0">{section.subtitle}</p>}
+              {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
               {contentHtml && (
                 <div className="text-secondary mt-2 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
               )}
@@ -311,13 +385,13 @@ export default function CmsSectionRenderer({ section }) {
     return (
       <section id={section.key} className={joinCssClasses('py-5 bg-light', sectionClass)}>
         <div className="container">
-          {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
+          {(eyebrowText || titleHtml || subtitleText || contentHtml) && (
             <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '760px' }}>
-              {section.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{section.eyebrow}</p>}
-              {section.title && (
-                <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: section.title }} />
+              {eyebrowText && <p className="text-danger text-uppercase fw-bold small mb-2">{eyebrowText}</p>}
+              {titleHtml && (
+                <h2 className="h2 fw-bold text-dark mb-2" dangerouslySetInnerHTML={{ __html: titleHtml }} />
               )}
-              {section.subtitle && <p className="text-secondary mb-0">{section.subtitle}</p>}
+              {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
               {contentHtml && (
                 <div className="text-secondary mt-2 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
               )}
@@ -389,11 +463,11 @@ export default function CmsSectionRenderer({ section }) {
         <div className="row g-4 g-lg-5 align-items-center">
           <div className={hasMedia ? 'col-lg-6' : 'col-12'}>
             <ScrollAnim animation="fade-up">
-              {section.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{section.eyebrow}</p>}
-              {section.title && (
-                <h2 className="h2 fw-bold text-dark mb-3" dangerouslySetInnerHTML={{ __html: section.title }} />
+              {eyebrowText && <p className="text-danger text-uppercase fw-bold small mb-2">{eyebrowText}</p>}
+              {titleHtml && (
+                <h2 className="h2 fw-bold text-dark mb-3" dangerouslySetInnerHTML={{ __html: titleHtml }} />
               )}
-              {section.subtitle && <p className="lead text-secondary mb-3">{section.subtitle}</p>}
+              {subtitleText && <p className="lead text-secondary mb-3">{subtitleText}</p>}
               {contentHtml && (
                 <div className="text-secondary lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
               )}
