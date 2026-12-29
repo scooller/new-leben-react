@@ -5,6 +5,7 @@ import { apiFetch } from '../../lib/apiFetch.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import BsModal from '../common/BsModal.jsx'
+import Turnstile from '../common/Turnstile.jsx'
 
 /**
  * Project Team Agents section — standard canonical contact section
@@ -118,6 +119,7 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
 
   const handleSchedule = (e) => {
     e.preventDefault()
+    if (!turnstileToken) return
     const agent = agents.find(a => a.email === selectedAgent) || agents[0]
     if (!agent) return
 
@@ -127,11 +129,13 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
     setShowModal(false)
     setSelectedDate('')
     setSelectedTime('')
+    setTurnstileToken(null)
   }
 
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedTime, setSelectedTime] = useState('')
   const [selectedAgent, setSelectedAgent] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState(null)
 
   return (
     <section className="lb-inn-team-agents" id="contacto">
@@ -257,10 +261,19 @@ export default function ProjectTeamAgents({ data = {}, apiId }) {
                       ))}
                     </div>
                   </div>
+                  {showModal && (
+                    <div className="pt-1">
+                      <Turnstile
+                        theme="light"
+                        onVerify={(token) => setTurnstileToken(token)}
+                        onExpire={() => setTurnstileToken(null)}
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="modal-footer border-0 pt-0">
                   <button type="button" className="btn btn-link text-muted" onClick={() => setShowModal(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-primary" disabled={!selectedDate || !selectedTime}>Confirmar vía WhatsApp</button>
+                  <button type="submit" className="btn btn-primary" disabled={!selectedDate || !selectedTime || !turnstileToken}>Confirmar vía WhatsApp</button>
                 </div>
               </form>
         </BsModal>

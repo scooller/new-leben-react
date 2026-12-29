@@ -5,6 +5,7 @@ import { loginUser } from '../store/slices/authSlice.js'
 import { images } from '../data/content.js'
 import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { useBsTooltips } from '../hooks/useBsTooltips.js'
+import Turnstile from '../components/common/Turnstile.jsx'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -15,12 +16,14 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState(null)
 
   useBsTooltips([showPass])
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    dispatch(loginUser({ email, password }))
+    if (!turnstileToken) return
+    dispatch(loginUser({ email, password, cf_turnstile_response: turnstileToken }))
   }
 
   // Redirect if login succeeds
@@ -93,7 +96,13 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" disabled={loading} className="btn btn-success d-flex align-items-center justify-content-center gap-2 fw-semibold py-2">
+          <Turnstile
+            theme="light"
+            onVerify={(token) => setTurnstileToken(token)}
+            onExpire={() => setTurnstileToken(null)}
+          />
+
+          <button type="submit" disabled={loading || !turnstileToken} className="btn btn-success d-flex align-items-center justify-content-center gap-2 fw-semibold py-2">
             {loading ? 'Ingresando...' : 'Ingresar'}
             <ArrowRight size={18} />
           </button>
