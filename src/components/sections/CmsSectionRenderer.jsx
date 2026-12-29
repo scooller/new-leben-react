@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
 import ButtonIcon from '../common/ButtonIcon.jsx'
@@ -155,8 +156,10 @@ export default function CmsSectionRenderer({ section }) {
   const sectionClass = sanitizeCssClass(section.data?.section_class)
   const imageClass = sanitizeCssClass(section.data?.image_class)
   const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
+  const mobileImageUrl = section.data?.mobile_image_url ? resolveApiUrl(section.data.mobile_image_url) : null
   const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
   const videoControls = Boolean(section.data?.video_controls)
+  const bannerUrl = String(section.data?.banner_url || '').trim() || null
   const mapEmbedUrl = section.data?.map_embed_url || null
   const items = Array.isArray(section.data?.items) ? section.data.items : []
   const ctaText = section.data?.cta_text || section.data?.button_label || ''
@@ -172,6 +175,7 @@ export default function CmsSectionRenderer({ section }) {
     section.subtitle ||
     contentHtml ||
     imageUrl ||
+    mobileImageUrl ||
     videoUrl ||
     mapEmbedUrl ||
     items.length > 0 ||
@@ -185,15 +189,37 @@ export default function CmsSectionRenderer({ section }) {
   }
 
   if (section.type === 'banner_cta') {
+    const canLinkBanner = Boolean(bannerUrl && !(videoUrl && videoControls))
+    const isInternalBannerLink = canLinkBanner && bannerUrl.startsWith('/') && !bannerUrl.startsWith('//')
+    const isExternalBannerLink = canLinkBanner && /^https?:\/\//i.test(bannerUrl)
+    const bannerAriaLabel = section.title
+      ? String(section.title).replace(/<[^>]*>/g, '').trim() || 'Ver más'
+      : 'Ver más'
+
     return (
       <section id={section.key} className={joinCssClasses('py-5 bg-dark text-white position-relative overflow-hidden', sectionClass)}>
-        {(videoUrl || imageUrl) && (
+        {(videoUrl || imageUrl || mobileImageUrl) && (
           <SectionMedia
             videoUrl={videoUrl}
             imageUrl={imageUrl}
+            mobileImageUrl={mobileImageUrl}
+            controls={videoControls}
             ariaHidden
-            className={joinCssClasses('position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-25 pe-none', imageClass)}
+            className={joinCssClasses('position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-25', videoControls ? '' : 'pe-none', imageClass)}
           />
+        )}
+        {canLinkBanner && (
+          isInternalBannerLink ? (
+            <Link to={bannerUrl} className="stretched-link" aria-label={bannerAriaLabel} />
+          ) : (
+            <a
+              href={bannerUrl}
+              className="stretched-link"
+              aria-label={bannerAriaLabel}
+              target={isExternalBannerLink ? '_blank' : undefined}
+              rel={isExternalBannerLink ? 'noopener noreferrer' : undefined}
+            />
+          )
         )}
         <div className="container position-relative z-1 py-md-4 text-center" style={{ maxWidth: '820px' }}>
           <ScrollAnim animation="fade-up">
@@ -205,16 +231,18 @@ export default function CmsSectionRenderer({ section }) {
             {contentHtml && (
               <div className="text-white text-opacity-75 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
             )}
-            <SectionCtas
-              ctaText={ctaText}
-              ctaHref={ctaHref}
-              ctaIcon={ctaIcon}
-              secondaryCtaText={secondaryCtaText}
-              secondaryCtaHref={secondaryCtaHref}
-              secondaryCtaIcon={secondaryCtaIcon}
-              centered
-              dark
-            />
+            <div className="position-relative z-2">
+              <SectionCtas
+                ctaText={ctaText}
+                ctaHref={ctaHref}
+                ctaIcon={ctaIcon}
+                secondaryCtaText={secondaryCtaText}
+                secondaryCtaHref={secondaryCtaHref}
+                secondaryCtaIcon={secondaryCtaIcon}
+                centered
+                dark
+              />
+            </div>
           </ScrollAnim>
         </div>
       </section>
@@ -242,16 +270,17 @@ export default function CmsSectionRenderer({ section }) {
               {items.map((item, idx) => {
                 const descHtml = cleanHtml(item.description)
                 const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
+                const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                 return (
                   <div key={idx} className="col">
                     <ScrollAnim animation="fade-up" delay={0.05 * idx}>
-                      {itemImg && (
-                        <img
-                          src={itemImg}
+                      {(itemImg || itemMobileImg) && (
+                        <SectionMedia
+                          imageUrl={itemImg}
+                          mobileImageUrl={itemMobileImg}
                           alt={item.title || ''}
                           className={joinCssClasses('img-fluid rounded-3 mb-3 object-fit-cover', sanitizeCssClass(item.image_class))}
                           style={{ maxHeight: '72px' }}
-                          loading="lazy"
                         />
                       )}
                       {item.eyebrow && <p className="text-danger text-uppercase fw-bold small mb-1">{item.eyebrow}</p>}
@@ -299,16 +328,17 @@ export default function CmsSectionRenderer({ section }) {
               {items.map((item, idx) => {
                 const descHtml = cleanHtml(item.description)
                 const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
+                const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                 return (
                   <div key={idx} className="col">
                     <ScrollAnim animation="fade-up" delay={0.05 * idx} className="card border-0 rounded-4 shadow-sm h-100 overflow-hidden">
-                      {itemImg && (
+                      {(itemImg || itemMobileImg) && (
                         <div className="ratio ratio-16x9 bg-light">
-                          <img
-                            src={itemImg}
+                          <SectionMedia
+                            imageUrl={itemImg}
+                            mobileImageUrl={itemMobileImg}
                             alt={item.title || ''}
                             className={joinCssClasses('w-100 h-100 object-fit-cover', sanitizeCssClass(item.image_class))}
-                            loading="lazy"
                           />
                         </div>
                       )}
@@ -352,7 +382,7 @@ export default function CmsSectionRenderer({ section }) {
   }
 
   // Default: custom section
-  const hasMedia = Boolean(imageUrl || videoUrl || mapEmbedUrl)
+  const hasMedia = Boolean(imageUrl || mobileImageUrl || videoUrl || mapEmbedUrl)
   return (
     <section id={section.key} className={joinCssClasses('py-5 bg-white', sectionClass)}>
       <div className="container">
@@ -400,18 +430,19 @@ export default function CmsSectionRenderer({ section }) {
                     <SectionMedia
                       videoUrl={videoUrl}
                       imageUrl={imageUrl}
+                      mobileImageUrl={mobileImageUrl}
                       alt={section.title || ''}
                       controls={videoControls}
                       className={joinCssClasses('w-100 h-100 object-fit-cover d-block', imageClass)}
                     />
                   </div>
-                ) : imageUrl ? (
+                ) : (imageUrl || mobileImageUrl) ? (
                   <div className="rounded-4 overflow-hidden shadow-sm">
-                    <img
-                      src={imageUrl}
+                    <SectionMedia
+                      imageUrl={imageUrl}
+                      mobileImageUrl={mobileImageUrl}
                       alt={section.title || ''}
                       className={joinCssClasses('img-fluid w-100 d-block', imageClass)}
-                      loading="lazy"
                     />
                   </div>
                 ) : mapEmbedUrl ? (

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0] - 2026-12-29
+
+### Added
+- `src/components/common/SectionMedia.jsx`: soporte de `mobileImageUrl` mediante `<picture>` nativo (`max-width: 767.98px`).
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/sections/CTASection.jsx`: soporte de `data.banner_url` en `banner_cta` (clic en imagen/video redirige a la URL con `stretched-link`, desactivado si `video_controls` está activo; botones CTA elevados a `z-2`).
+
+### Changed
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`, `src/components/sections/CTASection.jsx`, `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`, `src/pages/Nosotros.jsx`: conectadas imágenes mobile (`mobile_image_url`) en secciones e ítems CMS.
+
 ## [0.36.2] - 2026-12-29
 
 ### Fixed

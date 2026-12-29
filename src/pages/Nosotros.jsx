@@ -233,6 +233,7 @@ export default function Nosotros() {
                         <SectionMedia
                           videoUrl={historiaVideo}
                           imageUrl={historiaImage}
+                          mobileImageUrl={historia?.data?.mobile_image_url ? resolveApiUrl(historia.data.mobile_image_url) : null}
                           alt={historia?.title || ''}
                           controls={historiaVideoControls}
                           className="w-100 h-100 object-fit-cover d-block"
@@ -397,6 +398,7 @@ export default function Nosotros() {
                 style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
                 video={quienesVideo}
                 image={quienesImage}
+                mobileImage={quienesSection?.data?.mobile_image_url ? resolveApiUrl(quienesSection.data.mobile_image_url) : undefined}
                 bgClassName={sanitizeCssClass(sec.data?.image_class)}
                 overlayClassName="bg-black bg-opacity-25"
                 aria-label={quienesSection?.title || ''}

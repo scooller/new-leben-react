@@ -91,19 +91,23 @@ export default function CTASection({ section: propSection, loading: propLoading 
     const singleDesktop = section?.data?.image_url
       ? resolveApiUrl(section.data.image_url)
       : null
+    const singleMobile = section?.data?.mobile_image_url
+      ? resolveApiUrl(section.data.mobile_image_url)
+      : null
+    const singlePrimary = singleDesktop || singleMobile
     const singleVideo = section?.data?.video_url
       ? resolveApiUrl(section.data.video_url)
       : null
 
-    return singleDesktop || singleVideo
+    return singlePrimary || singleVideo
       ? [
         {
           id: 'default',
-          desktopImage: singleDesktop,
-          mobileImage: null,
+          desktopImage: singlePrimary,
+          mobileImage: singleMobile && singleMobile !== singlePrimary ? singleMobile : null,
           videoUrl: singleVideo,
           videoControls: Boolean(section?.data?.video_controls),
-          url: String(section?.data?.cta_href || section?.data?.button_url || '').trim() || null,
+          url: String(section?.data?.banner_url || section?.data?.cta_href || section?.data?.button_url || '').trim() || null,
           alt: section?.title || '',
           imageClass: section?.data?.image_class || '',
         },
@@ -154,20 +158,26 @@ export default function CTASection({ section: propSection, loading: propLoading 
             <div className="carousel-inner">
               {slides.map((slide, idx) => {
                 const content = <SlidePicture slide={slide} />
+                const canLink = Boolean(slide.url && !(slide.videoUrl && slide.videoControls))
+                const isInternalRoute = canLink && slide.url.startsWith('/') && !slide.url.startsWith('//')
                 return (
                   <div
                     key={slide.id}
                     className={`carousel-item${idx === 0 ? ' active' : ''}`}
                   >
-                    {slide.url ? (
+                    {canLink ? (
                       isExternalUrl(slide.url) ? (
                         <a href={slide.url} target="_blank" rel="noopener noreferrer" className="d-block">
                           {content}
                         </a>
-                      ) : (
+                      ) : isInternalRoute ? (
                         <Link to={slide.url} className="d-block">
                           {content}
                         </Link>
+                      ) : (
+                        <a href={slide.url} className="d-block">
+                          {content}
+                        </a>
                       )
                     ) : (
                       content

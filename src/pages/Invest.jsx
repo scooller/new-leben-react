@@ -43,9 +43,21 @@ const isInvestProject = (p) => {
   return tipos.some((t) => String(t).trim().toLowerCase() === 'invest')
 }
 
-function ImageWithSkeleton({ src, alt, className = '', style, minHeight = '320px', dark = false }) {
+function ImageWithSkeleton({ src, mobileSrc, alt, className = '', style, minHeight = '320px', dark = false }) {
+  const primarySrc = src || mobileSrc || ''
   const [loadedSrc, setLoadedSrc] = useState(null)
-  const isLoaded = Boolean(src) && loadedSrc === src
+  const isLoaded = Boolean(primarySrc) && loadedSrc === primarySrc
+
+  const imgEl = primarySrc ? (
+    <img
+      src={primarySrc}
+      alt={alt}
+      className={className}
+      style={{ ...style, opacity: isLoaded ? 1 : 0, transition: 'opacity 0.25s ease' }}
+      onLoad={() => setLoadedSrc(primarySrc)}
+      onError={() => setLoadedSrc(primarySrc)}
+    />
+  ) : null
 
   return (
     <div
@@ -62,15 +74,13 @@ function ImageWithSkeleton({ src, alt, className = '', style, minHeight = '320px
           />
         </div>
       )}
-      {src && (
-        <img
-          src={src}
-          alt={alt}
-          className={className}
-          style={{ ...style, opacity: isLoaded ? 1 : 0, transition: 'opacity 0.25s ease' }}
-          onLoad={() => setLoadedSrc(src)}
-          onError={() => setLoadedSrc(src)}
-        />
+      {imgEl && (
+        mobileSrc && mobileSrc !== primarySrc ? (
+          <picture>
+            <source media="(max-width: 767.98px)" srcSet={mobileSrc} />
+            {imgEl}
+          </picture>
+        ) : imgEl
       )}
     </div>
   )
@@ -129,6 +139,7 @@ function mergeInvestContent(apiPage, pageLoaded) {
         contentHtml: cleanHtml(vpSec.content),
         description: vpSec.subtitle || '',
         image: resolveImg(vpSec.data?.image_url),
+        mobileImage: resolveImg(vpSec.data?.mobile_image_url),
         video: resolveImg(vpSec.data?.video_url),
         videoControls: Boolean(vpSec.data?.video_controls),
         items: vpItems,
@@ -150,6 +161,7 @@ function mergeInvestContent(apiPage, pageLoaded) {
         contentHtml: cleanHtml(advSec.content),
         description: advSec.subtitle || '',
         image: resolveImg(advSec.data?.image_url),
+        mobileImage: resolveImg(advSec.data?.mobile_image_url),
         video: resolveImg(advSec.data?.video_url),
         videoControls: Boolean(advSec.data?.video_controls),
         cards: advItems,
@@ -165,6 +177,7 @@ function mergeInvestContent(apiPage, pageLoaded) {
         ctaHref: smartSec.data?.cta_href || '',
         ctaIcon: smartSec.data?.cta_icon || '',
         image: resolveImg(smartSec.data?.image_url),
+        mobileImage: resolveImg(smartSec.data?.mobile_image_url),
         video: resolveImg(smartSec.data?.video_url),
         videoControls: Boolean(smartSec.data?.video_controls),
       }
@@ -572,13 +585,14 @@ export default function Invest() {
                   </ScrollAnim>
                 </div>
 
-                {(data.valueProp.video || data.valueProp.image) && (
+                {(data.valueProp.video || data.valueProp.image || data.valueProp.mobileImage) && (
                   <div className="col-lg-6">
                     <ScrollAnim animation="fade-up" delay={0.15} className="rounded-4 overflow-hidden shadow-sm">
                       {data.valueProp.video ? (
                         <SectionMedia
                           videoUrl={data.valueProp.video}
                           imageUrl={data.valueProp.image}
+                          mobileImageUrl={data.valueProp.mobileImage}
                           alt={data.valueProp.eyebrow || ''}
                           controls={data.valueProp.videoControls}
                           className="w-100 h-100 object-fit-cover d-block"
@@ -587,6 +601,7 @@ export default function Invest() {
                       ) : (
                         <ImageWithSkeleton
                           src={data.valueProp.image}
+                          mobileSrc={data.valueProp.mobileImage}
                           alt={data.valueProp.eyebrow || ''}
                           className="img-fluid w-100 d-block"
                           minHeight="360px"
@@ -809,13 +824,14 @@ export default function Invest() {
           <section key={sec.key} id="advisory" className="py-5 bg-white">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
-                {(data.advisory.video || data.advisory.image) && (
+                {(data.advisory.video || data.advisory.image || data.advisory.mobileImage) && (
                   <div className="col-lg-6">
                     <ScrollAnim animation="fade-up" className="rounded-4 overflow-hidden shadow-sm">
                       {data.advisory.video ? (
                         <SectionMedia
                           videoUrl={data.advisory.video}
                           imageUrl={data.advisory.image}
+                          mobileImageUrl={data.advisory.mobileImage}
                           alt={data.advisory.title || ''}
                           controls={data.advisory.videoControls}
                           className="w-100 h-100 object-fit-cover d-block"
@@ -824,6 +840,7 @@ export default function Invest() {
                       ) : (
                         <ImageWithSkeleton
                           src={data.advisory.image}
+                          mobileSrc={data.advisory.mobileImage}
                           alt={data.advisory.title || ''}
                           className="img-fluid w-100 d-block"
                           style={{ minHeight: '440px', objectFit: 'cover' }}
@@ -881,13 +898,14 @@ export default function Invest() {
           <section key={sec.key} id="smart-banner" className="text-white p-0 overflow-hidden" style={{ backgroundColor: '#141414' }}>
             <div className="container-fluid px-0">
               <ScrollAnim animation="fade-up" className="row g-0 align-items-stretch">
-                {(data.smartBanner.video || data.smartBanner.image) && (
+                {(data.smartBanner.video || data.smartBanner.image || data.smartBanner.mobileImage) && (
                   <div className="col-lg-5">
                     <div className="h-100" style={{ minHeight: '420px', maxHeight: '515px', overflow: 'hidden' }}>
                       {data.smartBanner.video ? (
                         <SectionMedia
                           videoUrl={data.smartBanner.video}
                           imageUrl={data.smartBanner.image}
+                          mobileImageUrl={data.smartBanner.mobileImage}
                           alt={data.smartBanner.eyebrow || ''}
                           controls={data.smartBanner.videoControls}
                           className="w-100 h-100 object-fit-cover d-block"
@@ -895,6 +913,7 @@ export default function Invest() {
                       ) : (
                         <ImageWithSkeleton
                           src={data.smartBanner.image}
+                          mobileSrc={data.smartBanner.mobileImage}
                           alt={data.smartBanner.eyebrow || ''}
                           className="w-100 h-100 object-fit-cover"
                           minHeight="420px"

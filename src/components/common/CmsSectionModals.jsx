@@ -91,6 +91,7 @@ export default function CmsSectionModals() {
         const sectionClass = sanitizeCssClass(section.data?.section_class)
         const imageClass = sanitizeCssClass(section.data?.image_class)
         const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
+        const mobileImageUrl = section.data?.mobile_image_url ? resolveApiUrl(section.data.mobile_image_url) : null
         const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
         const videoControls = Boolean(section.data?.video_controls)
         const items = Array.isArray(section.data?.items) ? section.data.items : []
@@ -137,11 +138,12 @@ export default function CmsSectionModals() {
             </div>
 
             <div className="modal-body px-4 py-4">
-              {(videoUrl || imageUrl) && (
+              {(videoUrl || imageUrl || mobileImageUrl) && (
                 <div className={`mb-3 rounded-3 overflow-hidden ${videoUrl ? 'ratio ratio-16x9 bg-dark' : ''}`.trim()}>
                   <SectionMedia
                     videoUrl={videoUrl}
                     imageUrl={imageUrl}
+                    mobileImageUrl={mobileImageUrl}
                     alt={section.title || ''}
                     controls={videoControls}
                     className={joinCssClasses(videoUrl ? 'w-100 h-100 object-fit-cover d-block' : 'img-fluid w-100 d-block', imageClass)}
@@ -161,12 +163,14 @@ export default function CmsSectionModals() {
                   {items.map((item, idx) => {
                     const itemDesc = cleanHtml(item.description)
                     const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
+                    const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                     return (
                       <div key={idx} className={items.length === 1 ? 'col-12' : 'col-12 col-md-6'}>
                         <div className="p-3 bg-light rounded-3 h-100">
-                          {itemImg && (
-                            <img
-                              src={itemImg}
+                          {(itemImg || itemMobileImg) && (
+                            <SectionMedia
+                              imageUrl={itemImg}
+                              mobileImageUrl={itemMobileImg}
                               alt={item.title || ''}
                               className={joinCssClasses('img-fluid rounded-2 mb-2 w-100 object-fit-cover', sanitizeCssClass(item.image_class))}
                             />

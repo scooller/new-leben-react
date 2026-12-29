@@ -305,12 +305,13 @@ export default function Brokers() {
           <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(sec.data?.section_class))} id="beneficios">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
-                {(benefitsSec.data?.video_url || benefitsSec.data?.image_url) && (
+                {(benefitsSec.data?.video_url || benefitsSec.data?.image_url || benefitsSec.data?.mobile_image_url) && (
                   <ScrollAnim as="div" animation="fade-right" className="col-lg-5">
                     <div className="rounded-4 overflow-hidden shadow-sm" style={{ aspectRatio: '480 / 400' }}>
                       <SectionMedia
                         videoUrl={benefitsSec.data?.video_url ? resolveApiUrl(benefitsSec.data.video_url) : null}
                         imageUrl={benefitsSec.data?.image_url ? resolveApiUrl(benefitsSec.data.image_url) : null}
+                        mobileImageUrl={benefitsSec.data?.mobile_image_url ? resolveApiUrl(benefitsSec.data.mobile_image_url) : null}
                         alt={benefitsSec.title || ''}
                         controls={Boolean(benefitsSec.data?.video_controls)}
                         className={joinCssClasses('w-100 h-100 object-fit-cover d-block', sanitizeCssClass(benefitsSec.data?.image_class))}
@@ -558,10 +559,11 @@ export default function Brokers() {
             return (
         <section key={sec.key} className="lb-brokers-registration py-4 py-md-5" id="registro" ref={regRef}>
           <div className="lb-brokers-registration__bg" aria-hidden>
-            {(regSec?.data?.video_url || regSec?.data?.image_url) && (
+            {(regSec?.data?.video_url || regSec?.data?.image_url || regSec?.data?.mobile_image_url) && (
               <SectionMedia
                 videoUrl={regSec?.data?.video_url ? resolveApiUrl(regSec.data.video_url) : null}
                 imageUrl={regSec?.data?.image_url ? resolveApiUrl(regSec.data.image_url) : null}
+                mobileImageUrl={regSec?.data?.mobile_image_url ? resolveApiUrl(regSec.data.mobile_image_url) : null}
                 ariaHidden
                 className="w-100 h-100 object-fit-cover d-block"
               />
