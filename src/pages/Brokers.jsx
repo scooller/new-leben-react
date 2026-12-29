@@ -509,8 +509,14 @@ export default function Brokers() {
 
           if (sec.key === 'kam') {
             if (!kamSec) return null
+            const kamCtaText = kamSec.data?.cta_text || ''
+            const kamCtaHref = kamSec.data?.cta_href || '#'
+            const kamCtaIcon = kamSec.data?.cta_icon || ''
+            const kamSecondaryCtaText = kamSec.data?.secondary_cta_text || ''
+            const kamSecondaryCtaHref = kamSec.data?.secondary_cta_href || '#'
+            const kamSecondaryCtaIcon = kamSec.data?.secondary_cta_icon || ''
             return (
-          <section key={sec.key} className="py-4 py-md-5 bg-white" id="kam">
+          <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(kamSec.data?.section_class))} id="kam">
             <div className="container">
               <ScrollAnim animation="fade-up" className="d-flex flex-column align-items-center gap-4 text-center">
                 {kamSec.title && (
@@ -520,7 +526,7 @@ export default function Brokers() {
                   </div>
                 )}
 
-                {(kamSec.content || kamItems.length > 0) && (
+                {(kamSec.content || kamItems.length > 0 || kamCtaText || kamSecondaryCtaText) && (
                   <div className="card border-0 bg-light rounded-4 p-4 p-md-4 shadow-sm w-100 text-start" style={{ maxWidth: '840px' }}>
                     <div className="row align-items-center g-3">
                       {kamSec.content && (
@@ -577,6 +583,32 @@ export default function Brokers() {
                         </div>
                       )}
                     </div>
+                    {(kamCtaText || kamSecondaryCtaText) && (
+                      <div className="d-flex flex-wrap align-items-center gap-2 mt-3 pt-1">
+                        {kamCtaText && (
+                          <a
+                            href={kamCtaHref}
+                            className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
+                            target={kamCtaHref.startsWith('http') ? '_blank' : undefined}
+                            rel={kamCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                          >
+                            <ButtonIcon name={kamCtaIcon} />
+                            <span>{kamCtaText}</span>
+                          </a>
+                        )}
+                        {kamSecondaryCtaText && (
+                          <a
+                            href={kamSecondaryCtaHref}
+                            className="btn btn-outline-dark fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
+                            target={kamSecondaryCtaHref.startsWith('http') ? '_blank' : undefined}
+                            rel={kamSecondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                          >
+                            <ButtonIcon name={kamSecondaryCtaIcon} />
+                            <span>{kamSecondaryCtaText}</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </ScrollAnim>
