@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.2] - 2026-12-29
+
+### Changed
+- `src/pages/Brokers.jsx`: restaurado carrusel de galería de eventos (4 thumbnails `ratio-4x3` por slide con flechas y dots) abriendo Fancybox con el álbum completo de la pestaña activa desde el índice clickeado (`Fancybox.show`).
+
 ## [0.39.1] - 2026-12-29
 
 ### Changed

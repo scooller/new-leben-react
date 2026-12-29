@@ -77,7 +77,7 @@ export default function Brokers() {
   const [portalData, setPortalData] = useState(null)
   const [portalError, setPortalError] = useState(null)
   const [activeEventTab, setActiveEventTab] = useState('')
-  const eventsGalleryRef = useRef(null)
+  const [eventSlideIndex, setEventSlideIndex] = useState(0)
   const [formData, setFormData] = useState({})
   const [categoryIndex, setCategoryIndex] = useState(0)
 
@@ -173,6 +173,7 @@ export default function Brokers() {
   useEffect(() => {
     if (eventTabs.length > 0 && !eventTabs.some((t) => t.id === activeEventTab)) {
       setActiveEventTab(eventTabs[0].id)
+      setEventSlideIndex(0)
     }
   }, [eventTabs, activeEventTab])
 
@@ -181,19 +182,36 @@ export default function Brokers() {
 
   const activeTabId = activeEventTab || eventTabs[0]?.id || 'eventos'
   const currentEventPhotos = eventGalleries[activeTabId] || []
+  const perSlide = 4
+  const totalEventSlides = Math.ceil(currentEventPhotos.length / perSlide)
 
-  useEffect(() => {
-    const container = eventsGalleryRef.current
-    if (!container || currentEventPhotos.length === 0) return undefined
-    Fancybox.bind(container, '[data-fancybox]', {
-      Thumbs: { type: 'classic' },
-      Toolbar: { display: { left: ['infobar'], middle: [], right: ['slideshow', 'thumbs', 'close'] } },
-    })
-    return () => Fancybox.unbind(container)
-  }, [activeTabId, currentEventPhotos.length])
+  const handlePrevEvent = () => {
+    setEventSlideIndex((prev) => (prev > 0 ? prev - 1 : Math.max(0, totalEventSlides - 1)))
+  }
+
+  const handleNextEvent = () => {
+    setEventSlideIndex((prev) => (prev < totalEventSlides - 1 ? prev + 1 : 0))
+  }
 
   const handleEventTabChange = (tabId) => {
     setActiveEventTab(tabId)
+    setEventSlideIndex(0)
+  }
+
+  const openEventFancybox = (e, startIndex) => {
+    e.preventDefault()
+    Fancybox.show(
+      currentEventPhotos.map((p) => ({
+        src: p.src,
+        thumb: p.thumb,
+        caption: p.caption,
+      })),
+      {
+        startIndex,
+        Thumbs: { type: 'classic' },
+        Toolbar: { display: { left: ['infobar'], middle: [], right: ['slideshow', 'thumbs', 'close'] } },
+      }
+    )
   }
 
   const handlePrevCategory = () => {
@@ -691,38 +709,90 @@ export default function Brokers() {
                 ))}
               </ScrollAnim>
 
-              {/* Thumbnails Grid + Fancybox */}
-              <div ref={eventsGalleryRef} className="my-4">
-                <div className="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-3 justify-content-center">
-                  {currentEventPhotos.map((photo, i) => (
-                    <div key={`${activeTabId}-${i}`} className="col">
-                      <a
-                        href={photo.src}
-                        data-fancybox={`brokers-${activeTabId}`}
-                        data-caption={photo.caption}
-                        className="d-block position-relative rounded-4 overflow-hidden shadow-sm lb-img-trigger ratio ratio-4x3 bg-light"
-                        aria-label={photo.caption || `Ver imagen ${i + 1}`}
-                      >
-                        <img
-                          src={photo.thumb}
-                          alt={photo.caption || `Evento Broker ${activeTabId} - ${i + 1}`}
-                          className="w-100 h-100 object-fit-cover d-block"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        {photo.isVideo ? (
-                          <span className="position-absolute top-50 start-50 translate-middle d-inline-flex align-items-center justify-content-center rounded-circle bg-dark bg-opacity-75 text-white" style={{ width: '48px', height: '48px' }} aria-hidden="true">
-                            <Play size={22} fill="currentColor" />
-                          </span>
-                        ) : (
-                          <span className="lb-img-zoom-badge" aria-hidden="true">
-                            <ZoomIn size={16} />
-                          </span>
-                        )}
-                      </a>
-                    </div>
-                  ))}
+              {/* Thumbnails Carousel + Fancybox */}
+              <div className="position-relative px-md-5 my-4">
+                {totalEventSlides > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-danger position-absolute top-50 start-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
+                      style={{ width: '44px', height: '44px' }}
+                      onClick={handlePrevEvent}
+                      aria-label="Anterior"
+                    >
+                      <ChevronLeft size={22} strokeWidth={2.5} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn btn-danger position-absolute top-50 end-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
+                      style={{ width: '44px', height: '44px' }}
+                      onClick={handleNextEvent}
+                      aria-label="Siguiente"
+                    >
+                      <ChevronRight size={22} strokeWidth={2.5} />
+                    </button>
+                  </>
+                )}
+
+                <div className="row row-cols-2 row-cols-lg-4 g-3 justify-content-center">
+                  {currentEventPhotos
+                    .slice(eventSlideIndex * perSlide, eventSlideIndex * perSlide + perSlide)
+                    .map((photo, i) => {
+                      const globalIdx = eventSlideIndex * perSlide + i
+                      return (
+                        <div key={`${activeTabId}-${globalIdx}`} className="col">
+                          <a
+                            href={photo.src}
+                            onClick={(e) => openEventFancybox(e, globalIdx)}
+                            className="d-block position-relative rounded-4 overflow-hidden shadow-sm lb-img-trigger ratio ratio-4x3 bg-light"
+                            aria-label={photo.caption || `Ver imagen ${globalIdx + 1}`}
+                          >
+                            <img
+                              src={photo.thumb}
+                              alt={photo.caption || `Evento Broker ${activeTabId} - ${globalIdx + 1}`}
+                              className="w-100 h-100 object-fit-cover d-block"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            {photo.isVideo ? (
+                              <span className="position-absolute top-50 start-50 translate-middle d-inline-flex align-items-center justify-content-center rounded-circle bg-dark bg-opacity-75 text-white" style={{ width: '48px', height: '48px' }} aria-hidden="true">
+                                <Play size={22} fill="currentColor" />
+                              </span>
+                            ) : (
+                              <span className="lb-img-zoom-badge" aria-hidden="true">
+                                <ZoomIn size={16} />
+                              </span>
+                            )}
+                          </a>
+                        </div>
+                      )
+                    })}
                 </div>
+
+                {totalEventSlides > 1 && (
+                  <div className="d-flex justify-content-center align-items-center gap-1 mt-4 pt-2">
+                    {Array.from({ length: totalEventSlides }).map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className="btn p-0 border-0 bg-transparent d-inline-flex align-items-center justify-content-center"
+                        style={{ minWidth: '44px', minHeight: '44px' }}
+                        onClick={() => setEventSlideIndex(idx)}
+                        aria-label={`Ir a grupo ${idx + 1}`}
+                      >
+                        <span
+                          className={`d-block rounded-pill ${idx === eventSlideIndex ? 'bg-danger' : 'bg-secondary bg-opacity-25'}`}
+                          style={{
+                            width: idx === eventSlideIndex ? '26px' : '10px',
+                            height: '10px',
+                            transition: 'all 0.25s ease',
+                          }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </section>
