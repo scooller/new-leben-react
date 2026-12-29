@@ -116,4 +116,16 @@
       height: 2px;
     }
   }
+
+  @include bs.media-breakpoint-up(sm) {
+    &:first-child::after {
+      display: none;
+    }
+  }
+
+  @include bs.media-breakpoint-down(sm) {
+    &:last-child::after {
+      display: none;
+    }
+  }
 }

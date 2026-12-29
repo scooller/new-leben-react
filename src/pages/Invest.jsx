@@ -518,7 +518,7 @@ export default function Invest() {
                   {data.stats.map((stat, i) => {
                     const descHtml = cleanHtml(stat.description)
                     return (
-                      <div key={i} className={joinCssClasses('col', sec.data?.items_divider && i > 0 ? 'lb-item-divider' : '')}>
+                      <div key={i} className={joinCssClasses('col', sec.data?.items_divider ? 'lb-item-divider' : '')}>
                         <ScrollAnim animation="fade-up" delay={0.06 * i}>
                           {stat.eyebrow && <p className="lb-invest-eyebrow mb-2">{stat.eyebrow}</p>}
                           {stat.title && <p className="h3 fw-bold text-dark lh-sm mb-2">{stat.title}</p>}

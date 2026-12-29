@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.5] - 2026-12-29
+
+### Fixed
+- `src/styles/components/_utilities.scss`, `src/components/sections/CmsSectionRenderer.jsx`, `src/pages/Invest.jsx`: `.lb-item-divider` aplicado a todos los ítems; en `sm+` oculta `::after` en `:first-child` y en `< sm` lo muestra desde el 1er ítem ocultándolo solo en `:last-child`.
+
 ## [0.39.4] - 2026-12-29
 
 ### Fixed

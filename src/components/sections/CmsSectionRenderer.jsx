@@ -347,7 +347,7 @@ export default function CmsSectionRenderer({ section }) {
                 const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
                 const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                 return (
-                  <div key={idx} className={joinCssClasses('col', showItemsDivider && idx > 0 ? 'lb-item-divider' : '')}>
+                  <div key={idx} className={joinCssClasses('col', showItemsDivider ? 'lb-item-divider' : '')}>
                     <ScrollAnim animation="fade-up" delay={0.05 * idx}>
                       {(itemImg || itemMobileImg) && (
                         <SectionMedia
@@ -405,7 +405,7 @@ export default function CmsSectionRenderer({ section }) {
                 const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
                 const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                 return (
-                  <div key={idx} className={joinCssClasses('col', showItemsDivider && idx > 0 ? 'lb-item-divider' : '')}>
+                  <div key={idx} className={joinCssClasses('col', showItemsDivider ? 'lb-item-divider' : '')}>
                     <ScrollAnim animation="fade-up" delay={0.05 * idx} className="card border-0 rounded-4 shadow-sm h-100 overflow-hidden">
                       {(itemImg || itemMobileImg) && (
                         <div className="ratio ratio-16x9 bg-light">
@@ -477,7 +477,7 @@ export default function CmsSectionRenderer({ section }) {
                   {items.map((item, idx) => {
                     const descHtml = cleanHtml(item.description)
                     return (
-                      <li key={idx} className={joinCssClasses('p-3 bg-light rounded-3', showItemsDivider && idx > 0 ? 'lb-item-divider' : '')}>
+                      <li key={idx} className={joinCssClasses('p-3 bg-light rounded-3', showItemsDivider ? 'lb-item-divider' : '')}>
                         {item.eyebrow && <span className="text-danger text-uppercase fw-bold small d-block">{item.eyebrow}</span>}
                         {item.title && <strong className="text-dark d-block">{item.title}</strong>}
                         {descHtml && <div className="small text-secondary mt-1" dangerouslySetInnerHTML={{ __html: descHtml }} />}
