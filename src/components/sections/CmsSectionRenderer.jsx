@@ -170,6 +170,7 @@ export default function CmsSectionRenderer({ section }) {
   const bannerUrl = String(section.data?.banner_url || '').trim() || null
   const mapEmbedUrl = section.data?.map_embed_url || null
   const items = Array.isArray(section.data?.items) ? section.data.items : []
+  const showItemsDivider = Boolean(section.data?.items_divider)
   const ctaText = section.data?.cta_text || section.data?.button_label || ''
   const ctaHref = section.data?.cta_href || section.data?.button_url || ''
   const ctaIcon = section.data?.cta_icon || ''
@@ -346,7 +347,7 @@ export default function CmsSectionRenderer({ section }) {
                 const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
                 const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                 return (
-                  <div key={idx} className="col">
+                  <div key={idx} className={joinCssClasses('col', showItemsDivider && idx > 0 ? 'lb-item-divider' : '')}>
                     <ScrollAnim animation="fade-up" delay={0.05 * idx}>
                       {(itemImg || itemMobileImg) && (
                         <SectionMedia
@@ -404,7 +405,7 @@ export default function CmsSectionRenderer({ section }) {
                 const itemImg = item.image_url ? resolveApiUrl(item.image_url) : null
                 const itemMobileImg = item.mobile_image_url ? resolveApiUrl(item.mobile_image_url) : null
                 return (
-                  <div key={idx} className="col">
+                  <div key={idx} className={joinCssClasses('col', showItemsDivider && idx > 0 ? 'lb-item-divider' : '')}>
                     <ScrollAnim animation="fade-up" delay={0.05 * idx} className="card border-0 rounded-4 shadow-sm h-100 overflow-hidden">
                       {(itemImg || itemMobileImg) && (
                         <div className="ratio ratio-16x9 bg-light">
@@ -476,7 +477,7 @@ export default function CmsSectionRenderer({ section }) {
                   {items.map((item, idx) => {
                     const descHtml = cleanHtml(item.description)
                     return (
-                      <li key={idx} className="p-3 bg-light rounded-3">
+                      <li key={idx} className={joinCssClasses('p-3 bg-light rounded-3', showItemsDivider && idx > 0 ? 'lb-item-divider' : '')}>
                         {item.eyebrow && <span className="text-danger text-uppercase fw-bold small d-block">{item.eyebrow}</span>}
                         {item.title && <strong className="text-dark d-block">{item.title}</strong>}
                         {descHtml && <div className="small text-secondary mt-1" dangerouslySetInnerHTML={{ __html: descHtml }} />}

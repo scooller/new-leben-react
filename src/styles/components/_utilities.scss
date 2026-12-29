@@ -94,3 +94,22 @@
     }
   }
 }
+
+// Separador vertical rojo (::after) entre ítems de sección (estilo #stats de Quiénes Somos)
+.lb-item-divider {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 2px;
+    height: 40%;
+    background-color: var(--bs-danger);
+
+    @include bs.media-breakpoint-down(sm) {
+      height: 80%;
+    }
+  }
+}

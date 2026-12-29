@@ -257,7 +257,7 @@ export default function Navbar({ className = '', solid = false, mobileCotizarLin
   return (
     <>
       <nav className={`lb-navbar position-fixed top-0 start-0 end-0${scrolled ? ' lb-navbar-scrolled' : ''}${solid ? ' lb-navbar--solid' : ''}${className ? ` ${className}` : ''}`} style={{ zIndex: 90 }}>
-        <div className="container d-flex align-items-center justify-content-between gx-5 gx-md-auto">
+        <div className="container d-flex align-items-center justify-content-between gx-5 gx-md-4">
           {/* Logo group */}
           <Link className="lb-navbar__logo d-flex align-items-center gap-2 text-decoration-none" to="/">
             <img src={images.logoIcon} alt="" width="23" height="22" className="flex-shrink-0" fetchPriority="high" />

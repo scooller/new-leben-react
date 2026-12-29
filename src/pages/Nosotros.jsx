@@ -255,8 +255,9 @@ export default function Nosotros() {
                     const footnoteKey = String(stat?.footnote || '').trim()
                     const iconImg = !footnoteKey && stat?.image_url ? resolveApiUrl(stat.image_url) : null
                     const Icon = STAT_ICONS[footnoteKey] || Building2
+                    const showDivider = sec.data?.items_divider !== false
                     return (
-                      <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
+                      <div key={`${stat?.title}-${idx}`} className={`col-4 d-flex align-items-end justify-content-center px-1 px-sm-3 ${showDivider && idx > 0 ? 'lb-nosotros-kpi--divider' : ''}`.trim()}>
                         <div className="d-inline-flex flex-column flex-sm-row align-items-md-end align-items-center gap-1 gap-sm-3">
                           {iconImg ? (
                             <img src={iconImg} alt="" width="50" height="50" className="object-fit-contain flex-shrink-0" loading="lazy" decoding="async" aria-hidden="true" />
