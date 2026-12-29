@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fancybox } from '@fancyapps/ui'
 import { gsap } from 'gsap'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { brokersData as data } from '../data/brokers.js'
@@ -16,7 +17,7 @@ import ButtonIcon from '../components/common/ButtonIcon.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 // Icons
-import { Check, Mail, ChevronRight, ChevronLeft, Phone } from 'lucide-react'
+import { Check, Mail, ChevronRight, ChevronLeft, Phone, Play, ZoomIn } from 'lucide-react'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import { useSeo } from '../hooks/useSeo.js'
@@ -76,7 +77,7 @@ export default function Brokers() {
   const [portalData, setPortalData] = useState(null)
   const [portalError, setPortalError] = useState(null)
   const [activeEventTab, setActiveEventTab] = useState('')
-  const [eventSlideIndex, setEventSlideIndex] = useState(0)
+  const eventsGalleryRef = useRef(null)
   const [formData, setFormData] = useState({})
   const [categoryIndex, setCategoryIndex] = useState(0)
 
@@ -129,7 +130,18 @@ export default function Brokers() {
     portalData.galleries.forEach((g) => {
       const tabId = String(g.year || g.title).toLowerCase().replace(/\s+/g, '-')
       galleriesMap[tabId] = (g.items || [])
-        .map((item) => (item.image_url ? resolveApiUrl(item.image_url) : ''))
+        .map((item) => {
+          const thumb = item.thumbnail_url ? resolveApiUrl(item.thumbnail_url) : (item.image_url ? resolveApiUrl(item.image_url) : '')
+          const video = item.video_url ? resolveApiUrl(item.video_url) : ''
+          const src = video || (item.image_url ? resolveApiUrl(item.image_url) : '')
+          if (!src && !thumb) return null
+          return {
+            src: src || thumb,
+            thumb: thumb || src,
+            caption: item.caption || item.title || g.title || '',
+            isVideo: Boolean(video),
+          }
+        })
         .filter(Boolean)
     })
     return { eventTabs: tabs, eventGalleries: galleriesMap }
@@ -161,27 +173,27 @@ export default function Brokers() {
   useEffect(() => {
     if (eventTabs.length > 0 && !eventTabs.some((t) => t.id === activeEventTab)) {
       setActiveEventTab(eventTabs[0].id)
-      setEventSlideIndex(0)
     }
   }, [eventTabs, activeEventTab])
 
   const categories = data.tiers.categories || []
   const activeCategory = categories[categoryIndex] || categories[0]
 
-  const currentEventPhotos = eventGalleries[activeEventTab] || eventGalleries[eventTabs[0]?.id] || []
-  const totalEventSlides = Math.ceil(currentEventPhotos.length / 3)
+  const activeTabId = activeEventTab || eventTabs[0]?.id || 'eventos'
+  const currentEventPhotos = eventGalleries[activeTabId] || []
 
-  const handlePrevEvent = () => {
-    setEventSlideIndex((prev) => (prev > 0 ? prev - 1 : Math.max(0, totalEventSlides - 1)))
-  }
-
-  const handleNextEvent = () => {
-    setEventSlideIndex((prev) => (prev < totalEventSlides - 1 ? prev + 1 : 0))
-  }
+  useEffect(() => {
+    const container = eventsGalleryRef.current
+    if (!container || currentEventPhotos.length === 0) return undefined
+    Fancybox.bind(container, '[data-fancybox]', {
+      Thumbs: { type: 'classic' },
+      Toolbar: { display: { left: ['infobar'], middle: [], right: ['slideshow', 'thumbs', 'close'] } },
+    })
+    return () => Fancybox.unbind(container)
+  }, [activeTabId, currentEventPhotos.length])
 
   const handleEventTabChange = (tabId) => {
     setActiveEventTab(tabId)
-    setEventSlideIndex(0)
   }
 
   const handlePrevCategory = () => {
@@ -679,76 +691,38 @@ export default function Brokers() {
                 ))}
               </ScrollAnim>
 
-              {/* 3-by-3 Carousel with Controls */}
-              <div className="position-relative px-md-5 my-4">
-                {totalEventSlides > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-danger position-absolute top-50 start-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
-                      style={{ width: '44px', height: '44px' }}
-                      onClick={handlePrevEvent}
-                      aria-label="Anterior"
-                    >
-                      <ChevronLeft size={22} strokeWidth={2.5} />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-danger position-absolute top-50 end-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center shadow z-2"
-                      style={{ width: '44px', height: '44px' }}
-                      onClick={handleNextEvent}
-                      aria-label="Siguiente"
-                    >
-                      <ChevronRight size={22} strokeWidth={2.5} />
-                    </button>
-                  </>
-                )}
-
-                <div className="row g-4 justify-content-center">
-                  {currentEventPhotos
-                    .slice(eventSlideIndex * 3, eventSlideIndex * 3 + 3)
-                    .map((src, i) => (
-                      <div key={i} className="col-12 col-md-4">
-                        <div
-                          className="rounded-4 overflow-hidden shadow-sm h-100"
-                          style={{ height: '260px', transition: 'transform 0.25s ease' }}
-                        >
-                          <img
-                            src={src}
-                            alt={`Evento Broker ${activeEventTab} - ${eventSlideIndex * 3 + i + 1}`}
-                            className="w-100 h-100 object-fit-cover d-block"
-                            loading="lazy"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                </div>
-
-                {/* Pagination Dots */}
-                {totalEventSlides > 1 && (
-                  <div className="d-flex justify-content-center align-items-center gap-1 mt-4 pt-2">
-                    {Array.from({ length: totalEventSlides }).map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className="btn p-0 border-0 bg-transparent d-inline-flex align-items-center justify-content-center"
-                        style={{ minWidth: '44px', minHeight: '44px' }}
-                        onClick={() => setEventSlideIndex(idx)}
-                        aria-label={`Ir a grupo ${idx + 1}`}
+              {/* Thumbnails Grid + Fancybox */}
+              <div ref={eventsGalleryRef} className="my-4">
+                <div className="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-3 justify-content-center">
+                  {currentEventPhotos.map((photo, i) => (
+                    <div key={`${activeTabId}-${i}`} className="col">
+                      <a
+                        href={photo.src}
+                        data-fancybox={`brokers-${activeTabId}`}
+                        data-caption={photo.caption}
+                        className="d-block position-relative rounded-4 overflow-hidden shadow-sm lb-img-trigger ratio ratio-4x3 bg-light"
+                        aria-label={photo.caption || `Ver imagen ${i + 1}`}
                       >
-                        <span
-                          className={`d-block rounded-pill ${idx === eventSlideIndex ? 'bg-danger' : 'bg-secondary bg-opacity-25'}`}
-                          style={{
-                            width: idx === eventSlideIndex ? '26px' : '10px',
-                            height: '10px',
-                            transition: 'all 0.25s ease',
-                          }}
+                        <img
+                          src={photo.thumb}
+                          alt={photo.caption || `Evento Broker ${activeTabId} - ${i + 1}`}
+                          className="w-100 h-100 object-fit-cover d-block"
+                          loading="lazy"
+                          decoding="async"
                         />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                        {photo.isVideo ? (
+                          <span className="position-absolute top-50 start-50 translate-middle d-inline-flex align-items-center justify-content-center rounded-circle bg-dark bg-opacity-75 text-white" style={{ width: '48px', height: '48px' }} aria-hidden="true">
+                            <Play size={22} fill="currentColor" />
+                          </span>
+                        ) : (
+                          <span className="lb-img-zoom-badge" aria-hidden="true">
+                            <ZoomIn size={16} />
+                          </span>
+                        )}
+                      </a>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
