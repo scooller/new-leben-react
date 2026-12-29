@@ -7,6 +7,7 @@ import { slugAliases } from '../data/staticPages.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { usePageState } from '../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 
@@ -34,6 +35,8 @@ export default function StaticPage({ slug: propSlug }) {
   const heroImage = apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : undefined
   const heroMobileImage = apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined
   const heroVideo = apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined
+  const heroSectionClass = sanitizeCssClass(apiPage?.hero?.section_class)
+  const heroImageClass = sanitizeCssClass(apiPage?.hero?.image_class)
   const orderedSections = getOrderedSections(apiPage)
 
   return (
@@ -42,11 +45,12 @@ export default function StaticPage({ slug: propSlug }) {
       <main className="lb-static-page">
         {/* Hero Section */}
         <HeroShell
-          className="text-white py-5 d-flex align-items-center bg-dark"
+          className={joinCssClasses('text-white py-5 d-flex align-items-center bg-dark', heroSectionClass)}
           style={{ minHeight: '300px' }}
           video={heroVideo}
           image={heroImage}
           mobileImage={heroMobileImage}
+          bgClassName={heroImageClass}
           overlayClassName="bg-black bg-opacity-75"
         >
           {(heroBadge || heroTitle || heroSubtitle) && (

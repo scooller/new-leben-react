@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { brokersData as data } from '../data/brokers.js'
 import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 
 // Reusable
 import Navbar from '../components/layout/Navbar.jsx'
@@ -11,6 +12,7 @@ import ScrollAnim from '../components/ScrollAnim.jsx'
 import SplitTitle from '../components/SplitTitle.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
+import ButtonIcon from '../components/common/ButtonIcon.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 // Icons
@@ -61,8 +63,10 @@ export default function Brokers() {
   const heroContentHtml = heroSec?.content || ''
   const heroCtaText = heroSec?.data?.cta_text || ''
   const heroCtaHref = heroSec?.data?.cta_href || '#registro'
+  const heroCtaIcon = heroSec?.data?.cta_icon || ''
   const heroSecondaryCtaText = heroSec?.data?.secondary_cta_text || ''
   const heroSecondaryCtaHref = heroSec?.data?.secondary_cta_href || '#registro'
+  const heroSecondaryCtaIcon = heroSec?.data?.secondary_cta_icon || ''
 
   useSeo({
     title: apiPage?.seo?.title || apiPage?.title || 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
@@ -252,8 +256,8 @@ export default function Brokers() {
         {/* ======================= HERO ======================= */}
         <HeroShell
           parallax
-          className="lb-brokers-hero container-fluid d-flex align-items-center"
-          bgClassName="object-pos-top"
+          className={joinCssClasses('lb-brokers-hero container-fluid d-flex align-items-center', sanitizeCssClass(apiPage?.hero?.section_class || heroSec?.data?.section_class))}
+          bgClassName={joinCssClasses('object-pos-top', sanitizeCssClass(apiPage?.hero?.image_class || heroSec?.data?.image_class))}
           video={apiPage?.hero?.video_url ? resolveApiUrl(apiPage.hero.video_url) : undefined}
           image={apiPage?.hero?.image_url ? resolveApiUrl(apiPage.hero.image_url) : undefined}
           mobileImage={apiPage?.hero?.mobile_image_url ? resolveApiUrl(apiPage.hero.mobile_image_url) : undefined}
@@ -276,13 +280,15 @@ export default function Brokers() {
                 {(heroCtaText || heroSecondaryCtaText) && (
                   <div className="d-flex flex-column align-items-start gap-2">
                     {heroCtaText && (
-                      <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow">
-                        {heroCtaText}
+                      <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2">
+                        <ButtonIcon name={heroCtaIcon} />
+                        <span>{heroCtaText}</span>
                       </a>
                     )}
                     {heroSecondaryCtaText && (
-                      <a href={heroSecondaryCtaHref} className="text-white fw-semibold small text-decoration-none">
-                        {heroSecondaryCtaText}
+                      <a href={heroSecondaryCtaHref} className="text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2">
+                        <ButtonIcon name={heroSecondaryCtaIcon} size={15} />
+                        <span>{heroSecondaryCtaText}</span>
                       </a>
                     )}
                   </div>
@@ -296,7 +302,7 @@ export default function Brokers() {
           if (sec.key === 'benefits') {
             if (!benefitsSec) return null
             return (
-          <section key={sec.key} className="py-4 py-md-5 bg-white" id="beneficios">
+          <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(sec.data?.section_class))} id="beneficios">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
                 {(benefitsSec.data?.video_url || benefitsSec.data?.image_url) && (
@@ -307,7 +313,7 @@ export default function Brokers() {
                         imageUrl={benefitsSec.data?.image_url ? resolveApiUrl(benefitsSec.data.image_url) : null}
                         alt={benefitsSec.title || ''}
                         controls={Boolean(benefitsSec.data?.video_controls)}
-                        className="w-100 h-100 object-fit-cover d-block"
+                        className={joinCssClasses('w-100 h-100 object-fit-cover d-block', sanitizeCssClass(benefitsSec.data?.image_class))}
                       />
                     </div>
                   </ScrollAnim>
@@ -632,8 +638,9 @@ export default function Brokers() {
                   </div>
                 </div>
                 <div className="d-flex flex-column align-items-center gap-3 mt-4">
-                  <button type="submit" className="btn btn-danger fw-bold w-100 py-3 rounded-pill shadow">
-                    {regSec?.data?.cta_text || 'Enviar'}
+                  <button type="submit" className="btn btn-danger fw-bold w-100 py-3 rounded-pill shadow d-inline-flex align-items-center justify-content-center gap-2">
+                    <ButtonIcon name={regSec?.data?.cta_icon} />
+                    <span>{regSec?.data?.cta_text || 'Enviar'}</span>
                   </button>
                   {regSec?.content && (
                     <div className="small text-white text-opacity-50 text-center mb-0" dangerouslySetInnerHTML={{ __html: regSec.content }} />

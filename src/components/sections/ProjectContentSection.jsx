@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { apiFetch, fetchProjectsCatalog } from '../../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 import { mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
 import ProjectCard from '../ProjectCard.jsx'
 import ProjectCardSkeleton from '../ProjectCardSkeleton.jsx'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
+import ButtonIcon from '../common/ButtonIcon.jsx'
 
 export default function ProjectContentSection({ section }) {
   const sectionRef = useRef(null)
@@ -61,12 +63,14 @@ export default function ProjectContentSection({ section }) {
   const title = section?.title || apiMonthLabel || ''
   const buttonText = section?.data?.cta_text || ''
   const buttonHref = section?.data?.cta_href || '/cotizador#proyectos'
+  const buttonIcon = section?.data?.cta_icon || ''
+  const sectionClass = sanitizeCssClass(section?.data?.section_class)
 
   return (
     <>
       <div className="lb-videos-spacer" />
       <div ref={sectionRef}>
-        <section className="lb-videos container lb-radius-tl lb-radius-tr" id="proyecto-del-mes">
+        <section className={joinCssClasses('lb-videos container lb-radius-tl lb-radius-tr', sectionClass)} id="proyecto-del-mes">
           <div className="d-flex flex-column gap-3">
             {title && (
               <div className="d-flex justify-content-between align-items-center lb-section-header lb-parallax-text">
@@ -91,8 +95,9 @@ export default function ProjectContentSection({ section }) {
             {buttonText && (
               <div className="row justify-content-end align-items-center pt-4 lb-parallax-text">
                 <ScrollAnim className="col-md-6 col-12 d-flex justify-content-md-end justify-content-start">
-                  <Link to={buttonHref} className="btn btn-dark text-decoration-none flex-fill flex-sm-grow-0">
-                    {buttonText}
+                  <Link to={buttonHref} className="btn btn-dark text-decoration-none flex-fill flex-sm-grow-0 d-inline-flex align-items-center justify-content-center gap-2">
+                    <ButtonIcon name={buttonIcon} />
+                    <span>{buttonText}</span>
                   </Link>
                 </ScrollAnim>
               </div>

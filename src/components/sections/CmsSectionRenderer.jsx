@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
+import ButtonIcon from '../common/ButtonIcon.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
 const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
@@ -19,28 +21,30 @@ export function getOrderedSections(apiPage) {
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
 }
 
-function SectionCtas({ ctaText, ctaHref, secondaryCtaText, secondaryCtaHref, centered = false, dark = false }) {
+function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCtaHref, secondaryCtaIcon, centered = false, dark = false }) {
   if (!ctaText && !secondaryCtaText) return null
   return (
     <div className={`d-flex flex-wrap align-items-center gap-3 mt-4 ${centered ? 'justify-content-center' : ''}`}>
       {ctaText && (
         <a
           href={ctaHref || '#'}
-          className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm"
+          className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
           target={ctaHref?.startsWith('http') ? '_blank' : undefined}
           rel={ctaHref?.startsWith('http') ? 'noopener noreferrer' : undefined}
         >
-          {ctaText}
+          <ButtonIcon name={ctaIcon} />
+          <span>{ctaText}</span>
         </a>
       )}
       {secondaryCtaText && (
         <a
           href={secondaryCtaHref || '#'}
-          className={`btn ${dark ? 'btn-outline-light' : 'btn-outline-dark'} fw-semibold px-4 py-2 rounded-3`}
+          className={`btn ${dark ? 'btn-outline-light' : 'btn-outline-dark'} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`}
           target={secondaryCtaHref?.startsWith('http') ? '_blank' : undefined}
           rel={secondaryCtaHref?.startsWith('http') ? 'noopener noreferrer' : undefined}
         >
-          {secondaryCtaText}
+          <ButtonIcon name={secondaryCtaIcon} />
+          <span>{secondaryCtaText}</span>
         </a>
       )}
     </div>
@@ -102,8 +106,10 @@ function FaqAccordion({ section, items, contentHtml }) {
     )
   }
 
+  const sectionClass = sanitizeCssClass(section.data?.section_class)
+
   return (
-    <section id={section.key} className="py-5 bg-light">
+    <section id={section.key} className={joinCssClasses('py-5 bg-light', sectionClass)}>
       <div className="container py-md-3">
         {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
           <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '820px' }}>
@@ -131,8 +137,10 @@ function FaqAccordion({ section, items, contentHtml }) {
         <SectionCtas
           ctaText={section.data?.cta_text}
           ctaHref={section.data?.cta_href}
+          ctaIcon={section.data?.cta_icon}
           secondaryCtaText={section.data?.secondary_cta_text}
           secondaryCtaHref={section.data?.secondary_cta_href}
+          secondaryCtaIcon={section.data?.secondary_cta_icon}
           centered
         />
       </div>
@@ -144,6 +152,8 @@ export default function CmsSectionRenderer({ section }) {
   if (!section || section.is_active === false || section.type === 'modal') return null
 
   const contentHtml = cleanHtml(section.content)
+  const sectionClass = sanitizeCssClass(section.data?.section_class)
+  const imageClass = sanitizeCssClass(section.data?.image_class)
   const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
   const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
   const videoControls = Boolean(section.data?.video_controls)
@@ -151,8 +161,10 @@ export default function CmsSectionRenderer({ section }) {
   const items = Array.isArray(section.data?.items) ? section.data.items : []
   const ctaText = section.data?.cta_text || section.data?.button_label || ''
   const ctaHref = section.data?.cta_href || section.data?.button_url || ''
+  const ctaIcon = section.data?.cta_icon || ''
   const secondaryCtaText = section.data?.secondary_cta_text || ''
   const secondaryCtaHref = section.data?.secondary_cta_href || ''
+  const secondaryCtaIcon = section.data?.secondary_cta_icon || ''
 
   const hasContent = Boolean(
     section.eyebrow ||
@@ -174,13 +186,13 @@ export default function CmsSectionRenderer({ section }) {
 
   if (section.type === 'banner_cta') {
     return (
-      <section id={section.key} className="py-5 bg-dark text-white position-relative overflow-hidden">
+      <section id={section.key} className={joinCssClasses('py-5 bg-dark text-white position-relative overflow-hidden', sectionClass)}>
         {(videoUrl || imageUrl) && (
           <SectionMedia
             videoUrl={videoUrl}
             imageUrl={imageUrl}
             ariaHidden
-            className="position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-25 pe-none"
+            className={joinCssClasses('position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-25 pe-none', imageClass)}
           />
         )}
         <div className="container position-relative z-1 py-md-4 text-center" style={{ maxWidth: '820px' }}>
@@ -196,8 +208,10 @@ export default function CmsSectionRenderer({ section }) {
             <SectionCtas
               ctaText={ctaText}
               ctaHref={ctaHref}
+              ctaIcon={ctaIcon}
               secondaryCtaText={secondaryCtaText}
               secondaryCtaHref={secondaryCtaHref}
+              secondaryCtaIcon={secondaryCtaIcon}
               centered
               dark
             />
@@ -209,7 +223,7 @@ export default function CmsSectionRenderer({ section }) {
 
   if (section.type === 'features_list') {
     return (
-      <section id={section.key} className="py-5 bg-white">
+      <section id={section.key} className={joinCssClasses('py-5 bg-white', sectionClass)}>
         <div className="container">
           {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
             <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '760px' }}>
@@ -235,7 +249,7 @@ export default function CmsSectionRenderer({ section }) {
                         <img
                           src={itemImg}
                           alt={item.title || ''}
-                          className="img-fluid rounded-3 mb-3 object-fit-cover"
+                          className={joinCssClasses('img-fluid rounded-3 mb-3 object-fit-cover', sanitizeCssClass(item.image_class))}
                           style={{ maxHeight: '72px' }}
                           loading="lazy"
                         />
@@ -253,8 +267,10 @@ export default function CmsSectionRenderer({ section }) {
           <SectionCtas
             ctaText={ctaText}
             ctaHref={ctaHref}
+            ctaIcon={ctaIcon}
             secondaryCtaText={secondaryCtaText}
             secondaryCtaHref={secondaryCtaHref}
+            secondaryCtaIcon={secondaryCtaIcon}
             centered
           />
         </div>
@@ -264,7 +280,7 @@ export default function CmsSectionRenderer({ section }) {
 
   if (section.type === 'cards_grid') {
     return (
-      <section id={section.key} className="py-5 bg-light">
+      <section id={section.key} className={joinCssClasses('py-5 bg-light', sectionClass)}>
         <div className="container">
           {(section.eyebrow || section.title || section.subtitle || contentHtml) && (
             <ScrollAnim animation="fade-up" className="text-center mb-4 mb-md-5 mx-auto" style={{ maxWidth: '760px' }}>
@@ -288,7 +304,12 @@ export default function CmsSectionRenderer({ section }) {
                     <ScrollAnim animation="fade-up" delay={0.05 * idx} className="card border-0 rounded-4 shadow-sm h-100 overflow-hidden">
                       {itemImg && (
                         <div className="ratio ratio-16x9 bg-light">
-                          <img src={itemImg} alt={item.title || ''} className="w-100 h-100 object-fit-cover" loading="lazy" />
+                          <img
+                            src={itemImg}
+                            alt={item.title || ''}
+                            className={joinCssClasses('w-100 h-100 object-fit-cover', sanitizeCssClass(item.image_class))}
+                            loading="lazy"
+                          />
                         </div>
                       )}
                       <div className="card-body p-4 d-flex flex-column">
@@ -300,11 +321,12 @@ export default function CmsSectionRenderer({ section }) {
                           <div className="mt-3">
                             <a
                               href={item.url}
-                              className="btn btn-sm btn-outline-danger rounded-3"
+                              className="btn btn-sm btn-outline-danger rounded-3 d-inline-flex align-items-center gap-2"
                               target={item.url.startsWith('http') ? '_blank' : undefined}
                               rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
                             >
-                              Ver más
+                              <ButtonIcon name={item.icon} size={15} />
+                              <span>Ver más</span>
                             </a>
                           </div>
                         )}
@@ -318,8 +340,10 @@ export default function CmsSectionRenderer({ section }) {
           <SectionCtas
             ctaText={ctaText}
             ctaHref={ctaHref}
+            ctaIcon={ctaIcon}
             secondaryCtaText={secondaryCtaText}
             secondaryCtaHref={secondaryCtaHref}
+            secondaryCtaIcon={secondaryCtaIcon}
             centered
           />
         </div>
@@ -330,7 +354,7 @@ export default function CmsSectionRenderer({ section }) {
   // Default: custom section
   const hasMedia = Boolean(imageUrl || videoUrl || mapEmbedUrl)
   return (
-    <section id={section.key} className="py-5 bg-white">
+    <section id={section.key} className={joinCssClasses('py-5 bg-white', sectionClass)}>
       <div className="container">
         <div className="row g-4 g-lg-5 align-items-center">
           <div className={hasMedia ? 'col-lg-6' : 'col-12'}>
@@ -361,8 +385,10 @@ export default function CmsSectionRenderer({ section }) {
               <SectionCtas
                 ctaText={ctaText}
                 ctaHref={ctaHref}
+                ctaIcon={ctaIcon}
                 secondaryCtaText={secondaryCtaText}
                 secondaryCtaHref={secondaryCtaHref}
+                secondaryCtaIcon={secondaryCtaIcon}
               />
             </ScrollAnim>
           </div>
@@ -376,11 +402,17 @@ export default function CmsSectionRenderer({ section }) {
                       imageUrl={imageUrl}
                       alt={section.title || ''}
                       controls={videoControls}
+                      className={joinCssClasses('w-100 h-100 object-fit-cover d-block', imageClass)}
                     />
                   </div>
                 ) : imageUrl ? (
                   <div className="rounded-4 overflow-hidden shadow-sm">
-                    <img src={imageUrl} alt={section.title || ''} className="img-fluid w-100 d-block" loading="lazy" />
+                    <img
+                      src={imageUrl}
+                      alt={section.title || ''}
+                      className={joinCssClasses('img-fluid w-100 d-block', imageClass)}
+                      loading="lazy"
+                    />
                   </div>
                 ) : mapEmbedUrl ? (
                   <div className="ratio ratio-16x9 rounded-4 overflow-hidden shadow-sm bg-light">

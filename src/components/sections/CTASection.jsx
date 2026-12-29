@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Carousel from 'bootstrap/js/dist/carousel'
 import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
 
@@ -9,6 +10,7 @@ const CAROUSEL_ID = 'bannerCtaCarousel'
 const isExternalUrl = (url) => /^https?:\/\//i.test(String(url || '').trim())
 
 function SlidePicture({ slide }) {
+  const imgClass = sanitizeCssClass(slide.imageClass)
   if (slide.videoUrl) {
     return (
       <SectionMedia
@@ -16,7 +18,7 @@ function SlidePicture({ slide }) {
         imageUrl={slide.desktopImage}
         alt={slide.alt}
         controls={slide.videoControls}
-        className="w-100 d-block object-fit-cover"
+        className={joinCssClasses('w-100 d-block object-fit-cover', imgClass)}
       />
     )
   }
@@ -28,7 +30,7 @@ function SlidePicture({ slide }) {
       <img
         src={slide.desktopImage}
         alt={slide.alt}
-        className="img-fluid d-block w-100 mx-auto"
+        className={joinCssClasses('img-fluid d-block w-100 mx-auto', imgClass)}
         loading="lazy"
         decoding="async"
       />
@@ -79,6 +81,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
           mobileImage: mobile && mobile !== primary ? mobile : null,
           url: String(item?.url || '').trim() || null,
           alt: item?.title || section?.title || '',
+          imageClass: item?.image_class || section?.data?.image_class || '',
         }
       })
       .filter(Boolean)
@@ -102,6 +105,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
           videoControls: Boolean(section?.data?.video_controls),
           url: String(section?.data?.cta_href || section?.data?.button_url || '').trim() || null,
           alt: section?.title || '',
+          imageClass: section?.data?.image_class || '',
         },
       ]
       : []
@@ -119,7 +123,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
   if (loaded && total === 0) return null
 
   return (
-    <ScrollAnim as="section" className="lb-cta" animation="scale" duration={1}>
+    <ScrollAnim as="section" className={joinCssClasses('lb-cta', sanitizeCssClass(section?.data?.section_class))} animation="scale" duration={1}>
       <div className="container text-center p-0 lb-shadow-down">
         {!loaded ? (
           <div className="placeholder-glow w-100" style={{ aspectRatio: '17 / 5' }} aria-hidden="true">

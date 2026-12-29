@@ -5,6 +5,8 @@ import SplitTitle from '../SplitTitle.jsx'
 import { HouseHeartIcon } from '../icons/house-heart.jsx'
 import { hover } from '../icons/animated-icon.jsx'
 import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
+import ButtonIcon from '../common/ButtonIcon.jsx'
 
 const resolveMedia = (url) => {
   if (!url || typeof url !== 'string' || !url.trim()) return null
@@ -59,6 +61,9 @@ export default function ProjectOfMonthSection({ section: propSection }) {
         video_url: newsConfig?.video_url || homeSection?.data?.video_url || null,
         button_text: newsConfig?.button_text || homeSection?.data?.button_text || '',
         button_link: newsConfig?.button_link || homeSection?.data?.button_link || '',
+        button_icon: newsConfig?.button_icon || homeSection?.data?.button_icon || '',
+        section_class: newsConfig?.section_class || homeSection?.data?.section_class || '',
+        image_class: newsConfig?.image_class || homeSection?.data?.image_class || '',
       })
     }).catch(() => {})
 
@@ -77,6 +82,9 @@ export default function ProjectOfMonthSection({ section: propSection }) {
         video_url: propSection?.data?.video_url || null,
         button_text: propSection?.data?.button_text || '',
         button_link: propSection?.data?.button_link || '',
+        button_icon: propSection?.data?.button_icon || '',
+        section_class: propSection?.data?.section_class || '',
+        image_class: propSection?.data?.image_class || '',
       }
     }
     return fetchedData
@@ -95,6 +103,9 @@ export default function ProjectOfMonthSection({ section: propSection }) {
       video: resolveMedia(apiData.video_url),
       buttonText: apiData.button_text,
       buttonLink: apiData.button_link,
+      buttonIcon: apiData.button_icon,
+      sectionClass: sanitizeCssClass(apiData.section_class),
+      imageClass: sanitizeCssClass(apiData.image_class),
     }
   }, [sectionEnabled, apiData])
 
@@ -104,12 +115,12 @@ export default function ProjectOfMonthSection({ section: propSection }) {
   const isExternal = content.buttonLink?.startsWith('http://') || content.buttonLink?.startsWith('https://')
 
   return (
-    <section className="lb-project-month">
+    <section className={joinCssClasses('lb-project-month', content.sectionClass)}>
       <div className="container position-relative">
         <div className="row align-items-center gy-4">
           <div className="col-lg-4">
             <ScrollAnim as="div" animation="fade-left" duration={1} className="lb-project-month-photo">
-              <img src={content.photo} alt={content.title} className="rounded-4 img-fluid" loading="lazy" decoding="async" />
+              <img src={content.photo} alt={content.title} className={joinCssClasses('rounded-4 img-fluid', content.imageClass)} loading="lazy" decoding="async" />
             </ScrollAnim>
           </div>
 
@@ -128,7 +139,7 @@ export default function ProjectOfMonthSection({ section: propSection }) {
                     className="btn btn-dark d-inline-flex align-items-center gap-2"
                     {...hover(iconRef)}
                   >
-                    <HouseHeartIcon ref={iconRef} size={18} />
+                    {content.buttonIcon ? <ButtonIcon name={content.buttonIcon} size={18} /> : <HouseHeartIcon ref={iconRef} size={18} />}
                     <span>{content.buttonText}</span>
                   </a>
                 ) : (
@@ -137,7 +148,7 @@ export default function ProjectOfMonthSection({ section: propSection }) {
                     className="btn btn-dark d-inline-flex align-items-center gap-2"
                     {...hover(iconRef)}
                   >
-                    <HouseHeartIcon ref={iconRef} size={18} />
+                    {content.buttonIcon ? <ButtonIcon name={content.buttonIcon} size={18} /> : <HouseHeartIcon ref={iconRef} size={18} />}
                     <span>{content.buttonText}</span>
                   </Link>
                 )}
@@ -155,7 +166,7 @@ export default function ProjectOfMonthSection({ section: propSection }) {
                   autoPlay
                   loop
                   playsInline
-                  className="lb-iphone-video"
+                  className={joinCssClasses('lb-iphone-video', content.imageClass)}
                 />
               </div>
               <img src={`${import.meta.env.BASE_URL}images/home/iphone-container.png`} alt="" className="lb-iphone-frame" loading="lazy" decoding="async" />

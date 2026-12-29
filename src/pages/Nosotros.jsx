@@ -14,6 +14,7 @@ import { footerContent } from '../data/content.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { usePageState } from '../hooks/usePageAssets.js'
 import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 
 const STAT_ICONS = {
   building: Building2,
@@ -190,10 +191,11 @@ export default function Nosotros() {
       <main className="lb-nosotros-page">
         {/* Hero */}
         <HeroShell
-          className="lb-hero d-flex flex-column align-items-center justify-content-end bg-dark"
+          className={joinCssClasses('lb-hero d-flex flex-column align-items-center justify-content-end bg-dark', sanitizeCssClass(apiPage?.hero?.section_class))}
           video={heroVideo}
           image={heroImage}
           mobileImage={heroMobileImage}
+          bgClassName={sanitizeCssClass(apiPage?.hero?.image_class)}
           overlayClassName="lb-hero-overlay"
           parallax
         >
@@ -208,7 +210,7 @@ export default function Nosotros() {
           if (sec.key === 'historia') {
             if (!historia?.title && !historiaHtml && !historiaImage && !historiaVideo) return null
             return (
-              <section key={sec.key} id="historia" className="container py-5 my-md-4">
+              <section key={sec.key} id="historia" className={joinCssClasses('container py-5 my-md-4', sanitizeCssClass(sec.data?.section_class))}>
                 <div className="row g-4 g-lg-5 align-items-center">
                   {(historia?.title || historiaHtml) && (
                     <ScrollAnim as="div" className={historiaImage || historiaVideo ? 'col-lg-6' : 'col-12'} animation="fade-right">
@@ -391,10 +393,11 @@ export default function Nosotros() {
                 key={sec.key}
                 parallax
                 cacheKey="nosotros-quienes"
-                className="d-flex align-items-center justify-content-center bg-dark my-5"
+                className={joinCssClasses('d-flex align-items-center justify-content-center bg-dark my-5', sanitizeCssClass(sec.data?.section_class))}
                 style={{ minHeight: 'clamp(18rem, 34vw, 28rem)' }}
                 video={quienesVideo}
                 image={quienesImage}
+                bgClassName={sanitizeCssClass(sec.data?.image_class)}
                 overlayClassName="bg-black bg-opacity-25"
                 aria-label={quienesSection?.title || ''}
               >
@@ -414,7 +417,7 @@ export default function Nosotros() {
           if (sec.key === 'contacto') {
             if (!contactoSection) return null
             return (
-              <section key={sec.key} id="contacto" className="container my-5 pb-4">
+              <section key={sec.key} id="contacto" className={joinCssClasses('container my-5 pb-4', sanitizeCssClass(sec.data?.section_class))}>
           <div className="bg-light p-4 p-md-5 lb-shadow-down">
             {contactoSection.title && (
               <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">

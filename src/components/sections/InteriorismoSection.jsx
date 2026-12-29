@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import { resolveUrl } from '../../lib/resolveUrl.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -16,6 +17,8 @@ export default function InteriorismoSection({
   title,
   description,
   backgroundImage = null,
+  sectionClass = '',
+  imageClass = '',
   id = 'interiorismo',
   ariaLabel = 'Interiorismo',
   parallaxStrength = DESIGNER_PARALLAX,
@@ -73,8 +76,11 @@ export default function InteriorismoSection({
 
   const currentDesigner = designers[activeDesigner] || null
 
+  const extraSectionClass = sanitizeCssClass(sectionClass)
+  const extraImageClass = sanitizeCssClass(imageClass)
+
   return (
-    <section ref={sectionRef} className="lb-inn-proyecto lb-inn-interiorismo pb-3 pb-md-5 mb-3 mb-md-5" id={id} aria-label={ariaLabel}>
+    <section ref={sectionRef} className={joinCssClasses('lb-inn-proyecto lb-inn-interiorismo pb-3 pb-md-5 mb-3 mb-md-5', extraSectionClass)} id={id} aria-label={ariaLabel}>
       <div
         className="container lb-shadow-box px-3 px-md-5 py-3 py-md-4 pt-4 pt-lg-8"
         style={{ '--lb-inn-proyecto-bg': backgroundImage ? `url("${resolveUrl(backgroundImage)}")` : undefined }}
@@ -139,7 +145,7 @@ export default function InteriorismoSection({
                           <ScrollAnim
                             as="div"
                             animation='flip-x'
-                            className="lb-inn-interiorismo__designer-img"
+                            className={joinCssClasses('lb-inn-interiorismo__designer-img', extraImageClass)}
                             aria-hidden="true"
                             delay={0.1 * index}
                             style={designer.image ? {

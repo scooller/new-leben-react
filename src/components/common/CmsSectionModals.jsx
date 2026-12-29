@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import BsModal from './BsModal.jsx'
+import ButtonIcon from './ButtonIcon.jsx'
 import SectionMedia from './SectionMedia.jsx'
 import { getActivePageModals, PAGE_MODALS_EVENT } from '../../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
 const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
@@ -86,14 +88,18 @@ export default function CmsSectionModals() {
         const modalKey = normalizeModalKey(section.key)
         if (!modalKey) return null
         const contentHtml = cleanHtml(section.content)
+        const sectionClass = sanitizeCssClass(section.data?.section_class)
+        const imageClass = sanitizeCssClass(section.data?.image_class)
         const imageUrl = section.data?.image_url ? resolveApiUrl(section.data.image_url) : null
         const videoUrl = section.data?.video_url ? resolveApiUrl(section.data.video_url) : null
         const videoControls = Boolean(section.data?.video_controls)
         const items = Array.isArray(section.data?.items) ? section.data.items : []
         const ctaText = section.data?.cta_text || ''
         const ctaHref = section.data?.cta_href || ''
+        const ctaIcon = section.data?.cta_icon || ''
         const secondaryCtaText = section.data?.secondary_cta_text || ''
         const secondaryCtaHref = section.data?.secondary_cta_href || ''
+        const secondaryCtaIcon = section.data?.secondary_cta_icon || ''
         const titleId = `${modalKey}-title`
         const modalSize = section.data?.modal_size || 'lg'
         const sizeClass = MODAL_SIZE_CLASS[modalSize] ?? 'modal-lg'
@@ -107,7 +113,7 @@ export default function CmsSectionModals() {
             onHide={() => setOpenKey((curr) => (curr === modalKey ? null : curr))}
             labelledBy={section.title ? titleId : undefined}
             ariaLabel={!section.title ? modalKey : undefined}
-            dialogClassName={`modal-dialog-centered modal-dialog-scrollable ${sizeClass}`.trim()}
+            dialogClassName={joinCssClasses('modal-dialog-centered modal-dialog-scrollable', sizeClass, sectionClass)}
             contentClassName={isFullscreen ? 'border-0 rounded-0 shadow-none' : 'border-0 rounded-4 shadow-lg'}
           >
             <div className="modal-header border-0 pb-0 px-4 pt-4">
@@ -138,7 +144,7 @@ export default function CmsSectionModals() {
                     imageUrl={imageUrl}
                     alt={section.title || ''}
                     controls={videoControls}
-                    className={videoUrl ? 'w-100 h-100 object-fit-cover d-block' : 'img-fluid w-100 d-block'}
+                    className={joinCssClasses(videoUrl ? 'w-100 h-100 object-fit-cover d-block' : 'img-fluid w-100 d-block', imageClass)}
                   />
                 </div>
               )}
@@ -162,7 +168,7 @@ export default function CmsSectionModals() {
                             <img
                               src={itemImg}
                               alt={item.title || ''}
-                              className="img-fluid rounded-2 mb-2 w-100 object-fit-cover"
+                              className={joinCssClasses('img-fluid rounded-2 mb-2 w-100 object-fit-cover', sanitizeCssClass(item.image_class))}
                             />
                           )}
                           {item.eyebrow && (
@@ -179,11 +185,12 @@ export default function CmsSectionModals() {
                           {item.url && (
                             <a
                               href={item.url}
-                              className="btn btn-sm btn-outline-danger mt-2"
+                              className="btn btn-sm btn-outline-danger mt-2 d-inline-flex align-items-center gap-2"
                               target={item.url.startsWith('http') ? '_blank' : undefined}
                               rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
                             >
-                              Ver más
+                              <ButtonIcon name={item.icon} size={15} />
+                              <span>Ver más</span>
                             </a>
                           )}
                         </div>
@@ -199,7 +206,7 @@ export default function CmsSectionModals() {
                 {secondaryCtaText && (
                   <a
                     href={secondaryCtaHref || '#'}
-                    className="btn btn-outline-secondary rounded-3"
+                    className="btn btn-outline-secondary rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
                     target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
                     rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => {
@@ -208,13 +215,14 @@ export default function CmsSectionModals() {
                       }
                     }}
                   >
-                    {secondaryCtaText}
+                    <ButtonIcon name={secondaryCtaIcon} />
+                    <span>{secondaryCtaText}</span>
                   </a>
                 )}
                 {ctaText && (
                   <a
                     href={ctaHref || '#'}
-                    className="btn btn-danger fw-semibold rounded-3"
+                    className="btn btn-danger fw-semibold rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
                     target={ctaHref.startsWith('http') ? '_blank' : undefined}
                     rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     onClick={() => {
@@ -223,7 +231,8 @@ export default function CmsSectionModals() {
                       }
                     }}
                   >
-                    {ctaText}
+                    <ButtonIcon name={ctaIcon} />
+                    <span>{ctaText}</span>
                   </a>
                 )}
               </div>

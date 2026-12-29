@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback, memo } from 'react'
 import { useParams } from 'react-router-dom'
 import { buildCotizaUrlWithUtms } from '../lib/utmSession.js'
+import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 import Carousel from 'bootstrap/js/dist/carousel'
 import { Fancybox } from '@fancyapps/ui'
 import Navbar from '../components/layout/Navbar.jsx'
@@ -19,6 +20,7 @@ import Alternatives from '../components/proyecto/Alternatives.jsx'
 import InteriorismoSection from '../components/sections/InteriorismoSection.jsx'
 import ProjectTeamAgents from '../components/proyecto/ProjectTeamAgents.jsx'
 import ProjectPanoramasModal from '../components/proyecto/ProjectPanoramasModal.jsx'
+import ButtonIcon from '../components/common/ButtonIcon.jsx'
 import { ConciergeBellIcon } from '../components/icons/concierge-bell.jsx'
 import { TableIcon } from '../components/icons/table.jsx'
 import { ChefHatIcon } from '../components/icons/chef-hat.jsx'
@@ -593,6 +595,9 @@ export default function ProyectoDetalle() {
       image: resolvedImage,
       logo: resolveUrl(projectContent?.map?.logo_url),
       btnText: projectContent?.panoramas?.eyebrow || projectContent?.map?.btn_text || 'Experiencias',
+      btnIcon: projectContent?.map?.btn_icon || '',
+      sectionClass: sanitizeCssClass(projectContent?.map?.section_class),
+      imageClass: sanitizeCssClass(projectContent?.map?.image_class),
       address: projectContent?.map?.address || currentProject?.direccion || '',
       bgColor: projectContent?.map?.bg_color || projectContent?.entorno?.bg_color || null,
       pin: {
@@ -761,9 +766,10 @@ export default function ProyectoDetalle() {
         {/* HERO */}
         <HeroShell
           id="inicio"
-          className="lb-inn-hero justify-content-center"
+          className={joinCssClasses('lb-inn-hero justify-content-center', sanitizeCssClass(projectContent?.hero?.section_class))}
           video={heroVideo}
           poster={heroPoster || undefined}
+          bgClassName={sanitizeCssClass(projectContent?.hero?.image_class)}
           image={!heroVideo ? heroPoster : undefined}
           bgWrapClassName="lb-inn-hero__bg-wrap"
           overlayClassName="lb-inn-hero__overlay"
@@ -919,6 +925,8 @@ export default function ProyectoDetalle() {
             onSlideChange={setActiveSlide}
             showIndicators={false}
             id="proyecto"
+            className={joinCssClasses('pb-3 pb-md-5 mb-3 mb-md-5', sanitizeCssClass(projectContent?.project_section?.section_class))}
+            imageClass={projectContent?.project_section?.image_class || ''}
             ariaLabel="Proyecto"
           />
         )}
@@ -945,7 +953,8 @@ export default function ProyectoDetalle() {
             parallaxStrength={PARALLAX_STRENGTH}
             backgroundImage={equipmentBg}
             id="departamentos"
-            className='pb-2 mb-2'
+            className={joinCssClasses('pb-2 mb-2', sanitizeCssClass(projectContent?.equipment?.section_class))}
+            imageClass={projectContent?.equipment?.image_class || ''}
             ariaLabel="Departamentos"
             showIndicators={false}
             activeSlide={activeEquipmentSlide}
@@ -1019,7 +1028,8 @@ export default function ProyectoDetalle() {
               parallaxStrength={PARALLAX_STRENGTH}
               backgroundImage={espaciosBg}
               id="espacios"
-              className='pb-2 mb-2'
+              className={joinCssClasses('pb-2 mb-2', sanitizeCssClass(projectContent?.espacios?.section_class))}
+              imageClass={projectContent?.espacios?.image_class || ''}
               ariaLabel="Espacios"
               showIndicators={false}
               activeSlide={espaciosSlideIndex}
@@ -1049,7 +1059,7 @@ export default function ProyectoDetalle() {
         {/* 4. SECCIÓN MAPA Y UBICACIÓN */}
         {mapData.hasMap && (
           <section
-            className="container-fluid lb-inn-map"
+            className={joinCssClasses('container-fluid lb-inn-map', mapData.sectionClass)}
             id="ubicacion"
             style={mapData.bgColor ? { backgroundColor: mapData.bgColor } : undefined}
           >
@@ -1080,9 +1090,10 @@ export default function ProyectoDetalle() {
                     {panoramasCategories.length > 0 && (
                       <button
                         type="button"
-                        className="btn lb-inn-btn lb-project-btn"
+                        className="btn lb-inn-btn lb-project-btn d-inline-flex align-items-center justify-content-center gap-2"
                         onClick={() => setShowPanoramasModal(true)}
                       >
+                        <ButtonIcon name={mapData.btnIcon} />
                         <span>{(mapData.btnText || 'Experiencias').toUpperCase()}</span>
                       </button>
                     )}
@@ -1094,7 +1105,7 @@ export default function ProyectoDetalle() {
                       <img
                         src={mapData.image}
                         alt="Mapa interactivo de ubicación"
-                        className="img-fluid w-100 h-100 object-fit-contain d-block"
+                        className={joinCssClasses('img-fluid w-100 h-100 object-fit-contain d-block', mapData.imageClass)}
                         loading="lazy"
                       />
 
@@ -1182,6 +1193,8 @@ export default function ProyectoDetalle() {
             title={interiorismoTitle}
             parallaxStrength={PARALLAX_STRENGTH}
             description={interiorismoDesc}
+            sectionClass={projectContent?.interiorismo?.section_class || ''}
+            imageClass={projectContent?.interiorismo?.image_class || ''}
             backgroundImage={interiorismoBg}
             designers={designers}
             namePosition={interiorismoNamePosition}

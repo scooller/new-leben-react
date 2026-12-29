@@ -1,20 +1,22 @@
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import HeroShell from './HeroShell.jsx'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
-export default function Hero({ title, subtitle, badge, bottom, video, image, mobileImage, poster, loading = false }) {
+export default function Hero({ title, subtitle, badge, bottom, video, image, mobileImage, poster, sectionClass = '', imageClass = '', loading = false }) {
   const resolvedVideo = loading ? undefined : video
   const resolvedTitle = loading ? '' : (title || '')
 
   return (
     <HeroShell
       id="inicio"
-      className="lb-hero container-fluid d-flex flex-column align-items-center justify-content-end"
+      className={joinCssClasses('lb-hero container-fluid d-flex flex-column align-items-center justify-content-end', sanitizeCssClass(sectionClass))}
       video={resolvedVideo}
       image={loading ? undefined : image}
       mobileImage={loading ? undefined : mobileImage}
       poster={loading ? undefined : poster}
       bgWrapClassName="lb-hero-bg-wrap"
+      bgClassName={sanitizeCssClass(imageClass)}
       overlayClassName="lb-hero-overlay"
     >
       <ScrollAnim as="div" className="position-relative d-flex flex-column align-items-center w-100 text-center" animation="fade-up" stagger={0.15} start="top 90%">

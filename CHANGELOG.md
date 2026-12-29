@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.0] - 2026-12-29
+
+### Added
+- `src/lib/cssClass.js`: helpers `sanitizeCssClass()` y `joinCssClasses()` para inyectar de forma segura clases CSS personalizadas desde el CMS.
+
+### Changed
+- `src/components/sections/Hero.jsx`, `src/App.jsx`, `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`, `src/components/sections/CTASection.jsx`, `src/components/sections/ProjectOfMonthSection.jsx`, `src/components/sections/ProjectContentSection.jsx`, `src/components/sections/ProjectFeatureSection.jsx`, `src/components/sections/InteriorismoSection.jsx`, `src/pages/StaticPage.jsx`, `src/pages/CookiesPage.jsx`, `src/pages/Nosotros.jsx`, `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`, `src/pages/ProyectoDetalle.jsx`: soporte de `section_class` e `image_class` en heroes, secciones, modales, ítems y proyectos.
+
+## [0.35.0] - 2026-12-29
+
+### Added
+- `src/components/common/ButtonIcon.jsx`: componente reutilizable con catálogo curado de 33 íconos `lucide-react` para botones CMS (renderizado opcional a la izquierda del texto).
+
+### Changed
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`, `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`, `src/components/sections/ProjectContentSection.jsx`, `src/components/sections/ProjectOfMonthSection.jsx`, `src/pages/ProyectoDetalle.jsx`: soporte de íconos opcionales vía API (`cta_icon`, `secondary_cta_icon`, `items[].icon`, `button_icon`, `map.btn_icon`).
+
 ## [0.34.0] - 2026-12-28
 
 ### Added

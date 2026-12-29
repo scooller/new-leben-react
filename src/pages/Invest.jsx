@@ -17,9 +17,11 @@ import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { apiFetch, fetchProjectsCatalog, resolveApiUrl } from '../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
+import ButtonIcon from '../components/common/ButtonIcon.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 const RENT_OPTIONS = [
@@ -101,11 +103,15 @@ function mergeInvestContent(apiPage, pageLoaded) {
       contentHtml: cleanHtml(heroSec?.content),
       ctaText: heroSec?.data?.cta_text || '',
       ctaHref: heroSec?.data?.cta_href || '#formulario',
+      ctaIcon: heroSec?.data?.cta_icon || '',
       secondaryCtaText: heroSec?.data?.secondary_cta_text || '',
       secondaryCtaHref: heroSec?.data?.secondary_cta_href || '#formulario',
+      secondaryCtaIcon: heroSec?.data?.secondary_cta_icon || '',
       backgroundImage: resolveImg(apiPage?.hero?.image_url),
       mobileBackgroundImage: resolveImg(apiPage?.hero?.mobile_image_url),
       videoUrl: resolveImg(apiPage?.hero?.video_url),
+      sectionClass: sanitizeCssClass(apiPage?.hero?.section_class || heroSec?.data?.section_class),
+      imageClass: sanitizeCssClass(apiPage?.hero?.image_class || heroSec?.data?.image_class),
     },
     statsSection: statsSec
       ? {
@@ -134,6 +140,7 @@ function mergeInvestContent(apiPage, pageLoaded) {
         subtitle: formSec.subtitle || '',
         rentOptions: RENT_OPTIONS,
         submitText: formSec.data?.cta_text || 'Enviar',
+        submitIcon: formSec.data?.cta_icon || '',
       }
       : null,
     advisory: advSec
@@ -156,6 +163,7 @@ function mergeInvestContent(apiPage, pageLoaded) {
         description: smartSec.subtitle || '',
         ctaText: smartSec.data?.cta_text || '',
         ctaHref: smartSec.data?.cta_href || '',
+        ctaIcon: smartSec.data?.cta_icon || '',
         image: resolveImg(smartSec.data?.image_url),
         video: resolveImg(smartSec.data?.video_url),
         videoControls: Boolean(smartSec.data?.video_controls),
@@ -402,11 +410,12 @@ export default function Invest() {
       <main id="main-invest">
         {/* ======================= HERO ======================= */}
         <HeroShell
-          className="lb-invest-hero d-flex align-items-center"
+          className={joinCssClasses('lb-invest-hero d-flex align-items-center', data.hero.sectionClass)}
           video={data.hero.videoUrl || undefined}
           image={data.hero.backgroundImage}
           mobileImage={data.hero.mobileBackgroundImage || undefined}
           bgWrapClassName="lb-invest-hero__bg"
+          bgClassName={data.hero.imageClass}
           overlayClassName="lb-invest-hero__overlay"
         >
           <div className="container position-relative z-2">
@@ -436,16 +445,18 @@ export default function Invest() {
                 <ScrollAnim animation="fade-up" delay={0.3}>
                   <div className="d-flex flex-column align-items-start gap-3">
                     {data.hero.ctaText && (
-                      <a href={data.hero.ctaHref} className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm">
-                        {data.hero.ctaText}
+                      <a href={data.hero.ctaHref} className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2">
+                        <ButtonIcon name={data.hero.ctaIcon} />
+                        <span>{data.hero.ctaText}</span>
                       </a>
                     )}
                     {data.hero.secondaryCtaText && (
                       <a
                         href={data.hero.secondaryCtaHref}
-                        className="text-white fw-semibold small text-decoration-none"
+                        className="text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2"
                       >
-                        {data.hero.secondaryCtaText}
+                        <ButtonIcon name={data.hero.secondaryCtaIcon} size={15} />
+                        <span>{data.hero.secondaryCtaText}</span>
                       </a>
                     )}
                   </div>
@@ -465,7 +476,7 @@ export default function Invest() {
               !data.statsSection?.contentHtml
             ) return null
             return (
-          <section key={sec.key} id="stats" className="py-5 bg-white">
+          <section key={sec.key} id="stats" className={joinCssClasses('py-5 bg-white', sanitizeCssClass(sec.data?.section_class))}>
             <div className="container">
               {(data.statsSection?.eyebrow ||
                 data.statsSection?.title ||
@@ -519,7 +530,7 @@ export default function Invest() {
           if (sec.key === 'value_prop') {
             if (!data.valueProp) return null
             return (
-          <section key={sec.key} className="py-4 py-md-5 bg-white" id="oportunidad">
+          <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(sec.data?.section_class))} id="oportunidad">
             <div className="container py-lg-4">
               <div className="row align-items-center g-5">
                 <div className={data.valueProp.image || data.valueProp.video ? 'col-lg-6' : 'col-12'}>
@@ -769,9 +780,10 @@ export default function Invest() {
                     <button
                       type="submit"
                       disabled={formSubmitting}
-                      className="btn btn-danger w-100 fw-bold py-2 rounded-2 shadow-sm"
+                      className="btn btn-danger w-100 fw-bold py-2 rounded-2 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
                     >
-                      {formSubmitting ? 'Enviando...' : data.leadForm.submitText}
+                      {!formSubmitting && <ButtonIcon name={data.leadForm.submitIcon} />}
+                      <span>{formSubmitting ? 'Enviando...' : data.leadForm.submitText}</span>
                     </button>
                   </div>
 
@@ -914,17 +926,19 @@ export default function Invest() {
                       data.smartBanner.ctaHref ? (
                         <a
                           href={data.smartBanner.ctaHref}
-                          className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100"
+                          className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100 d-inline-flex align-items-center justify-content-center gap-2"
                         >
-                          {data.smartBanner.ctaText}
+                          <ButtonIcon name={data.smartBanner.ctaIcon} />
+                          <span>{data.smartBanner.ctaText}</span>
                         </a>
                       ) : (
                         <button
                           type="button"
                           onClick={openAdvisorsModal}
-                          className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100"
+                          className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100 d-inline-flex align-items-center justify-content-center gap-2"
                         >
-                          {data.smartBanner.ctaText}
+                          <ButtonIcon name={data.smartBanner.ctaIcon} />
+                          <span>{data.smartBanner.ctaText}</span>
                         </button>
                       )
                     )}

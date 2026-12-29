@@ -8,6 +8,7 @@ import { X, ChevronLeft, ChevronRight, Image, ZoomIn } from 'lucide-react'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import { resolveUrl } from '../../lib/resolveUrl.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
 // Fuerza del parallax del carrusel (se sobrescribe desde Inn.jsx)
 const PARALLAX_STRENGTH = 14
@@ -38,6 +39,7 @@ export default function ProjectFeatureSection({
   // { buttonLabel, items: [{ label, icon, img, alt }] }
   spacesModal,
   carouselSpacing,
+  imageClass = '',
 }) {
   const [showSpacesModal, setShowSpacesModal] = useState(false)
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0)
@@ -217,7 +219,7 @@ export default function ProjectFeatureSection({
               <div className="lb-inn-proyecto__frame w-100">
                 <video
                   src={resolveUrl(mediaVideoSrc)}
-                  className="d-block w-100 h-100 object-fit-cover"
+                  className={joinCssClasses('d-block w-100 h-100 object-fit-cover', sanitizeCssClass(imageClass))}
                   autoPlay
                   muted
                   loop
@@ -250,7 +252,7 @@ export default function ProjectFeatureSection({
                             aria-label="Ampliar imagen"
                             style={{ cursor: 'zoom-in' }}
                           >
-                            <img src={imgSrc} className="d-block w-100 h-100 object-fit-cover" alt={slide.alt || `Slide ${index + 1}`} />
+                            <img src={imgSrc} className={joinCssClasses('d-block w-100 h-100 object-fit-cover', sanitizeCssClass(imageClass))} alt={slide.alt || `Slide ${index + 1}`} />
                             <span className="lb-img-zoom-badge" aria-label="Ampliar imagen" title="Ampliar imagen">
                               <ZoomIn size={16} />
                             </span>

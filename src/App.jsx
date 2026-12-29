@@ -121,6 +121,8 @@ function Home() {
         image={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
         mobileImage={homePage?.hero?.mobile_image_url ? resolveApiUrl(homePage.hero.mobile_image_url) : undefined}
         poster={homePage?.hero?.image_url ? resolveApiUrl(homePage.hero.image_url) : undefined}
+        sectionClass={homePage?.hero?.section_class || ''}
+        imageClass={homePage?.hero?.image_class || ''}
       />
       {orderedSections.map((section) => (
         <Fragment key={section.key}>
