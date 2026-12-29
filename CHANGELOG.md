@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.4] - 2026-12-29
+
+### Fixed
+- `src/styles/components/_utilities.scss`: en mobile (`< sm`), `.lb-item-divider::after` pasa a barra horizontal centrada abajo (`width: 70%; height: 2px; left: 50%; bottom: 0; transform: translateX(-50%)`).
+
 ## [0.39.3] - 2026-12-29
 
 ### Fixed

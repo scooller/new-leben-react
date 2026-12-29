@@ -109,7 +109,11 @@
     background-color: var(--bs-danger);
 
     @include bs.media-breakpoint-down(sm) {
-      height: 80%;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 2px;
     }
   }
 }
