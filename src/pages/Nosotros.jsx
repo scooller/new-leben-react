@@ -285,106 +285,106 @@ export default function Nosotros() {
             if (timelineGroups.length === 0) return null
             return (
               <section key={sec.key} id="proyectos-entregados" className="container my-4 my-md-5">
-          <div className="bg-light rounded-4 p-4 p-md-5 lb-shadow-down">
-            {proyectosSection?.title && (
-              <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
-                {proyectosSection.title}
-              </h2>
-            )}
+                <div className="bg-light rounded-4 p-4 p-md-5 lb-shadow-down">
+                  {proyectosSection?.title && (
+                    <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
+                      {proyectosSection.title}
+                    </h2>
+                  )}
 
-            <div className="row g-4">
-              {/* Rail de años */}
-              <div className="col-12 col-md-3 col-lg-2">
-                <div className="lb-nosotros-timeline d-flex d-md-flex flex-md-column gap-3 gap-md-0 overflow-x-auto pb-2 pb-md-0" role="tablist" aria-label="Años de proyectos">
-                  {timelineGroups.map((group) => {
-                    const isActive = group.year === activeYear
-                    return (
-                      <button
-                        key={group.year}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`btn btn-link text-decoration-none lb-nosotros-timeline__item d-flex align-items-center gap-2 gap-md-3 px-2 px-md-0 py-md-3 flex-shrink-0 ${isActive ? 'active' : ''}`}
-                        onClick={() => {
-                          setSelectedYear(group.year)
-                          setMobileSlide(0)
-                        }}
-                      >
-                        <span className="lb-nosotros-timeline__dot rounded-circle flex-shrink-0" aria-hidden="true" />
-                        <span className={`text-nowrap ${isActive ? 'fw-bold text-dark' : 'text-secondary'}`}>
-                          {group.year}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Tarjetas de proyectos del año activo */}
-              <div className="col-12 col-md-9 col-lg-10" role="tabpanel">
-                {/* Mobile: Bootstrap Carousel controlado por estado (evita bug dispose/ride de BS5) */}
-                <div
-                  id="nosotrosProjectsCarousel"
-                  className="carousel carousel-dark slide d-sm-none"
-                  onTouchStart={handleTouchStart}
-                  onTouchEnd={handleTouchEnd}
-                >
-                  <div className="carousel-inner">
-                    {activeProjects.map((project, idx) => (
-                      <div
-                        className={`carousel-item ${idx === currentSlide ? 'active' : ''}`}
-                        key={`${activeYear}-m-${project.title}-${idx}`}
-                      >
-                        {renderProjectCard(project)}
+                  <div className="row g-4">
+                    {/* Rail de años */}
+                    <div className="col-12 col-md-3 col-lg-2">
+                      <div className="lb-nosotros-timeline d-flex d-md-flex flex-md-column gap-3 gap-md-0 overflow-x-auto pb-2 pb-md-0" role="tablist" aria-label="Años de proyectos">
+                        {timelineGroups.map((group) => {
+                          const isActive = group.year === activeYear
+                          return (
+                            <button
+                              key={group.year}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`btn btn-link text-decoration-none lb-nosotros-timeline__item d-flex align-items-center gap-2 gap-md-3 px-2 px-md-0 py-md-3 flex-shrink-0 ${isActive ? 'active' : ''}`}
+                              onClick={() => {
+                                setSelectedYear(group.year)
+                                setMobileSlide(0)
+                              }}
+                            >
+                              <span className="lb-nosotros-timeline__dot rounded-circle flex-shrink-0" aria-hidden="true" />
+                              <span className={`text-nowrap ${isActive ? 'fw-bold text-dark' : 'text-secondary'}`}>
+                                {group.year}
+                              </span>
+                            </button>
+                          )
+                        })}
                       </div>
-                    ))}
-                  </div>
-                  {slideCount > 1 && (
-                    <>
-                      <button
-                        className="carousel-control-prev z-2 lb-nosotros-carousel-arrow"
-                        type="button"
-                        onClick={() => goToSlide(currentSlide - 1)}
-                        aria-label="Anterior"
+                    </div>
+
+                    {/* Tarjetas de proyectos del año activo */}
+                    <div className="col-12 col-md-9 col-lg-10" role="tabpanel">
+                      {/* Mobile: Bootstrap Carousel controlado por estado (evita bug dispose/ride de BS5) */}
+                      <div
+                        id="nosotrosProjectsCarousel"
+                        className="carousel carousel-dark slide d-sm-none"
+                        onTouchStart={handleTouchStart}
+                        onTouchEnd={handleTouchEnd}
                       >
-                        <ChevronLeft size={32} aria-hidden="true" />
-                      </button>
-                      <button
-                        className="carousel-control-next z-2 lb-nosotros-carousel-arrow"
-                        type="button"
-                        onClick={() => goToSlide(currentSlide + 1)}
-                        aria-label="Siguiente"
-                      >
-                        <ChevronRight size={32} aria-hidden="true" />
-                      </button>
-                      <div className="carousel-indicators lb-nosotros-carousel-indicators">
+                        <div className="carousel-inner">
+                          {activeProjects.map((project, idx) => (
+                            <div
+                              className={`carousel-item ${idx === currentSlide ? 'active' : ''}`}
+                              key={`${activeYear}-m-${project.title}-${idx}`}
+                            >
+                              {renderProjectCard(project)}
+                            </div>
+                          ))}
+                        </div>
+                        {slideCount > 1 && (
+                          <>
+                            <button
+                              className="carousel-control-prev z-2 lb-nosotros-carousel-arrow"
+                              type="button"
+                              onClick={() => goToSlide(currentSlide - 1)}
+                              aria-label="Anterior"
+                            >
+                              <ChevronLeft size={32} aria-hidden="true" />
+                            </button>
+                            <button
+                              className="carousel-control-next z-2 lb-nosotros-carousel-arrow"
+                              type="button"
+                              onClick={() => goToSlide(currentSlide + 1)}
+                              aria-label="Siguiente"
+                            >
+                              <ChevronRight size={32} aria-hidden="true" />
+                            </button>
+                            <div className="carousel-indicators lb-nosotros-carousel-indicators">
+                              {activeProjects.map((project, idx) => (
+                                <button
+                                  key={`${activeYear}-dot-${idx}`}
+                                  type="button"
+                                  className={idx === currentSlide ? 'active' : undefined}
+                                  aria-current={idx === currentSlide ? 'true' : undefined}
+                                  aria-label={project.title}
+                                  onClick={() => goToSlide(idx)}
+                                />
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Tablet/Desktop: grilla */}
+                      <div className="row row-cols-sm-2 row-cols-lg-3 g-4 d-none d-sm-flex">
                         {activeProjects.map((project, idx) => (
-                          <button
-                            key={`${activeYear}-dot-${idx}`}
-                            type="button"
-                            className={idx === currentSlide ? 'active' : undefined}
-                            aria-current={idx === currentSlide ? 'true' : undefined}
-                            aria-label={project.title}
-                            onClick={() => goToSlide(idx)}
-                          />
+                          <div className="col" key={`${activeYear}-${project.title}-${idx}`}>
+                            {renderProjectCard(project)}
+                          </div>
                         ))}
                       </div>
-                    </>
-                  )}
-                </div>
-
-                {/* Tablet/Desktop: grilla */}
-                <div className="row row-cols-sm-2 row-cols-lg-3 g-4 d-none d-sm-flex">
-                  {activeProjects.map((project, idx) => (
-                    <div className="col" key={`${activeYear}-${project.title}-${idx}`}>
-                      {renderProjectCard(project)}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
+              </section>
             )
           }
 
@@ -421,66 +421,66 @@ export default function Nosotros() {
             if (!contactoSection) return null
             return (
               <section key={sec.key} id="contacto" className={joinCssClasses('container my-5 pb-4', sanitizeCssClass(sec.data?.section_class))}>
-          <div className="bg-light p-4 p-md-5 lb-shadow-down">
-            {contactoSection.title && (
-              <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
-                {contactoSection.title}
-              </h2>
-            )}
-
-            <div className="row g-4 align-items-center">
-              <div className="col-lg-5">
-                <ul className="list-unstyled d-flex flex-column gap-4 mb-0">
-                  <li>
-                    <a href={mapsSearchUrl} target="_blank" rel="noopener noreferrer" className="d-flex align-items-start gap-3 text-decoration-none text-dark">
-                      <MapPin size={20} className="text-dark flex-shrink-0 mt-1" aria-hidden="true" />
-                      <span>
-                        <span className="d-block fw-medium">{street}</span>
-                        <span className="d-block text-secondary">{city}</span>
-                      </span>
-                    </a>
-                  </li>
-                  <li>
-                    <a href={`mailto:${email}`} className="d-flex align-items-center gap-3 text-decoration-none text-dark">
-                      <Mail size={20} className="text-dark flex-shrink-0" aria-hidden="true" />
-                      <span className="fw-medium">{email}</span>
-                    </a>
-                  </li>
-                  {waDigits && (
-                    <li>
-                      <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" className="d-flex align-items-center gap-3 text-decoration-none text-dark">
-                        <WhatsAppIcon size={20} className="text-dark flex-shrink-0 d-inline-flex" />
-                        <span className="fw-medium">{phone}</span>
-                      </a>
-                    </li>
+                <div className="bg-light p-4 p-md-5 lb-shadow-down">
+                  {contactoSection.title && (
+                    <h2 className="h3 fw-light text-uppercase tracking-wider mb-4 mb-md-5">
+                      {contactoSection.title}
+                    </h2>
                   )}
-                  <li className="d-flex align-items-start gap-3 text-dark">
-                    <Clock size={20} className="text-dark flex-shrink-0 mt-1" aria-hidden="true" />
-                    <div>
-                      <span className="d-block fw-medium">Horarios:</span>
-                      <span className="d-block text-secondary">
-                        {scheduleLines.join(' ')}
-                      </span>
-                    </div>
-                  </li>
-                </ul>
-              </div>
 
-              <div className="col-lg-7">
-                <div className="ratio ratio-16x9 overflow-hidden shadow-sm bg-white">
-                  <iframe
-                    src={mapEmbedUrl}
-                    title={`Mapa ${fullAddress}`}
-                    className="border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
+                  <div className="row g-4 align-items-start">
+                    <div className="col-lg-5">
+                      <ul className="list-unstyled d-flex flex-column gap-4 mb-0">
+                        <li>
+                          <a href={mapsSearchUrl} target="_blank" rel="noopener noreferrer" className="d-flex align-items-start gap-3 text-decoration-none text-dark">
+                            <MapPin size={20} className="text-dark flex-shrink-0 mt-1" aria-hidden="true" />
+                            <span>
+                              <span className="d-block fw-medium">{street}</span>
+                              <span className="d-block text-secondary">{city}</span>
+                            </span>
+                          </a>
+                        </li>
+                        <li>
+                          <a href={`mailto:${email}`} className="d-flex align-items-center gap-3 text-decoration-none text-dark">
+                            <Mail size={20} className="text-dark flex-shrink-0" aria-hidden="true" />
+                            <span className="fw-medium">{email}</span>
+                          </a>
+                        </li>
+                        {waDigits && (
+                          <li>
+                            <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" className="d-flex align-items-center gap-3 text-decoration-none text-dark">
+                              <WhatsAppIcon size={20} className="text-dark flex-shrink-0 d-inline-flex" />
+                              <span className="fw-medium">{phone}</span>
+                            </a>
+                          </li>
+                        )}
+                        <li className="d-flex align-items-start gap-3 text-dark">
+                          <Clock size={20} className="text-dark flex-shrink-0 mt-1" aria-hidden="true" />
+                          <div>
+                            <span className="d-block fw-medium">Horarios:</span>
+                            <span className="d-block text-secondary">
+                              {scheduleLines.join(' ')}
+                            </span>
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="col-lg-7">
+                      <div className="ratio ratio-16x9 overflow-hidden shadow-sm bg-white">
+                        <iframe
+                          src={mapEmbedUrl}
+                          title={`Mapa ${fullAddress}`}
+                          className="border-0"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          allowFullScreen
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
+              </section>
             )
           }
 

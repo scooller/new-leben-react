@@ -183,7 +183,7 @@ export default function CotizadorGeneral() {
           <div className="lb-cot-gen-banner__overlay" />
           <div className="container position-relative lb-cot-gen-banner__content">
             <ScrollAnim animation="fade-up">
-              <span className="lb-cot-gen-banner__eyebrow">COTIZADOR ONLINE</span>
+              <span className="lb-cot-gen-banner__eyebrow d-none">COTIZADOR ONLINE</span>
               <h1 className="lb-cot-gen-banner__title">Encuentra tu espacio ideal en simples pasos</h1>
               <p className="lb-cot-gen-banner__subtitle">
                 Simula tu financiamiento y encuentra el departamento perfecto para ti

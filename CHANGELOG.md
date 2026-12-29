@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.0] - 2026-12-29
+
+### Added
+- `src/pages/Invest.jsx`: renderizada grilla de 2 columnas con ejecutivos Invest (derivados de proyectos tipo `invest`) debajo del botón en `#smart-banner`, con cards de fondo transparente, avatar circular a la izquierda y nombre + botones WhatsApp y Escríbeme a la derecha.
+
 ## [0.39.5] - 2026-12-29
 
 ### Fixed
