@@ -289,6 +289,13 @@ export function matchPrecio(precioValue, filter) {
   return true
 }
 
+const hasProjectTipo = (p, target) => {
+  const raw = p?.tipo
+  if (Array.isArray(raw)) return raw.some((t) => String(t).trim().toLowerCase() === target)
+  if (typeof raw === 'string') return raw.toLowerCase().split(',').some((t) => t.trim() === target)
+  return false
+}
+
 /** Filter raw projects by category / intent (vivir, invertir, entrega_inmediata, construccion) */
 export function filterProjectsByCategory(projects = [], category = 'todos') {
   if (!category || category === 'todos') return projects
@@ -299,10 +306,10 @@ export function filterProjectsByCategory(projects = [], category = 'todos') {
     return projects.filter((p) => /obra|construccion|inicio/i.test(p.etapa || ''))
   }
   if (category === 'invertir') {
-    return projects.filter((p) => (p.tipologias || []).some((t) => /studio|1\s*d|2\s*d/i.test(t.programa || '')))
+    return projects.filter((p) => hasProjectTipo(p, 'invest'))
   }
   if (category === 'vivir') {
-    return projects.filter((p) => (p.tipologias || []).some((t) => /[2-9]\s*d/i.test(t.programa || '')))
+    return projects.filter((p) => !hasProjectTipo(p, 'invest'))
   }
   return projects
 }
