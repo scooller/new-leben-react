@@ -385,9 +385,17 @@ const normalizeZone = (val = '') => {
   return v
 }
 
-function ProyectosShortcode({ tipo = '', zona = '', comunas = [], cols = 3, limit = 0, includeIds = [], excludeIds = [], customClass = '' }) {
+const parseBool = (val) => {
+  const v = String(val || '').trim().toLowerCase()
+  return v === 'true' || v === '1' || v === 'si' || v === 'sí' || v === 'yes'
+}
+
+function ProyectosShortcode({ tipo = '', zona = '', comunas = [], cols = 3, limit = 0, includeIds = [], excludeIds = [], filtro = false, customClass = '' }) {
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
+  const [selectedComuna, setSelectedComuna] = useState('')
+  const [selectedPrograma, setSelectedPrograma] = useState('')
+  const [selectedEtapa, setSelectedEtapa] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -411,76 +419,156 @@ function ProyectosShortcode({ tipo = '', zona = '', comunas = [], cols = 3, limi
     )
   }
 
-  let list = tipo ? projects.filter((p) => hasProjectType(p, tipo)) : projects
+  let baseList = tipo ? projects.filter((p) => hasProjectType(p, tipo)) : projects
   const targetZone = normalizeZone(zona)
   if (targetZone) {
-    list = list.filter((p) => normalizeZone(p?.zona || p?.region) === targetZone)
+    baseList = baseList.filter((p) => normalizeZone(p?.zona || p?.region) === targetZone)
   }
   if (comunas.length > 0) {
-    list = list.filter((p) => comunas.some((c) => matchComuna(p?.comuna, c)))
+    baseList = baseList.filter((p) => comunas.some((c) => matchComuna(p?.comuna, c)))
   }
   if (includeIds.length > 0) {
-    const byId = new Map(list.map((p) => [String(p.id), p]))
-    list = includeIds.map((id) => byId.get(id)).filter(Boolean)
+    const byId = new Map(baseList.map((p) => [String(p.id), p]))
+    baseList = includeIds.map((id) => byId.get(id)).filter(Boolean)
   } else {
-    list = sortProjectsByCustomOrder(list)
+    baseList = sortProjectsByCustomOrder(baseList)
   }
   if (excludeIds.length > 0) {
     const excluded = new Set(excludeIds)
-    list = list.filter((p) => !excluded.has(String(p.id)))
+    baseList = baseList.filter((p) => !excluded.has(String(p.id)))
+  }
+
+  if (baseList.length === 0) return null
+
+  const comunaOptions = filtro
+    ? [...new Set(baseList.map((p) => formatComuna((p?.comuna || '').trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
+    : []
+  const programaOptions = filtro
+    ? [...new Set(baseList.flatMap((p) => (p?.tipologias || []).map((t) => t?.programa).filter((pr) => pr && pr !== 'LOCAL')))].sort()
+    : []
+  const etapaOptions = filtro
+    ? [...new Set(baseList.map((p) => (p?.etapa_label || p?.etapa || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
+    : []
+
+  let list = baseList
+  if (filtro) {
+    if (selectedComuna) {
+      list = list.filter((p) => matchComuna(p?.comuna, selectedComuna))
+    }
+    if (selectedPrograma) {
+      list = list.filter((p) => (p?.tipologias || []).some((t) => t?.programa === selectedPrograma))
+    }
+    if (selectedEtapa) {
+      list = list.filter((p) => (p?.etapa_label || p?.etapa || '').trim() === selectedEtapa)
+    }
   }
   if (limit > 0) {
     list = list.slice(0, limit)
   }
 
-  if (list.length === 0) return null
-
+  const hasActiveFilters = Boolean(selectedComuna || selectedPrograma || selectedEtapa)
   const gridCols = COLS_CLASS[cols] || COLS_CLASS[3]
 
   return (
-    <div className={joinCssClasses(`row ${gridCols} g-3 my-3 text-start`, customClass)}>
-      {list.map((raw) => {
-        const p = mapApiProject(raw)
-        const imgSrc = p.image ? resolveApiUrl(p.image) : ''
-        const isExternal = p.usarPaginaWeb && /^https?:\/\//i.test(p.paginaWeb)
-        const cardInner = (
-          <div className="card border-0 rounded-3 shadow-sm h-100 overflow-hidden bg-white text-dark">
-            {imgSrc && (
-              <div className="ratio ratio-16x9 bg-light">
-                <img src={imgSrc} alt={p.name} className="w-100 h-100 object-fit-cover" loading="lazy" decoding="async" />
+    <div className={joinCssClasses('my-3 text-start', customClass)}>
+      {filtro && (comunaOptions.length > 1 || programaOptions.length > 1 || etapaOptions.length > 1) && (
+        <div className="d-flex flex-wrap align-items-center gap-2 bg-light rounded-3 p-2 p-md-3 mb-3">
+          {comunaOptions.length > 1 && (
+            <select
+              className="form-select form-select-sm w-auto"
+              aria-label="Filtrar por comuna"
+              value={selectedComuna}
+              onChange={(e) => setSelectedComuna(e.target.value)}
+            >
+              <option value="">Todas las comunas</option>
+              {comunaOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          )}
+          {programaOptions.length > 1 && (
+            <select
+              className="form-select form-select-sm w-auto"
+              aria-label="Filtrar por tipología"
+              value={selectedPrograma}
+              onChange={(e) => setSelectedPrograma(e.target.value)}
+            >
+              <option value="">Todas las tipologías</option>
+              {programaOptions.map((pr) => <option key={pr} value={pr}>{pr}</option>)}
+            </select>
+          )}
+          {etapaOptions.length > 1 && (
+            <select
+              className="form-select form-select-sm w-auto"
+              aria-label="Filtrar por etapa"
+              value={selectedEtapa}
+              onChange={(e) => setSelectedEtapa(e.target.value)}
+            >
+              <option value="">Todas las etapas</option>
+              {etapaOptions.map((et) => <option key={et} value={et}>{et}</option>)}
+            </select>
+          )}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary ms-auto"
+              onClick={() => {
+                setSelectedComuna('')
+                setSelectedPrograma('')
+                setSelectedEtapa('')
+              }}
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+      )}
+      {list.length === 0 ? (
+        <p className="text-secondary small text-center py-3 mb-0">No hay proyectos con los filtros seleccionados.</p>
+      ) : (
+        <div className={`row ${gridCols} g-3`}>
+          {list.map((raw) => {
+            const p = mapApiProject(raw)
+            const imgSrc = p.image ? resolveApiUrl(p.image) : ''
+            const isExternal = p.usarPaginaWeb && /^https?:\/\//i.test(p.paginaWeb)
+            const cardInner = (
+              <div className="card border-0 rounded-3 shadow-sm h-100 overflow-hidden bg-white text-dark">
+                {imgSrc && (
+                  <div className="ratio ratio-16x9 bg-light">
+                    <img src={imgSrc} alt={p.name} className="w-100 h-100 object-fit-cover" loading="lazy" decoding="async" />
+                  </div>
+                )}
+                <div className="card-body p-3 d-flex flex-column gap-1">
+                  {p.entrega && (
+                    <span className="badge text-bg-danger align-self-start text-uppercase" style={{ fontSize: '0.7rem' }}>
+                      {p.entrega}
+                    </span>
+                  )}
+                  <h3 className="h6 fw-bold mb-0">{p.name}</h3>
+                  {p.comuna && <p className="small text-secondary mb-0">{formatComuna(p.comuna)}</p>}
+                  {(p.tipologia || p.precioDesde) && (
+                    <p className="small text-muted mb-0 mt-auto pt-1">
+                      {[p.tipologia, p.precioDesde ? `Desde ${p.precioDesde}` : ''].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                </div>
               </div>
-            )}
-            <div className="card-body p-3 d-flex flex-column gap-1">
-              {p.entrega && (
-                <span className="badge text-bg-danger align-self-start text-uppercase" style={{ fontSize: '0.7rem' }}>
-                  {p.entrega}
-                </span>
-              )}
-              <h3 className="h6 fw-bold mb-0">{p.name}</h3>
-              {p.comuna && <p className="small text-secondary mb-0">{formatComuna(p.comuna)}</p>}
-              {(p.tipologia || p.precioDesde) && (
-                <p className="small text-muted mb-0 mt-auto pt-1">
-                  {[p.tipologia, p.precioDesde ? `Desde ${p.precioDesde}` : ''].filter(Boolean).join(' · ')}
-                </p>
-              )}
-            </div>
-          </div>
-        )
+            )
 
-        return (
-          <div key={p.id} className="col">
-            {isExternal ? (
-              <a href={p.paginaWeb} target="_blank" rel="noopener noreferrer" className="text-decoration-none d-block h-100">
-                {cardInner}
-              </a>
-            ) : (
-              <Link to={`/proyectos/${p.slug}`} className="text-decoration-none d-block h-100">
-                {cardInner}
-              </Link>
-            )}
-          </div>
-        )
-      })}
+            return (
+              <div key={p.id} className="col">
+                {isExternal ? (
+                  <a href={p.paginaWeb} target="_blank" rel="noopener noreferrer" className="text-decoration-none d-block h-100">
+                    {cardInner}
+                  </a>
+                ) : (
+                  <Link to={`/proyectos/${p.slug}`} className="text-decoration-none d-block h-100">
+                    {cardInner}
+                  </Link>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
@@ -693,6 +781,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
           limit: Number.parseInt(attrs.limit || '0', 10) || 0,
           includeIds: parseIdList(attrs.si),
           excludeIds: parseIdList(attrs.no),
+          filtro: parseBool(attrs.filtro ?? attrs.filtros),
           customClass,
         })
       } else if (tag === 'video') {
@@ -813,6 +902,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
               limit={part.limit}
               includeIds={part.includeIds}
               excludeIds={part.excludeIds}
+              filtro={part.filtro}
               customClass={part.customClass}
             />
           )
