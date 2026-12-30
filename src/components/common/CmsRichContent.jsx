@@ -522,8 +522,12 @@ function renderHtmlChunk(rawHtml, keyPrefix, className, style) {
         />
       )
     }
-    const hasText = seg.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
-    if (!hasText) return null
+    const hasRenderable = /<(?:hr|img|iframe|video|svg|table)\b/i.test(seg)
+      || seg.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
+    if (!hasRenderable) return null
+    if (/^\s*<hr\s*\/?>\s*$/i.test(seg)) {
+      return <hr key={`${keyPrefix}-hr-${i}`} />
+    }
     return <div key={`${keyPrefix}-p-${i}`} className={className} style={style} dangerouslySetInnerHTML={{ __html: seg }} />
   })
 }
