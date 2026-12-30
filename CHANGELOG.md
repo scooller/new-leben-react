@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.3] - 2026-12-30
+
+### Changed
+- `src/components/common/CmsRichContent.jsx`: los encabezados `<h2>` y `<h3>` dentro de "Contenido de la Sección" ahora se renderizan directamente sin envolverlos en el `<div>` contenedor de párrafos (conservando `class` y `text-align` si existen).
+
 ## [0.42.2] - 2026-12-30
 
 ### Changed

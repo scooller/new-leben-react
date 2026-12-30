@@ -496,6 +496,38 @@ function parseShortcodeAttrs(raw = '') {
   return attrs
 }
 
+const HEADING_SPLIT_RE = /(<h[23](?:\s[^>]*)?>[\s\S]*?<\/h[23]>)/gi
+const HEADING_MATCH_RE = /^<h([23])(\s[^>]*)?>([\s\S]*)<\/h\1>$/i
+
+function renderHtmlChunk(rawHtml, keyPrefix, className, style) {
+  if (!rawHtml || typeof rawHtml !== 'string') return null
+  const segments = rawHtml.split(HEADING_SPLIT_RE).filter(Boolean)
+  return segments.map((seg, i) => {
+    const headingMatch = seg.match(HEADING_MATCH_RE)
+    if (headingMatch) {
+      const Tag = headingMatch[1] === '2' ? 'h2' : 'h3'
+      const rawAttrs = headingMatch[2] || ''
+      const inner = headingMatch[3] || ''
+      if (!inner.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()) return null
+      const classMatch = rawAttrs.match(/class\s*=\s*["']([^"']*)["']/i)
+      const alignMatch = rawAttrs.match(/text-align\s*:\s*(left|center|right|justify)/i)
+      const headingClass = classMatch ? sanitizeCssClass(classMatch[1]) : undefined
+      const headingStyle = alignMatch ? { textAlign: alignMatch[1].toLowerCase() } : undefined
+      return (
+        <Tag
+          key={`${keyPrefix}-h-${i}`}
+          className={headingClass || undefined}
+          style={headingStyle}
+          dangerouslySetInnerHTML={{ __html: inner }}
+        />
+      )
+    }
+    const hasText = seg.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
+    if (!hasText) return null
+    return <div key={`${keyPrefix}-p-${i}`} className={className} style={style} dangerouslySetInnerHTML={{ __html: seg }} />
+  })
+}
+
 export default function CmsRichContent({ html, className = 'lb-wysiwyg-content', style, ctaSlot = null }) {
   if (!html || typeof html !== 'string') return null
 
@@ -590,7 +622,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
   }
 
   if (parts.length === 0) {
-    return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />
+    return <>{renderHtmlChunk(html, 'html-0', className, style)}</>
   }
 
   if (lastIndex < html.length) {
@@ -730,9 +762,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
           )
         }
 
-        const hasText = part.value.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
-        if (!hasText) return null
-        return <div key={`html-${idx}`} className={className} style={style} dangerouslySetInnerHTML={{ __html: part.value }} />
+        return renderHtmlChunk(part.value, `html-${idx}`, className, style)
       })}
     </>
   )
