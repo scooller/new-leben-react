@@ -219,21 +219,32 @@ export default function CotizadorGeneral() {
           />
         )}
 
-        {activeProject && (
-          <>
+        {hasSelection && (() => {
+          const filterComuna = Array.isArray(effectiveFilters?.comuna)
+            ? (effectiveFilters.comuna[0] || '')
+            : (effectiveFilters?.comuna || '')
+          const relatedComuna = activeProject?.comuna || filterComuna || ''
+          const activeCat = reduxFilters.categoria || 'todos'
+          const relatedTipo = activeProject?.tipo
+            || (activeCat === 'invertir' ? ['invest'] : undefined)
+
+          return (
             <RelatedProjects
               data={{
-                eyebrow: `Alternativas en `.trim(),
-                highlight: activeProject.comuna || '',
+                eyebrow: relatedComuna ? 'Alternativas en' : 'Alternativas',
+                highlight: relatedComuna || (activeCat === 'invertir' ? 'Inversión' : 'destacadas'),
                 title: 'Proyectos similares que te pueden interesar',
-                apiId: activeProject.id,
-                comuna: activeProject.comuna,
-                projectName: activeProject.name,
+                apiId: activeProject?.id,
+                comuna: relatedComuna,
+                tipo: relatedTipo,
+                excludeNonInvest: !activeProject && activeCat === 'vivir',
+                projectName: activeProject?.name || '',
+                projects: rawProjects || undefined,
               }}
               onCotizar={handleCotizarPlanta}
             />
-          </>
-        )}
+          )
+        })()}
 
         {/* Main Projects Catalog */}
         <hr />

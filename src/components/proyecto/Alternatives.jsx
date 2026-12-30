@@ -1,13 +1,20 @@
 import { useState, useEffect } from 'react'
 import { fetchProjectsCatalog } from '../../lib/apiFetch.js'
-import { mapApiProject } from '../../lib/projectUtils.js'
+import { mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import ProjectCard from '../ProjectCard.jsx'
 
+const normalizeTipos = (raw) => {
+  if (Array.isArray(raw)) return raw.map((t) => String(t).trim().toLowerCase()).filter(Boolean)
+  if (typeof raw === 'string') return raw.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+  return []
+}
+
 export default function Alternatives({ data }) {
   const [cards, setCards] = useState(null)
   const [title, setTitle] = useState(data.title)
+  const tipoKey = normalizeTipos(data.tipo).join(',')
 
   useEffect(() => {
     let cancelled = false
@@ -16,14 +23,30 @@ export default function Alternatives({ data }) {
         if (!cancelled) setCards([])
         return
       }
-      const others = all.filter((p) => p.name !== data.excludeName)
-      const surProjects = others.filter((p) => String(p.zona || '').trim().toLowerCase() === 'sur')
-      const picks = (surProjects.length ? surProjects : others).slice(0, 3)
+
+      const current = all.find(
+        (p) => (data.excludeId && String(p.id) === String(data.excludeId)) || (data.excludeName && p.name === data.excludeName)
+      )
+      const currentTipos = tipoKey ? tipoKey.split(',') : normalizeTipos(current?.tipo)
+
+      const others = sortProjectsByCustomOrder(
+        all.filter((p) => {
+          if (data.excludeId && String(p.id) === String(data.excludeId)) return false
+          if (data.excludeName && p.name === data.excludeName) return false
+          return true
+        })
+      )
+
+      const sameTipo = currentTipos.length
+        ? others.filter((p) => normalizeTipos(p.tipo).some((t) => currentTipos.includes(t)))
+        : []
+
+      const picks = (sameTipo.length ? sameTipo : others).slice(0, 3)
       setCards(picks.map(mapApiProject))
-      setTitle('¿Buscas otras opciones?')
+      setTitle(data.title || '¿Buscas otras opciones?')
     })
     return () => { cancelled = true }
-  }, [data.excludeName])
+  }, [data.excludeId, data.excludeName, data.title, tipoKey])
 
   return (
     <section className="lb-proj-det-alternatives" id="alternativas">

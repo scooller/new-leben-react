@@ -1002,7 +1002,9 @@ export default function ProyectoDetalle() {
         <Alternatives
           data={{
             title: '¿Buscas otras opciones?',
+            excludeId: currentProject?.id || projectContent?.project_id,
             excludeName: currentProject?.name || projectContent?.name || '',
+            tipo: currentProject?.tipo,
           }}
         />
 

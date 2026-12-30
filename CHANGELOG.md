@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.4] - 2026-12-30
+
+### Fixed
+- `src/pages/CotizadorGeneral.jsx`, `src/components/proyecto/RelatedProjects.jsx`: mostrar siempre `RelatedProjects` después de buscar (`hasSelection`), incluso sin un `activeProject` seleccionado, filtrando por comuna y/o tipo (`invest` / no-invest).
+- `src/components/proyecto/Alternatives.jsx`, `src/pages/ProyectoDetalle.jsx`: mostrar alternativas del mismo `tipo` que el proyecto actual (en lugar de filtrar siempre por `zona === 'sur'`), con fallback al resto del catálogo.
+
 ## [0.43.3] - 2026-12-30
 
 ### Changed

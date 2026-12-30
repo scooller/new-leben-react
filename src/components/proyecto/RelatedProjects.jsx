@@ -27,9 +27,9 @@ export default function RelatedProjects({ data, onCotizar }) {
   }
 
   const tipoKey = Array.isArray(data.tipo) ? data.tipo.filter(Boolean).join(',') : ''
+  const excludeNonInvest = Boolean(data.excludeNonInvest)
 
   useEffect(() => {
-    if (!data.apiId && !data.comuna) return
     let cancelled = false
     setLoading(true)
 
@@ -38,7 +38,7 @@ export default function RelatedProjects({ data, onCotizar }) {
       let tipos = tipoKey ? tipoKey.split(',') : []
 
       let catalog = Array.isArray(data.projects) ? data.projects : null
-      if (!catalog && (!tipos.length || !comuna || (comuna && tipos.length))) {
+      if (!catalog && (!tipos.length || !comuna || excludeNonInvest || (comuna && tipos.length))) {
         const res = await fetchProjectsCatalog()
         if (cancelled) return
         catalog = Array.isArray(res?.data) ? res.data : []
@@ -51,13 +51,18 @@ export default function RelatedProjects({ data, onCotizar }) {
       }
 
       let baseParams = ''
-      if (comuna && tipos.length && catalog) {
+      if ((tipos.length || excludeNonInvest) && catalog) {
         const normComuna = comuna.trim().toLowerCase()
+        const normTipos = tipos.map((x) => x.toLowerCase())
         const ids = catalog
           .filter((p) => {
-            const matchesComuna = String(p.comuna || '').trim().toLowerCase() === normComuna
-            const pTipos = Array.isArray(p.tipo) ? p.tipo : (typeof p.tipo === 'string' ? [p.tipo] : [])
-            const matchesTipo = pTipos.some((t) => tipos.includes(t))
+            const matchesComuna = !normComuna || String(p.comuna || '').trim().toLowerCase() === normComuna
+            const pTipos = Array.isArray(p.tipo)
+              ? p.tipo.map((t) => String(t).trim().toLowerCase())
+              : (typeof p.tipo === 'string' ? p.tipo.toLowerCase().split(',').map((t) => t.trim()) : [])
+            const matchesTipo = excludeNonInvest
+              ? !pTipos.includes('invest')
+              : pTipos.some((t) => normTipos.includes(t))
             return matchesComuna && matchesTipo
           })
           .map((p) => p.id)
@@ -67,7 +72,7 @@ export default function RelatedProjects({ data, onCotizar }) {
       if (!baseParams) {
         baseParams = comuna
           ? `comuna=${encodeURIComponent(comuna)}&disponible=1`
-          : `proyecto_id=${data.apiId}&disponible=1`
+          : (data.apiId ? `proyecto_id=${data.apiId}&disponible=1` : 'disponible=1')
       }
 
       const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=6&page=1`)
@@ -95,14 +100,18 @@ export default function RelatedProjects({ data, onCotizar }) {
         })))
     })()
     return () => { cancelled = true }
-  }, [data.apiId, data.comuna, data.projects, tipoKey, data.projectName])
+  }, [data.apiId, data.comuna, data.projects, tipoKey, excludeNonInvest, data.projectName])
+
+  const headingText = data.projectName
+    ? `Alternativas en ${data.projectName}`
+    : (data.comuna ? `Alternativas en ${data.comuna}` : (data.title || 'Alternativas relacionadas'))
 
   return (
     <section className="lb-proj-det-related py-4 py-md-5" id="relacionados">
       <div className="container">
         <div>
           {/* <ScrollAnim as='span' animation='fade-up' className="lb-eyebrow d-block mb-2 text-dark">{data.eyebrow} <strong className='text-danger'>{data.highlight}</strong> </ScrollAnim> */}
-          <SplitTitle as='h2' text={`Alternativas en ${data.projectName}`} />
+          <SplitTitle as='h2' text={headingText} />
         </div>
 
         <ScrollAnim as="div" className="mt-4 table-responsive" animation="fade-up" delay={0.1}>
