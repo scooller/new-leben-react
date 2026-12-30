@@ -85,7 +85,7 @@ export function mapApiProject(p) {
     name: p.name,
     location: p.direccion,
     comuna: (p.comuna || 'Otros').trim(),
-    image: p.salesforce_portada_url || '',
+    image: p.project_image_url || p.salesforce_portada_url || '',
     entrega: p.etapa_label || p.etapa || '',
     tipologia,
     precioDesde,
