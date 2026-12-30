@@ -79,7 +79,7 @@ export default function StaticPage({ slug: propSlug }) {
 
         {/* Formulario Trabaja con Nosotros */}
         {resolvedSlug === 'trabaja-en-leben' && (
-          <section className="container pb-5">
+          <section id="trabaja-form" className="container pb-5">
             <div className="row justify-content-center">
               <div className="col-lg-10">
                 <TrabajaForm />

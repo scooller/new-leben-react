@@ -938,7 +938,7 @@ export default function Brokers() {
             </div>
           </section>
         ) : portalError ? (
-          <section key={sec.key} className="py-4 border-top bg-white">
+          <section key={sec.key} id={sec.key} className="py-4 border-top bg-white">
             <div className="container text-center text-muted small">Sin información de eventos o alianzas disponible.</div>
           </section>
         ) : null

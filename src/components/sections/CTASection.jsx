@@ -135,7 +135,7 @@ export default function CTASection({ section: propSection, loading: propLoading 
   return (
     <ScrollAnim
       as="section"
-      id={section?.key || undefined}
+      id={section?.key || 'banner_cta'}
       className={joinCssClasses(isFullWidth ? 'position-relative overflow-hidden' : 'lb-cta', sanitizeCssClass(section?.data?.section_class))}
       animation="scale"
       duration={1}

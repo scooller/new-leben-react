@@ -115,7 +115,7 @@ export default function ProjectOfMonthSection({ section: propSection }) {
   const isExternal = content.buttonLink?.startsWith('http://') || content.buttonLink?.startsWith('https://')
 
   return (
-    <section className={joinCssClasses('lb-project-month', content.sectionClass)}>
+    <section id={propSection?.key || 'project_of_month'} className={joinCssClasses('lb-project-month', content.sectionClass)}>
       <div className="container position-relative">
         <div className="row align-items-center gy-4">
           <div className="col-lg-4">
