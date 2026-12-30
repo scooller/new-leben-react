@@ -5,7 +5,7 @@ import CmsRichContent, { hasCtaShortcode } from './CmsRichContent.jsx'
 import SectionMedia from './SectionMedia.jsx'
 import { getActivePageModals, PAGE_MODALS_EVENT } from '../../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
-import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
+import { btnVariantClass, joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
 const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
@@ -102,9 +102,11 @@ export default function CmsSectionModals() {
         const ctaText = section.data?.cta_text || ''
         const ctaHref = section.data?.cta_href || ''
         const ctaIcon = section.data?.cta_icon || ''
+        const ctaVariant = btnVariantClass(section.data?.cta_variant, 'btn-danger')
         const secondaryCtaText = section.data?.secondary_cta_text || ''
         const secondaryCtaHref = section.data?.secondary_cta_href || ''
         const secondaryCtaIcon = section.data?.secondary_cta_icon || ''
+        const secondaryCtaVariant = btnVariantClass(section.data?.secondary_cta_variant, 'btn-outline-secondary')
         const titleId = `${modalKey}-title`
         const modalSize = section.data?.modal_size || 'lg'
         const sizeClass = MODAL_SIZE_CLASS[modalSize] ?? 'modal-lg'
@@ -116,7 +118,7 @@ export default function CmsSectionModals() {
             {secondaryCtaText && (
               <a
                 href={secondaryCtaHref || '#'}
-                className="btn btn-outline-secondary rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                className={`btn ${secondaryCtaVariant} rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2`}
                 target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
                 rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                 onClick={() => {
@@ -132,7 +134,7 @@ export default function CmsSectionModals() {
             {ctaText && (
               <a
                 href={ctaHref || '#'}
-                className="btn btn-danger fw-semibold rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                className={`btn ${ctaVariant} fw-semibold rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2`}
                 target={ctaHref.startsWith('http') ? '_blank' : undefined}
                 rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                 onClick={() => {

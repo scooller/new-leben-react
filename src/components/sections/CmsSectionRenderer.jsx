@@ -5,7 +5,7 @@ import CmsRichContent, { hasCtaShortcode } from '../common/CmsRichContent.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
 import CTASection from './CTASection.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
-import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
+import { btnVariantClass, joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
 
 const cleanHtml = (html) => {
   if (!html || typeof html !== 'string') return null
@@ -22,7 +22,7 @@ export function getOrderedSections(apiPage) {
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
 }
 
-function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCtaHref, secondaryCtaIcon, centered = false, dark = false, align = '', inline = false }) {
+function SectionCtas({ ctaText, ctaHref, ctaIcon, ctaVariant, secondaryCtaText, secondaryCtaHref, secondaryCtaIcon, secondaryCtaVariant, centered = false, dark = false, align = '', inline = false }) {
   if (!ctaText && !secondaryCtaText) return null
   const justify = align === 'left'
     ? 'justify-content-start'
@@ -31,12 +31,14 @@ function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCta
       : align === 'center' || centered
         ? 'justify-content-center'
         : ''
+  const primaryBtnClass = btnVariantClass(ctaVariant, 'btn-danger')
+  const secondaryBtnClass = btnVariantClass(secondaryCtaVariant, dark ? 'btn-outline-light' : 'btn-outline-dark')
   return (
     <div className={`d-flex flex-wrap align-items-center gap-3 ${inline ? 'my-3' : 'mt-4'} ${justify}`}>
       {ctaText && (
         <a
           href={ctaHref || '#'}
-          className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
+          className={`btn ${primaryBtnClass} fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2`}
           target={ctaHref?.startsWith('http') ? '_blank' : undefined}
           rel={ctaHref?.startsWith('http') ? 'noopener noreferrer' : undefined}
         >
@@ -47,7 +49,7 @@ function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCta
       {secondaryCtaText && (
         <a
           href={secondaryCtaHref || '#'}
-          className={`btn ${dark ? 'btn-outline-light' : 'btn-outline-dark'} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`}
+          className={`btn ${secondaryBtnClass} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`}
           target={secondaryCtaHref?.startsWith('http') ? '_blank' : undefined}
           rel={secondaryCtaHref?.startsWith('http') ? 'noopener noreferrer' : undefined}
         >
@@ -125,9 +127,11 @@ function FaqAccordion({ section, items, contentHtml }) {
       ctaText={section.data?.cta_text}
       ctaHref={section.data?.cta_href}
       ctaIcon={section.data?.cta_icon}
+      ctaVariant={section.data?.cta_variant}
       secondaryCtaText={section.data?.secondary_cta_text}
       secondaryCtaHref={section.data?.secondary_cta_href}
       secondaryCtaIcon={section.data?.secondary_cta_icon}
+      secondaryCtaVariant={section.data?.secondary_cta_variant}
       centered
       align={align}
       inline={inline}
@@ -191,9 +195,11 @@ export default function CmsSectionRenderer({ section }) {
   const ctaText = section.data?.cta_text || section.data?.button_label || ''
   const ctaHref = section.data?.cta_href || section.data?.button_url || ''
   const ctaIcon = section.data?.cta_icon || ''
+  const ctaVariant = section.data?.cta_variant || ''
   const secondaryCtaText = section.data?.secondary_cta_text || ''
   const secondaryCtaHref = section.data?.secondary_cta_href || ''
   const secondaryCtaIcon = section.data?.secondary_cta_icon || ''
+  const secondaryCtaVariant = section.data?.secondary_cta_variant || ''
 
   const hasContent = Boolean(
     eyebrowText ||
@@ -216,9 +222,11 @@ export default function CmsSectionRenderer({ section }) {
       ctaText={ctaText}
       ctaHref={ctaHref}
       ctaIcon={ctaIcon}
+      ctaVariant={ctaVariant}
       secondaryCtaText={secondaryCtaText}
       secondaryCtaHref={secondaryCtaHref}
       secondaryCtaIcon={secondaryCtaIcon}
+      secondaryCtaVariant={secondaryCtaVariant}
       centered={centered}
       dark={dark}
       align={align}

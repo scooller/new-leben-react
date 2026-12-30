@@ -10,3 +10,14 @@ export function sanitizeCssClass(value) {
 export function joinCssClasses(...classes) {
   return classes.map((c) => (typeof c === 'string' ? c.trim() : '')).filter(Boolean).join(' ')
 }
+
+const VALID_BTN_VARIANTS = new Set([
+  'danger', 'primary', 'secondary', 'dark', 'light', 'success', 'warning', 'info', 'link',
+  'outline-danger', 'outline-primary', 'outline-secondary', 'outline-dark', 'outline-light',
+  'outline-success', 'outline-warning', 'outline-info',
+])
+
+export function btnVariantClass(variant, fallback = 'btn-danger') {
+  const key = String(variant || '').trim().toLowerCase()
+  return VALID_BTN_VARIANTS.has(key) ? `btn-${key}` : fallback
+}

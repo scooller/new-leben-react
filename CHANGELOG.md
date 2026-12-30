@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.0] - 2026-12-30
+
+### Added
+- `src/lib/cssClass.js`: agregado helper `btnVariantClass(variant, fallback)` con whitelist de variantes Bootstrap 5.3 (sólidas y outline).
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`, `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`: aplicado `data.cta_variant` y `data.secondary_cta_variant` en todos los botones CTA y submits de formulario, manteniendo los estilos actuales por defecto cuando el campo viene vacío.
+
 ## [0.43.5] - 2026-12-30
 
 ### Added

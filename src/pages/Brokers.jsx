@@ -4,7 +4,7 @@ import { gsap } from 'gsap'
 import { useGsapAnimations } from '../hooks/useGsapAnimations.js'
 import { brokersData as data } from '../data/brokers.js'
 import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
-import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
+import { btnVariantClass, joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 
 // Reusable
 import Navbar from '../components/layout/Navbar.jsx'
@@ -66,9 +66,11 @@ export default function Brokers() {
   const heroCtaText = heroSec?.data?.cta_text || ''
   const heroCtaHref = heroSec?.data?.cta_href || '#registro'
   const heroCtaIcon = heroSec?.data?.cta_icon || ''
+  const heroCtaVariant = btnVariantClass(heroSec?.data?.cta_variant, 'btn-danger')
   const heroSecondaryCtaText = heroSec?.data?.secondary_cta_text || ''
   const heroSecondaryCtaHref = heroSec?.data?.secondary_cta_href || '#registro'
   const heroSecondaryCtaIcon = heroSec?.data?.secondary_cta_icon || ''
+  const heroSecondaryCtaVariant = heroSec?.data?.secondary_cta_variant ? btnVariantClass(heroSec.data.secondary_cta_variant, '') : ''
 
   useSeo({
     title: apiPage?.seo?.title || apiPage?.title || 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
@@ -320,13 +322,18 @@ export default function Brokers() {
                         }`}
                       >
                         {heroCtaText && (
-                          <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2">
+                          <a href={heroCtaHref} className={`btn ${heroCtaVariant} fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2`}>
                             <ButtonIcon name={heroCtaIcon} />
                             <span>{heroCtaText}</span>
                           </a>
                         )}
                         {heroSecondaryCtaText && (
-                          <a href={heroSecondaryCtaHref} className="text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2">
+                          <a
+                            href={heroSecondaryCtaHref}
+                            className={heroSecondaryCtaVariant
+                              ? `btn ${heroSecondaryCtaVariant} btn-sm fw-semibold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2`
+                              : 'text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2'}
+                          >
                             <ButtonIcon name={heroSecondaryCtaIcon} size={15} />
                             <span>{heroSecondaryCtaText}</span>
                           </a>
@@ -338,13 +345,18 @@ export default function Brokers() {
                 {!hasCtaShortcode(heroContentHtml) && (heroCtaText || heroSecondaryCtaText) && (
                   <div className="d-flex flex-column align-items-start gap-2">
                     {heroCtaText && (
-                      <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2">
+                      <a href={heroCtaHref} className={`btn ${heroCtaVariant} fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2`}>
                         <ButtonIcon name={heroCtaIcon} />
                         <span>{heroCtaText}</span>
                       </a>
                     )}
                     {heroSecondaryCtaText && (
-                      <a href={heroSecondaryCtaHref} className="text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2">
+                      <a
+                        href={heroSecondaryCtaHref}
+                        className={heroSecondaryCtaVariant
+                          ? `btn ${heroSecondaryCtaVariant} btn-sm fw-semibold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2`
+                          : 'text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2'}
+                      >
                         <ButtonIcon name={heroSecondaryCtaIcon} size={15} />
                         <span>{heroSecondaryCtaText}</span>
                       </a>
@@ -540,9 +552,11 @@ export default function Brokers() {
             const kamCtaText = kamSec.data?.cta_text || ''
             const kamCtaHref = kamSec.data?.cta_href || '#'
             const kamCtaIcon = kamSec.data?.cta_icon || ''
+            const kamCtaVariant = btnVariantClass(kamSec.data?.cta_variant, 'btn-danger')
             const kamSecondaryCtaText = kamSec.data?.secondary_cta_text || ''
             const kamSecondaryCtaHref = kamSec.data?.secondary_cta_href || '#'
             const kamSecondaryCtaIcon = kamSec.data?.secondary_cta_icon || ''
+            const kamSecondaryCtaVariant = btnVariantClass(kamSec.data?.secondary_cta_variant, 'btn-outline-dark')
             return (
           <section key={sec.key} className={joinCssClasses('py-4 py-md-5 bg-white', sanitizeCssClass(kamSec.data?.section_class))} id="kam">
             <div className="container">
@@ -581,7 +595,7 @@ export default function Brokers() {
                                 {kamCtaText && (
                                   <a
                                     href={kamCtaHref}
-                                    className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
+                                    className={`btn ${kamCtaVariant} fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2`}
                                     target={kamCtaHref.startsWith('http') ? '_blank' : undefined}
                                     rel={kamCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                                   >
@@ -592,7 +606,7 @@ export default function Brokers() {
                                 {kamSecondaryCtaText && (
                                   <a
                                     href={kamSecondaryCtaHref}
-                                    className="btn btn-outline-dark fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
+                                    className={`btn ${kamSecondaryCtaVariant} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`}
                                     target={kamSecondaryCtaHref.startsWith('http') ? '_blank' : undefined}
                                     rel={kamSecondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                                   >
@@ -653,7 +667,7 @@ export default function Brokers() {
                         {kamCtaText && (
                           <a
                             href={kamCtaHref}
-                            className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
+                            className={`btn ${kamCtaVariant} fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2`}
                             target={kamCtaHref.startsWith('http') ? '_blank' : undefined}
                             rel={kamCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                           >
@@ -664,7 +678,7 @@ export default function Brokers() {
                         {kamSecondaryCtaText && (
                           <a
                             href={kamSecondaryCtaHref}
-                            className="btn btn-outline-dark fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
+                            className={`btn ${kamSecondaryCtaVariant} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`}
                             target={kamSecondaryCtaHref.startsWith('http') ? '_blank' : undefined}
                             rel={kamSecondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                           >
@@ -767,7 +781,7 @@ export default function Brokers() {
                   </div>
                 </div>
                 <div className="d-flex flex-column align-items-center gap-3 mt-4">
-                  <button type="submit" className="btn btn-danger fw-bold w-100 py-3 rounded-pill shadow d-inline-flex align-items-center justify-content-center gap-2">
+                  <button type="submit" className={`btn ${btnVariantClass(regSec?.data?.cta_variant, 'btn-danger')} fw-bold w-100 py-3 rounded-pill shadow d-inline-flex align-items-center justify-content-center gap-2`}>
                     <ButtonIcon name={regSec?.data?.cta_icon} />
                     <span>{regSec?.data?.cta_text || 'Enviar'}</span>
                   </button>
