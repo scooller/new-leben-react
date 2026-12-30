@@ -14,13 +14,21 @@ const hasProjectType = (project, tipo) => {
   return false
 }
 
-async function fetchAdvisorsByType(tipo = 'invest') {
-  const key = String(tipo || 'invest').trim().toLowerCase() || 'invest'
-  if (advisorsCache.has(key)) return advisorsCache.get(key)
+const parseIdList = (raw = '') =>
+  String(raw || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean)
 
-  const { data: rows, error } = await apiFetch(`/api/v1/asesores?tipo=${encodeURIComponent(key)}`)
+async function fetchAdvisorsByType(tipo = '') {
+  const key = String(tipo || '').trim().toLowerCase()
+  const cacheKey = key || '__all__'
+  if (advisorsCache.has(cacheKey)) return advisorsCache.get(cacheKey)
+
+  const endpoint = key ? `/api/v1/asesores?tipo=${encodeURIComponent(key)}` : '/api/v1/asesores'
+  const { data: rows, error } = await apiFetch(endpoint)
   if (!error && Array.isArray(rows) && rows.length > 0) {
-    advisorsCache.set(key, rows)
+    advisorsCache.set(cacheKey, rows)
     return rows
   }
 
@@ -30,7 +38,7 @@ async function fetchAdvisorsByType(tipo = 'invest') {
     : []
 
   if (matchedProjects.length === 0) {
-    advisorsCache.set(key, [])
+    advisorsCache.set(cacheKey, [])
     return []
   }
 
@@ -69,7 +77,7 @@ async function fetchAdvisorsByType(tipo = 'invest') {
   }
 
   const list = Array.from(byKey.values()).sort((a, b) => a.full_name.localeCompare(b.full_name, 'es'))
-  advisorsCache.set(key, list)
+  advisorsCache.set(cacheKey, list)
   return list
 }
 
@@ -79,14 +87,15 @@ const COLS_CLASS = {
   3: 'row-cols-1 row-cols-sm-2 row-cols-lg-3',
 }
 
-function AdvisorsShortcode({ tipo = 'invest', cols = 2 }) {
-  const [advisors, setAdvisors] = useState(() => advisorsCache.get(tipo) || [])
-  const [loading, setLoading] = useState(() => !advisorsCache.has(tipo))
+function AdvisorsShortcode({ tipo = '', cols = 2, includeIds = [], excludeIds = [] }) {
+  const cacheKey = String(tipo || '').trim().toLowerCase() || '__all__'
+  const [advisors, setAdvisors] = useState(() => advisorsCache.get(cacheKey) || [])
+  const [loading, setLoading] = useState(() => !advisorsCache.has(cacheKey))
 
   useEffect(() => {
     let cancelled = false
-    if (advisorsCache.has(tipo)) {
-      setAdvisors(advisorsCache.get(tipo))
+    if (advisorsCache.has(cacheKey)) {
+      setAdvisors(advisorsCache.get(cacheKey))
       setLoading(false)
       return undefined
     }
@@ -97,7 +106,7 @@ function AdvisorsShortcode({ tipo = 'invest', cols = 2 }) {
       setLoading(false)
     })
     return () => { cancelled = true }
-  }, [tipo])
+  }, [tipo, cacheKey])
 
   if (loading) {
     return (
@@ -109,13 +118,23 @@ function AdvisorsShortcode({ tipo = 'invest', cols = 2 }) {
     )
   }
 
-  if (advisors.length === 0) return null
+  let visibleAdvisors = advisors
+  if (includeIds.length > 0) {
+    const byId = new Map(visibleAdvisors.map((a) => [String(a.id), a]))
+    visibleAdvisors = includeIds.map((id) => byId.get(id)).filter(Boolean)
+  }
+  if (excludeIds.length > 0) {
+    const excluded = new Set(excludeIds)
+    visibleAdvisors = visibleAdvisors.filter((a) => !excluded.has(String(a.id)))
+  }
+
+  if (visibleAdvisors.length === 0) return null
 
   const gridCols = COLS_CLASS[cols] || COLS_CLASS[2]
 
   return (
     <div className={`row ${gridCols} g-3 my-3 text-start`}>
-      {advisors.map((advisor) => {
+      {visibleAdvisors.map((advisor) => {
         const waDigits = String(advisor.whatsapp_owner || '').replace(/\D/g, '')
         const waHref = advisor.whatsapp_url
           || (waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hola ${advisor.full_name}, me gustaría recibir asesoría de Leben.`)}` : '')
@@ -210,9 +229,13 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content' 
     }
     const tag = match[1].toLowerCase()
     const attrs = parseShortcodeAttrs(match[2] || '')
-    const tipo = tag === 'ejecutivos_invest' ? 'invest' : (attrs.tipo || 'invest')
+    const includeIds = parseIdList(attrs.si)
+    const excludeIds = parseIdList(attrs.no)
+    const tipo = tag === 'ejecutivos_invest'
+      ? 'invest'
+      : (attrs.tipo !== undefined ? attrs.tipo : (includeIds.length > 0 ? '' : 'invest'))
     const cols = Number.parseInt(attrs.cols || '2', 10) || 2
-    parts.push({ type: 'advisors', tipo, cols })
+    parts.push({ type: 'advisors', tipo, cols, includeIds, excludeIds })
     lastIndex = SHORTCODE_RE.lastIndex
   }
 
@@ -228,7 +251,15 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content' 
     <>
       {parts.map((part, idx) => {
         if (part.type === 'advisors') {
-          return <AdvisorsShortcode key={`sc-${idx}`} tipo={part.tipo} cols={part.cols} />
+          return (
+            <AdvisorsShortcode
+              key={`sc-${idx}`}
+              tipo={part.tipo}
+              cols={part.cols}
+              includeIds={part.includeIds}
+              excludeIds={part.excludeIds}
+            />
+          )
         }
         const hasText = part.value.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
         if (!hasText) return null

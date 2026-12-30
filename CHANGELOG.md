@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.2] - 2026-12-30
+
+### Added
+- `src/components/common/CmsRichContent.jsx`: soporte de atributos `no="id1,id2"` (excluir asesores) y `si="id1,id2"` (mostrar solo esos asesores en ese orden, consultando `/api/v1/asesores` completo si se omite `tipo`) en el shortcode `[ejecutivos]`.
+
 ## [0.41.1] - 2026-12-30
 
 ### Fixed
