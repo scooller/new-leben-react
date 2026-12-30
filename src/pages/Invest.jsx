@@ -11,7 +11,6 @@ import { usePageState } from '../hooks/usePageAssets.js'
 import Navbar from '../components/layout/Navbar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
-import ProjectsCatalog from '../components/sections/ProjectsCatalog.jsx'
 import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import Turnstile from '../components/common/Turnstile.jsx'
@@ -202,9 +201,6 @@ export default function Invest() {
   const { page: apiPage, loading: pageLoading } = usePageState('invest')
   const pageLoaded = !pageLoading || Boolean(apiPage)
   const [apiProjects, setApiProjects] = useState([])
-  const [investProjects, setInvestProjects] = useState([])
-  const [projectsLoading, setProjectsLoading] = useState(true)
-  const [projectsError, setProjectsError] = useState(null)
   const [formData, setFormData] = useState({
     nombre: '',
     apellido: '',
@@ -244,12 +240,7 @@ export default function Invest() {
       if (cancelled) return
       if (!error && Array.isArray(rows)) {
         setApiProjects(rows)
-        setInvestProjects(rows.filter(isInvestProject))
-        setProjectsError(null)
-      } else if (error) {
-        setProjectsError(error)
       }
-      setProjectsLoading(false)
     })
 
     return () => {
@@ -1064,20 +1055,6 @@ export default function Invest() {
               )}
             </div>
           </section>
-            )
-          }
-
-          if (sec.key === 'proyectos_invest' || sec.key === 'proyectos-invest') {
-            return (
-              <ProjectsCatalog
-                key={sec.key}
-                id="proyectos-invest"
-                title={sec.title || ''}
-                className={joinCssClasses('pt-5', sanitizeCssClass(sec.data?.section_class))}
-                projects={investProjects}
-                loading={projectsLoading}
-                error={projectsError}
-              />
             )
           }
 

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { apiFetch, fetchProjectsCatalog, resolveApiUrl } from '../../lib/apiFetch.js'
 import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
-import { formatComuna, mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
+import { formatComuna, mapApiProject, matchComuna, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
 import { footerContent } from '../../data/content.js'
 import { WhatsAppIcon } from '../icons/whatsapp.jsx'
 import ButtonIcon from './ButtonIcon.jsx'
@@ -377,7 +377,15 @@ function ContactoShortcode({ campos = [], customClass = '' }) {
   )
 }
 
-function ProyectosShortcode({ tipo = '', cols = 3, limit = 0, includeIds = [], excludeIds = [], customClass = '' }) {
+const normalizeZone = (val = '') => {
+  const v = String(val || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  if (!v) return ''
+  if (v === 'santiago' || v.includes('metropolitana') || v === 'rm') return 'santiago'
+  if (v === 'sur' || v.includes('sur') || v.includes('los-lagos') || v.includes('los lagos') || v.includes('region')) return 'sur'
+  return v
+}
+
+function ProyectosShortcode({ tipo = '', zona = '', comunas = [], cols = 3, limit = 0, includeIds = [], excludeIds = [], customClass = '' }) {
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -404,6 +412,13 @@ function ProyectosShortcode({ tipo = '', cols = 3, limit = 0, includeIds = [], e
   }
 
   let list = tipo ? projects.filter((p) => hasProjectType(p, tipo)) : projects
+  const targetZone = normalizeZone(zona)
+  if (targetZone) {
+    list = list.filter((p) => normalizeZone(p?.zona || p?.region) === targetZone)
+  }
+  if (comunas.length > 0) {
+    list = list.filter((p) => comunas.some((c) => matchComuna(p?.comuna, c)))
+  }
   if (includeIds.length > 0) {
     const byId = new Map(list.map((p) => [String(p.id), p]))
     list = includeIds.map((id) => byId.get(id)).filter(Boolean)
@@ -470,13 +485,85 @@ function ProyectosShortcode({ tipo = '', cols = 3, limit = 0, includeIds = [], e
   )
 }
 
-const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(alerta)(\s+[^\]]*)?\]([\s\S]*?)\[\/alerta\](?:\s*<\/p>)?|(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos|btns[-_]cta|btn|whatsapp|contacto|proyectos|video|mapa)(\s+[^\]]*)?\](?:\s*<\/p>)?/gi
+const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(tabs)(\s+[^\]]*)?\](?:\s*<\/p>)?([\s\S]*?)(?:<p[^>]*>\s*)?\[\/tabs\](?:\s*<\/p>)?|(?:<p[^>]*>\s*)?\[(alerta)(\s+[^\]]*)?\]([\s\S]*?)\[\/alerta\](?:\s*<\/p>)?|(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos|btns[-_]cta|btn|whatsapp|contacto|proyectos|video|mapa)(\s+[^\]]*)?\](?:\s*<\/p>)?/gi
+const TAB_ITEM_RE = /(?:<p[^>]*>\s*)?\[tab(\s+[^\]]*)?\](?:\s*<\/p>)?([\s\S]*?)(?:<p[^>]*>\s*)?\[\/tab\](?:\s*<\/p>)?/gi
 const CTA_SHORTCODE_RE = /\[btns[-_]cta(?:\s+[^\]]*)?\]/i
+
+const TAB_STYLE_CLASS = {
+  tabs: 'nav-tabs',
+  pills: 'nav-pills',
+  underline: 'nav-underline',
+}
+
+const NAV_ALIGN_CLASS = {
+  left: 'justify-content-start',
+  center: 'justify-content-center',
+  right: 'justify-content-end',
+}
 
 const ALIGN_CLASS = {
   left: 'd-flex justify-content-start text-start',
   center: 'd-flex justify-content-center text-center',
   right: 'd-flex justify-content-end text-end',
+}
+
+function TabsShortcode({ estilo = 'tabs', align = '', innerHtml = '', customClass = '', contentClassName, ctaSlot }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const tabs = []
+  TAB_ITEM_RE.lastIndex = 0
+  let m
+  while ((m = TAB_ITEM_RE.exec(innerHtml)) !== null) {
+    const attrs = parseShortcodeAttrs(m[1] || '')
+    tabs.push({
+      titulo: attrs.titulo || `Tab ${tabs.length + 1}`,
+      icono: attrs.icono || '',
+      customClass: sanitizeCssClass(attrs.class),
+      content: m[2] || '',
+    })
+  }
+
+  if (tabs.length === 0) return null
+
+  const navStyle = TAB_STYLE_CLASS[estilo] || TAB_STYLE_CLASS.tabs
+  const navAlign = NAV_ALIGN_CLASS[align] || ''
+
+  return (
+    <div className={joinCssClasses('my-3', customClass)}>
+      <ul className={joinCssClasses('nav', navStyle, navAlign, 'mb-3')} role="tablist">
+        {tabs.map((tab, i) => (
+          <li key={i} className="nav-item" role="presentation">
+            <button
+              className={joinCssClasses('nav-link d-inline-flex align-items-center gap-2', i === 0 ? 'active' : '')}
+              id={`lb-tabs-${uid}-btn-${i}`}
+              data-bs-toggle="tab"
+              data-bs-target={`#lb-tabs-${uid}-pane-${i}`}
+              type="button"
+              role="tab"
+              aria-controls={`lb-tabs-${uid}-pane-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+            >
+              {tab.icono && <ButtonIcon name={tab.icono} size={15} />}
+              <span>{tab.titulo}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="tab-content">
+        {tabs.map((tab, i) => (
+          <div
+            key={i}
+            className={joinCssClasses('tab-pane fade', i === 0 ? 'show active' : '', tab.customClass)}
+            id={`lb-tabs-${uid}-pane-${i}`}
+            role="tabpanel"
+            aria-labelledby={`lb-tabs-${uid}-btn-${i}`}
+            tabIndex={0}
+          >
+            <CmsRichContent html={tab.content} className={contentClassName} ctaSlot={ctaSlot} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export function hasCtaShortcode(html) {
@@ -547,16 +634,25 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
 
     if (match[1]) {
       const attrs = parseShortcodeAttrs(match[2] || '')
+      parts.push({
+        type: 'tabs',
+        estilo: String(attrs.estilo || 'tabs').trim().toLowerCase(),
+        align: String(attrs.align || '').trim().toLowerCase(),
+        innerHtml: match[3] || '',
+        customClass: sanitizeCssClass(attrs.class),
+      })
+    } else if (match[4]) {
+      const attrs = parseShortcodeAttrs(match[5] || '')
       const tipo = String(attrs.tipo || 'secondary').trim().toLowerCase()
       parts.push({
         type: 'alerta',
         variant: ALERT_VARIANTS.has(tipo) ? tipo : 'secondary',
-        innerHtml: match[3] || '',
+        innerHtml: match[6] || '',
         customClass: sanitizeCssClass(attrs.class),
       })
     } else {
-      const tag = match[4].toLowerCase()
-      const attrs = parseShortcodeAttrs(match[5] || '')
+      const tag = match[7].toLowerCase()
+      const attrs = parseShortcodeAttrs(match[8] || '')
       const customClass = sanitizeCssClass(attrs.class)
 
       if (tag === 'btns-cta' || tag === 'btns_cta') {
@@ -591,6 +687,8 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
         parts.push({
           type: 'proyectos',
           tipo: attrs.tipo || '',
+          zona: attrs.zona || '',
+          comunas: parseIdList(attrs.comuna),
           cols: Number.parseInt(attrs.cols || '3', 10) || 3,
           limit: Number.parseInt(attrs.limit || '0', 10) || 0,
           includeIds: parseIdList(attrs.si),
@@ -690,11 +788,27 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
           return <ContactoShortcode key={`ct-${idx}`} campos={part.campos} customClass={part.customClass} />
         }
 
+        if (part.type === 'tabs') {
+          return (
+            <TabsShortcode
+              key={`tabs-${idx}`}
+              estilo={part.estilo}
+              align={part.align}
+              innerHtml={part.innerHtml}
+              customClass={part.customClass}
+              contentClassName={className}
+              ctaSlot={ctaSlot}
+            />
+          )
+        }
+
         if (part.type === 'proyectos') {
           return (
             <ProyectosShortcode
               key={`pr-${idx}`}
               tipo={part.tipo}
+              zona={part.zona}
+              comunas={part.comunas}
               cols={part.cols}
               limit={part.limit}
               includeIds={part.includeIds}

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.0] - 2026-12-30
+
+### Added
+- `src/components/common/CmsRichContent.jsx`: agregado shortcode `[tabs estilo="tabs|pills|underline" align="left|center|right" class=""][tab titulo="..." icono="..." class=""]...[/tab][/tabs]` con Bootstrap 5.3 nativo (`data-bs-toggle="tab"`) y renderizado recursivo de shortcodes internos; agregados filtros `zona="santiago|sur"` y `comuna="..."` en `[proyectos]`.
+
+### Changed
+- `src/pages/Invest.jsx`: retirada la grilla fija `<ProjectsCatalog />` en `proyectos_invest` para que se renderice vía `CmsSectionRenderer` y permita armar la sección con shortcodes (`[tabs]`, `[proyectos]`, etc.).
+
 ## [0.42.6] - 2026-12-30
 
 ### Added
