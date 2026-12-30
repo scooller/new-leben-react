@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.7] - 2026-12-30
+
+### Changed
+- `src/components/common/CmsRichContent.jsx`: alineación por defecto de `[tabs]` cambiada a `center` (`justify-content-center`), soportando `align="left|center|right|fill|justified"`.
+
 ## [0.44.6] - 2026-12-30
 
 ### Fixed

@@ -587,6 +587,8 @@ const NAV_ALIGN_CLASS = {
   left: 'justify-content-start',
   center: 'justify-content-center',
   right: 'justify-content-end',
+  fill: 'nav-fill',
+  justified: 'nav-justified',
 }
 
 const ALIGN_CLASS = {
@@ -595,7 +597,7 @@ const ALIGN_CLASS = {
   right: 'd-flex justify-content-end text-end',
 }
 
-function TabsShortcode({ estilo = 'tabs', align = '', defaultIcon = '', innerHtml = '', customClass = '', contentClassName, ctaSlot }) {
+function TabsShortcode({ estilo = 'tabs', align = 'center', defaultIcon = '', innerHtml = '', customClass = '', contentClassName, ctaSlot }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const tabs = []
   TAB_ITEM_RE.lastIndex = 0
@@ -613,7 +615,7 @@ function TabsShortcode({ estilo = 'tabs', align = '', defaultIcon = '', innerHtm
   if (tabs.length === 0) return null
 
   const navStyle = TAB_STYLE_CLASS[estilo] || TAB_STYLE_CLASS.tabs
-  const navAlign = NAV_ALIGN_CLASS[align] || ''
+  const navAlign = NAV_ALIGN_CLASS[align] || NAV_ALIGN_CLASS.center
 
   return (
     <div className={joinCssClasses('my-3', customClass)}>
