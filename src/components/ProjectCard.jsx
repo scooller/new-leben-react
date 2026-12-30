@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { images } from '../data/content.js'
 import { resolveUrl } from '../lib/resolveUrl.js'
-import { apiFetch, registerCacheCleaner } from '../lib/apiFetch.js'
+import { apiFetch, registerCacheCleaner, resolveApiUrl } from '../lib/apiFetch.js'
 
 const prefetchedProjectSlugs = new Set()
 let detailChunkPreloaded = false
@@ -42,7 +42,9 @@ export default function ProjectCard({ project, to, onClick, ctaLabel = 'Ver Proy
   const rawImage = typeof project.image === 'string' && (project.image.startsWith('http') || project.image.startsWith('/') || project.image.includes('/'))
     ? project.image
     : images[project.image]
-  const imgSrc = resolveUrl(rawImage)
+  const imgSrc = rawImage && /^\/(?:curator|storage)\//i.test(rawImage)
+    ? resolveApiUrl(rawImage)
+    : resolveUrl(rawImage)
 
   const rawExternal = project.usarPaginaWeb && typeof project.paginaWeb === 'string'
     ? project.paginaWeb.trim()
