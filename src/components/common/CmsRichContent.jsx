@@ -134,17 +134,17 @@ function AdvisorsShortcode({ tipo = 'invest', cols = 2 }) {
                 <img
                   src={avatarSrc}
                   alt={advisor.full_name}
-                  width={84}
-                  height={84}
+                  width={72}
+                  height={72}
                   loading="lazy"
                   decoding="async"
                   className="rounded-circle object-fit-cover flex-shrink-0"
-                  style={{ width: '84px', height: '84px' }}
+                  style={{ width: '72px', height: '72px' }}
                 />
               ) : (
                 <div
                   className="rounded-circle bg-secondary bg-opacity-25 fw-semibold d-flex align-items-center justify-content-center flex-shrink-0"
-                  style={{ width: '84px', height: '84px' }}
+                  style={{ width: '72px', height: '72px' }}
                   aria-hidden="true"
                 >
                   {initials || 'LI'}
@@ -157,18 +157,18 @@ function AdvisorsShortcode({ tipo = 'invest', cols = 2 }) {
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-secondary btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2"
+                    className="btn btn-secondary btn-sm w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
                   >
-                    <WhatsAppIcon size={15} />
+                    <WhatsAppIcon size={15} className="flex-shrink-0" />
                     <span>WhatsApp</span>
                   </a>
                 )}
                 {advisor.email && (
                   <a
                     href={`mailto:${advisor.email}`}
-                    className="btn btn-danger btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2"
+                    className="btn btn-danger btn-sm w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
                   >
-                    <Mail size={15} />
+                    <Mail size={15} className="flex-shrink-0" aria-hidden="true" />
                     <span>Escríbeme</span>
                   </a>
                 )}

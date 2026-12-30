@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.1] - 2026-12-30
+
+### Fixed
+- `src/styles/global.scss`: ampliado `--bs-modal-width` por defecto (modal mediano) de `500px` a `640px`.
+- `src/components/common/CmsRichContent.jsx`: agregado `flex-shrink-0` a `<Mail />` y `<WhatsAppIcon />` (evita que el ícono se colapse a `0px` en cards angostas), `text-nowrap` en botones y avatar `72px`.
+
 ## [0.41.0] - 2026-12-30
 
 ### Added
