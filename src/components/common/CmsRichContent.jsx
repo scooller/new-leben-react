@@ -1,9 +1,27 @@
 import { useEffect, useState } from 'react'
-import { Mail } from 'lucide-react'
-import { apiFetch, resolveApiUrl } from '../../lib/apiFetch.js'
+import { Link } from 'react-router-dom'
+import { Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { apiFetch, fetchProjectsCatalog, resolveApiUrl } from '../../lib/apiFetch.js'
+import { joinCssClasses, sanitizeCssClass } from '../../lib/cssClass.js'
+import { formatComuna, mapApiProject, sortProjectsByCustomOrder } from '../../lib/projectUtils.js'
+import { footerContent } from '../../data/content.js'
 import { WhatsAppIcon } from '../icons/whatsapp.jsx'
+import ButtonIcon from './ButtonIcon.jsx'
 
 const advisorsCache = new Map()
+let siteConfigPromise = null
+let siteConfigCache = null
+
+function fetchSiteConfigCached() {
+  if (siteConfigCache) return Promise.resolve(siteConfigCache)
+  if (!siteConfigPromise) {
+    siteConfigPromise = apiFetch('/api/v1/site-config').then(({ data, error }) => {
+      siteConfigCache = (!error && data) ? data : {}
+      return siteConfigCache
+    })
+  }
+  return siteConfigPromise
+}
 
 const hasProjectType = (project, tipo) => {
   const target = String(tipo || '').trim().toLowerCase()
@@ -19,6 +37,35 @@ const parseIdList = (raw = '') =>
     .split(',')
     .map((v) => v.trim())
     .filter(Boolean)
+
+const isSafeHref = (url = '') => {
+  const trimmed = String(url || '').trim()
+  if (!trimmed) return false
+  return /^(#|\/|https?:\/\/|mailto:|tel:)/i.test(trimmed)
+}
+
+function toVideoEmbed(rawUrl = '') {
+  const url = String(rawUrl || '').trim()
+  if (!url) return null
+
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/)
+  if (yt) return { type: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}` }
+
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+  if (vimeo) return { type: 'iframe', src: `https://player.vimeo.com/video/${vimeo[1]}` }
+
+  if (/^(\/|https?:\/\/)/i.test(url)) {
+    return { type: 'video', src: resolveApiUrl(url) }
+  }
+  return null
+}
+
+function toMapEmbedUrl(rawUrl = '') {
+  const val = String(rawUrl || '').trim()
+  if (!val) return ''
+  if (/^https?:\/\//i.test(val)) return val
+  return `https://maps.google.com/maps?q=${encodeURIComponent(val)}&t=&z=16&ie=UTF8&iwloc=&output=embed`
+}
 
 async function fetchAdvisorsByType(tipo = '') {
   const key = String(tipo || '').trim().toLowerCase()
@@ -87,7 +134,29 @@ const COLS_CLASS = {
   3: 'row-cols-1 row-cols-sm-2 row-cols-lg-3',
 }
 
-function AdvisorsShortcode({ tipo = '', cols = 2, includeIds = [], excludeIds = [] }) {
+const RATIO_CLASS = {
+  '16x9': 'ratio-16x9',
+  '4x3': 'ratio-4x3',
+  '1x1': 'ratio-1x1',
+  '21x9': 'ratio-21x9',
+}
+
+const BTN_VARIANTS = new Set([
+  'danger',
+  'secondary',
+  'dark',
+  'light',
+  'primary',
+  'success',
+  'outline-danger',
+  'outline-light',
+  'outline-dark',
+  'outline-secondary',
+])
+
+const ALERT_VARIANTS = new Set(['danger', 'dark', 'light', 'info', 'warning', 'success', 'secondary'])
+
+function AdvisorsShortcode({ tipo = '', cols = 2, includeIds = [], excludeIds = [], customClass = '' }) {
   const cacheKey = String(tipo || '').trim().toLowerCase() || '__all__'
   const [advisors, setAdvisors] = useState(() => advisorsCache.get(cacheKey) || [])
   const [loading, setLoading] = useState(() => !advisorsCache.has(cacheKey))
@@ -133,7 +202,7 @@ function AdvisorsShortcode({ tipo = '', cols = 2, includeIds = [], excludeIds = 
   const gridCols = COLS_CLASS[cols] || COLS_CLASS[2]
 
   return (
-    <div className={`row ${gridCols} g-3 my-3 text-start`}>
+    <div className={joinCssClasses(`row ${gridCols} g-3 my-3 text-start`, customClass)}>
       {visibleAdvisors.map((advisor) => {
         const waDigits = String(advisor.whatsapp_owner || '').replace(/\D/g, '')
         const waHref = advisor.whatsapp_url
@@ -200,7 +269,208 @@ function AdvisorsShortcode({ tipo = '', cols = 2, includeIds = [], excludeIds = 
   )
 }
 
-const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos|btns[-_]cta)(\s+[^\]]*)?\](?:\s*<\/p>)?/gi
+function WhatsappShortcode({ texto = 'WhatsApp', mensaje = '', numero = '', customClass = '' }) {
+  const [config, setConfig] = useState(siteConfigCache)
+
+  useEffect(() => {
+    if (numero || config) return undefined
+    let cancelled = false
+    fetchSiteConfigCached().then((data) => {
+      if (!cancelled) setConfig(data)
+    })
+    return () => { cancelled = true }
+  }, [numero, config])
+
+  const rawPhone = numero || config?.company?.phone || config?.contact?.phone || footerContent.phone
+  const digits = String(rawPhone || '').replace(/\D/g, '')
+  if (!digits) return null
+
+  const waHref = `https://wa.me/${digits}${mensaje ? `?text=${encodeURIComponent(mensaje)}` : ''}`
+
+  return (
+    <div className="my-2">
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={joinCssClasses(
+          'btn btn-success fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2',
+          customClass
+        )}
+      >
+        <WhatsAppIcon size={16} className="flex-shrink-0" />
+        <span>{texto || 'WhatsApp'}</span>
+      </a>
+    </div>
+  )
+}
+
+function ContactoShortcode({ campos = [], customClass = '' }) {
+  const [config, setConfig] = useState(siteConfigCache)
+
+  useEffect(() => {
+    if (config) return undefined
+    let cancelled = false
+    fetchSiteConfigCached().then((data) => {
+      if (!cancelled) setConfig(data)
+    })
+    return () => { cancelled = true }
+  }, [config])
+
+  const company = config?.company
+  const street = company?.address?.street?.trim() || footerContent.address.street.trim()
+  const city = company?.address?.city?.trim() || footerContent.address.city.trim()
+  const email = company?.email || config?.contact?.email || footerContent.email
+  const phone = company?.phone || config?.contact?.phone || footerContent.phone
+  const phoneDigits = String(phone || '').replace(/\D/g, '')
+  const schedule = Array.isArray(company?.schedule) && company.schedule.length > 0
+    ? company.schedule
+    : footerContent.schedule
+  const fullAddress = [street, city].filter(Boolean).join(', ')
+
+  const activeFields = campos.length > 0
+    ? campos.map((c) => c.toLowerCase())
+    : ['telefono', 'email', 'direccion', 'horario']
+
+  return (
+    <ul className={joinCssClasses('list-unstyled d-flex flex-column gap-2 my-3 text-start', customClass)}>
+      {activeFields.map((field) => {
+        if ((field === 'telefono' || field === 'teléfono') && phone) {
+          return (
+            <li key={field} className="d-flex align-items-center gap-2">
+              <Phone size={16} className="text-danger flex-shrink-0" aria-hidden="true" />
+              <a href={phoneDigits ? `tel:+${phoneDigits}` : '#'} className="text-reset text-decoration-none">
+                {phone}
+              </a>
+            </li>
+          )
+        }
+        if ((field === 'email' || field === 'correo') && email) {
+          return (
+            <li key={field} className="d-flex align-items-center gap-2">
+              <Mail size={16} className="text-danger flex-shrink-0" aria-hidden="true" />
+              <a href={`mailto:${email}`} className="text-reset text-decoration-none">
+                {email}
+              </a>
+            </li>
+          )
+        }
+        if ((field === 'direccion' || field === 'dirección') && fullAddress) {
+          return (
+            <li key={field} className="d-flex align-items-start gap-2">
+              <MapPin size={16} className="text-danger flex-shrink-0 mt-1" aria-hidden="true" />
+              <span>{fullAddress}</span>
+            </li>
+          )
+        }
+        if (field === 'horario' && schedule.length > 0) {
+          return (
+            <li key={field} className="d-flex align-items-start gap-2">
+              <Clock size={16} className="text-danger flex-shrink-0 mt-1" aria-hidden="true" />
+              <span>{schedule.join(' · ')}</span>
+            </li>
+          )
+        }
+        return null
+      })}
+    </ul>
+  )
+}
+
+function ProyectosShortcode({ tipo = '', cols = 3, limit = 0, includeIds = [], excludeIds = [], customClass = '' }) {
+  const [projects, setProjects] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchProjectsCatalog().then(({ data, error }) => {
+      if (cancelled) return
+      if (!error && Array.isArray(data)) {
+        setProjects(data)
+      }
+      setLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="d-flex align-items-center justify-content-center py-3 my-2">
+        <div className="spinner-border spinner-border-sm text-danger" role="status">
+          <span className="visually-hidden">Cargando proyectos...</span>
+        </div>
+      </div>
+    )
+  }
+
+  let list = tipo ? projects.filter((p) => hasProjectType(p, tipo)) : projects
+  if (includeIds.length > 0) {
+    const byId = new Map(list.map((p) => [String(p.id), p]))
+    list = includeIds.map((id) => byId.get(id)).filter(Boolean)
+  } else {
+    list = sortProjectsByCustomOrder(list)
+  }
+  if (excludeIds.length > 0) {
+    const excluded = new Set(excludeIds)
+    list = list.filter((p) => !excluded.has(String(p.id)))
+  }
+  if (limit > 0) {
+    list = list.slice(0, limit)
+  }
+
+  if (list.length === 0) return null
+
+  const gridCols = COLS_CLASS[cols] || COLS_CLASS[3]
+
+  return (
+    <div className={joinCssClasses(`row ${gridCols} g-3 my-3 text-start`, customClass)}>
+      {list.map((raw) => {
+        const p = mapApiProject(raw)
+        const imgSrc = p.image ? resolveApiUrl(p.image) : ''
+        const isExternal = p.usarPaginaWeb && /^https?:\/\//i.test(p.paginaWeb)
+        const cardInner = (
+          <div className="card border-0 rounded-3 shadow-sm h-100 overflow-hidden bg-white text-dark">
+            {imgSrc && (
+              <div className="ratio ratio-16x9 bg-light">
+                <img src={imgSrc} alt={p.name} className="w-100 h-100 object-fit-cover" loading="lazy" decoding="async" />
+              </div>
+            )}
+            <div className="card-body p-3 d-flex flex-column gap-1">
+              {p.entrega && (
+                <span className="badge text-bg-danger align-self-start text-uppercase" style={{ fontSize: '0.7rem' }}>
+                  {p.entrega}
+                </span>
+              )}
+              <h3 className="h6 fw-bold mb-0">{p.name}</h3>
+              {p.comuna && <p className="small text-secondary mb-0">{formatComuna(p.comuna)}</p>}
+              {(p.tipologia || p.precioDesde) && (
+                <p className="small text-muted mb-0 mt-auto pt-1">
+                  {[p.tipologia, p.precioDesde ? `Desde ${p.precioDesde}` : ''].filter(Boolean).join(' · ')}
+                </p>
+              )}
+            </div>
+          </div>
+        )
+
+        return (
+          <div key={p.id} className="col">
+            {isExternal ? (
+              <a href={p.paginaWeb} target="_blank" rel="noopener noreferrer" className="text-decoration-none d-block h-100">
+                {cardInner}
+              </a>
+            ) : (
+              <Link to={`/proyectos/${p.slug}`} className="text-decoration-none d-block h-100">
+                {cardInner}
+              </Link>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(alerta)(\s+[^\]]*)?\]([\s\S]*?)\[\/alerta\](?:\s*<\/p>)?|(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos|btns[-_]cta|btn|whatsapp|contacto|proyectos|video|mapa)(\s+[^\]]*)?\](?:\s*<\/p>)?/gi
 const CTA_SHORTCODE_RE = /\[btns[-_]cta(?:\s+[^\]]*)?\]/i
 
 const ALIGN_CLASS = {
@@ -218,7 +488,7 @@ function parseShortcodeAttrs(raw = '') {
     .replace(/&quot;|&#34;|&ldquo;|&rdquo;|&#8220;|&#8221;|[\u201C\u201D]/g, '"')
     .replace(/&#039;|&#39;|&apos;|&lsquo;|&rsquo;|&#8216;|&#8217;|[\u2018\u2019]/g, "'")
   const attrs = {}
-  const re = /([a-z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/gi
+  const re = /([a-z_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/gi
   let m
   while ((m = re.exec(decoded)) !== null) {
     attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? ''
@@ -238,20 +508,84 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
     if (match.index > lastIndex) {
       parts.push({ type: 'html', value: html.slice(lastIndex, match.index) })
     }
-    const tag = match[1].toLowerCase()
-    const attrs = parseShortcodeAttrs(match[2] || '')
-    if (tag === 'btns-cta' || tag === 'btns_cta') {
-      const align = String(attrs.align || '').trim().toLowerCase()
-      parts.push({ type: 'cta', align: ALIGN_CLASS[align] ? align : '' })
+
+    if (match[1]) {
+      const attrs = parseShortcodeAttrs(match[2] || '')
+      const tipo = String(attrs.tipo || 'secondary').trim().toLowerCase()
+      parts.push({
+        type: 'alerta',
+        variant: ALERT_VARIANTS.has(tipo) ? tipo : 'secondary',
+        innerHtml: match[3] || '',
+        customClass: sanitizeCssClass(attrs.class),
+      })
     } else {
-      const includeIds = parseIdList(attrs.si)
-      const excludeIds = parseIdList(attrs.no)
-      const tipo = tag === 'ejecutivos_invest'
-        ? 'invest'
-        : (attrs.tipo !== undefined ? attrs.tipo : (includeIds.length > 0 ? '' : 'invest'))
-      const cols = Number.parseInt(attrs.cols || '2', 10) || 2
-      parts.push({ type: 'advisors', tipo, cols, includeIds, excludeIds })
+      const tag = match[4].toLowerCase()
+      const attrs = parseShortcodeAttrs(match[5] || '')
+      const customClass = sanitizeCssClass(attrs.class)
+
+      if (tag === 'btns-cta' || tag === 'btns_cta') {
+        const align = String(attrs.align || '').trim().toLowerCase()
+        parts.push({ type: 'cta', align: ALIGN_CLASS[align] ? align : '', customClass })
+      } else if (tag === 'btn') {
+        const estilo = String(attrs.estilo || 'danger').trim().toLowerCase()
+        parts.push({
+          type: 'btn',
+          texto: attrs.texto || '',
+          url: attrs.url || '#',
+          icono: attrs.icono || '',
+          variant: BTN_VARIANTS.has(estilo) ? estilo : 'danger',
+          target: attrs.target || '',
+          customClass,
+        })
+      } else if (tag === 'whatsapp') {
+        parts.push({
+          type: 'whatsapp',
+          texto: attrs.texto || 'WhatsApp',
+          mensaje: attrs.mensaje || '',
+          numero: attrs.numero || '',
+          customClass,
+        })
+      } else if (tag === 'contacto') {
+        parts.push({
+          type: 'contacto',
+          campos: parseIdList(attrs.campos),
+          customClass,
+        })
+      } else if (tag === 'proyectos') {
+        parts.push({
+          type: 'proyectos',
+          tipo: attrs.tipo || '',
+          cols: Number.parseInt(attrs.cols || '3', 10) || 3,
+          limit: Number.parseInt(attrs.limit || '0', 10) || 0,
+          includeIds: parseIdList(attrs.si),
+          excludeIds: parseIdList(attrs.no),
+          customClass,
+        })
+      } else if (tag === 'video') {
+        parts.push({
+          type: 'video',
+          url: attrs.url || '',
+          ratio: RATIO_CLASS[attrs.ratio] || RATIO_CLASS['16x9'],
+          customClass,
+        })
+      } else if (tag === 'mapa') {
+        parts.push({
+          type: 'mapa',
+          url: attrs.url || '',
+          ratio: RATIO_CLASS[attrs.ratio] || RATIO_CLASS['16x9'],
+          customClass,
+        })
+      } else {
+        const includeIds = parseIdList(attrs.si)
+        const excludeIds = parseIdList(attrs.no)
+        const tipo = tag === 'ejecutivos_invest'
+          ? 'invest'
+          : (attrs.tipo !== undefined ? attrs.tipo : (includeIds.length > 0 ? '' : 'invest'))
+        const cols = Number.parseInt(attrs.cols || '2', 10) || 2
+        parts.push({ type: 'advisors', tipo, cols, includeIds, excludeIds, customClass })
+      }
     }
+
     lastIndex = SHORTCODE_RE.lastIndex
   }
 
@@ -269,15 +603,120 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
         if (part.type === 'cta') {
           if (!ctaSlot) return null
           if (typeof ctaSlot === 'function') {
-            return <div key={`cta-${idx}`}>{ctaSlot(part.align)}</div>
+            return (
+              <div key={`cta-${idx}`} className={part.customClass || undefined}>
+                {ctaSlot(part.align)}
+              </div>
+            )
           }
           const alignClass = ALIGN_CLASS[part.align] || ''
           return (
-            <div key={`cta-${idx}`} className={alignClass ? `my-3 ${alignClass}` : 'my-3'}>
+            <div key={`cta-${idx}`} className={joinCssClasses('my-3', alignClass, part.customClass)}>
               {ctaSlot}
             </div>
           )
         }
+
+        if (part.type === 'btn') {
+          if (!part.texto || !isSafeHref(part.url)) return null
+          const isExternal = /^https?:\/\//i.test(part.url) || part.target === '_blank'
+          return (
+            <div key={`btn-${idx}`} className="my-2">
+              <a
+                href={part.url}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                className={joinCssClasses(
+                  `btn btn-${part.variant} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`,
+                  part.customClass
+                )}
+              >
+                <ButtonIcon name={part.icono} />
+                <span>{part.texto}</span>
+              </a>
+            </div>
+          )
+        }
+
+        if (part.type === 'whatsapp') {
+          return (
+            <WhatsappShortcode
+              key={`wa-${idx}`}
+              texto={part.texto}
+              mensaje={part.mensaje}
+              numero={part.numero}
+              customClass={part.customClass}
+            />
+          )
+        }
+
+        if (part.type === 'contacto') {
+          return <ContactoShortcode key={`ct-${idx}`} campos={part.campos} customClass={part.customClass} />
+        }
+
+        if (part.type === 'proyectos') {
+          return (
+            <ProyectosShortcode
+              key={`pr-${idx}`}
+              tipo={part.tipo}
+              cols={part.cols}
+              limit={part.limit}
+              includeIds={part.includeIds}
+              excludeIds={part.excludeIds}
+              customClass={part.customClass}
+            />
+          )
+        }
+
+        if (part.type === 'video') {
+          const media = toVideoEmbed(part.url)
+          if (!media) return null
+          return (
+            <div key={`vid-${idx}`} className={joinCssClasses(`ratio ${part.ratio} rounded-4 overflow-hidden my-3 bg-dark`, part.customClass)}>
+              {media.type === 'iframe' ? (
+                <iframe
+                  src={media.src}
+                  title="Video"
+                  className="border-0"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video src={media.src} controls playsInline preload="metadata" className="w-100 h-100 object-fit-cover" />
+              )}
+            </div>
+          )
+        }
+
+        if (part.type === 'mapa') {
+          const src = toMapEmbedUrl(part.url)
+          if (!src) return null
+          return (
+            <div key={`map-${idx}`} className={joinCssClasses(`ratio ${part.ratio} rounded-4 overflow-hidden my-3 bg-light`, part.customClass)}>
+              <iframe
+                src={src}
+                title="Mapa"
+                className="border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+          )
+        }
+
+        if (part.type === 'alerta') {
+          return (
+            <div
+              key={`al-${idx}`}
+              role="alert"
+              className={joinCssClasses(`alert alert-${part.variant} rounded-3 my-3`, part.customClass)}
+              dangerouslySetInnerHTML={{ __html: part.innerHtml }}
+            />
+          )
+        }
+
         if (part.type === 'advisors') {
           return (
             <AdvisorsShortcode
@@ -286,9 +725,11 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
               cols={part.cols}
               includeIds={part.includeIds}
               excludeIds={part.excludeIds}
+              customClass={part.customClass}
             />
           )
         }
+
         const hasText = part.value.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
         if (!hasText) return null
         return <div key={`html-${idx}`} className={className} style={style} dangerouslySetInnerHTML={{ __html: part.value }} />
