@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import ScrollAnim from '../ScrollAnim.jsx'
 import ButtonIcon from '../common/ButtonIcon.jsx'
+import CmsRichContent from '../common/CmsRichContent.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
 import CTASection from './CTASection.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
@@ -122,7 +123,7 @@ function FaqAccordion({ section, items, contentHtml }) {
             )}
             {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
             {contentHtml && (
-              <div className="text-secondary mt-2 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+              <CmsRichContent html={contentHtml} className="text-secondary mt-2 lb-wysiwyg-content" />
             )}
           </ScrollAnim>
         )}
@@ -282,7 +283,7 @@ export default function CmsSectionRenderer({ section }) {
             )}
             {subtitleText && <p className="lead text-white text-opacity-75 mb-3">{subtitleText}</p>}
             {contentHtml && (
-              <div className="text-white text-opacity-75 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+              <CmsRichContent html={contentHtml} className="text-white text-opacity-75 lb-wysiwyg-content" />
             )}
             {(ctaText || secondaryCtaText) && (
               <div className="position-relative z-2">
@@ -468,7 +469,7 @@ export default function CmsSectionRenderer({ section }) {
               )}
               {subtitleText && <p className="lead text-secondary mb-3">{subtitleText}</p>}
               {contentHtml && (
-                <div className="text-secondary lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+                <CmsRichContent html={contentHtml} className="text-secondary lb-wysiwyg-content" />
               )}
               {items.length > 0 && (
                 <ul className="list-unstyled d-flex flex-column gap-2 mt-3 mb-0">

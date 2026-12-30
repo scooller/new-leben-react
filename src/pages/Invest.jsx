@@ -318,12 +318,6 @@ export default function Invest() {
     setAdvisorsLoading(false)
   }, [advisorsLoaded, advisorsLoading, apiProjects])
 
-  useEffect(() => {
-    if (!projectsLoading && !advisorsLoaded && !advisorsLoading) {
-      loadInvestAdvisors()
-    }
-  }, [projectsLoading, advisorsLoaded, advisorsLoading, loadInvestAdvisors])
-
   const openAdvisorsModal = () => {
     setShowAdvisorsModal(true)
     loadInvestAdvisors()
@@ -967,72 +961,6 @@ export default function Invest() {
                           <span>{data.smartBanner.ctaText}</span>
                         </button>
                       )
-                    )}
-                    {advisors.length > 0 && (
-                      <div className="row row-cols-1 row-cols-sm-2 g-3 mt-4">
-                        {advisors.map((advisor) => {
-                          const waDigits = String(advisor.whatsapp_owner || '').replace(/\D/g, '')
-                          const waHref = advisor.whatsapp_url
-                            || (waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hola ${advisor.full_name}, me gustaría recibir asesoría de Leben Invest.`)}` : '')
-                          const avatarSrc = advisor.avatar_url ? resolveApiUrl(advisor.avatar_url) : ''
-                          const initials = String(advisor.full_name || '')
-                            .split(/\s+/)
-                            .filter(Boolean)
-                            .slice(0, 2)
-                            .map((w) => w[0]?.toUpperCase() || '')
-                            .join('')
-
-                          return (
-                            <div key={advisor.id} className="col">
-                              <div className="bg-transparent border border-secondary border-opacity-25 rounded-3 p-3 h-100 d-flex align-items-center gap-3">
-                                {avatarSrc ? (
-                                  <img
-                                    src={avatarSrc}
-                                    alt={advisor.full_name}
-                                    width={84}
-                                    height={84}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="rounded-circle object-fit-cover flex-shrink-0"
-                                    style={{ width: '84px', height: '84px' }}
-                                  />
-                                ) : (
-                                  <div
-                                    className="rounded-circle bg-secondary bg-opacity-25 text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0"
-                                    style={{ width: '84px', height: '84px' }}
-                                    aria-hidden="true"
-                                  >
-                                    {initials || 'LI'}
-                                  </div>
-                                )}
-                                <div className="flex-grow-1 min-w-0 text-center d-flex flex-column gap-2">
-                                  <p className="fw-medium text-white mb-0 lh-sm">{advisor.full_name}</p>
-                                  {waHref && (
-                                    <a
-                                      href={waHref}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="btn btn-secondary btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2"
-                                    >
-                                      <WhatsAppIcon size={15} />
-                                      <span>WhatsApp</span>
-                                    </a>
-                                  )}
-                                  {advisor.email && (
-                                    <a
-                                      href={`mailto:${advisor.email}`}
-                                      className="btn btn-danger btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2"
-                                    >
-                                      <Mail size={15} />
-                                      <span>Escríbeme</span>
-                                    </a>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
                     )}
                   </div>
                 </div>

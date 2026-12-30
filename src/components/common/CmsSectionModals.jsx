@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import BsModal from './BsModal.jsx'
 import ButtonIcon from './ButtonIcon.jsx'
+import CmsRichContent from './CmsRichContent.jsx'
 import SectionMedia from './SectionMedia.jsx'
 import { getActivePageModals, PAGE_MODALS_EVENT } from '../../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
@@ -155,10 +156,7 @@ export default function CmsSectionModals() {
               )}
 
               {contentHtml && (
-                <div
-                  className="text-secondary lb-wysiwyg-content mb-3"
-                  dangerouslySetInnerHTML={{ __html: contentHtml }}
-                />
+                <CmsRichContent html={contentHtml} className="text-secondary lb-wysiwyg-content mb-3" />
               )}
 
               {items.length > 0 && (

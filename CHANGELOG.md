@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.0] - 2026-12-30
+
+### Added
+- `src/components/common/CmsRichContent.jsx`: soporte de shortcodes CMS (`[ejecutivos tipo="invest" cols="2"]` y alias `[ejecutivos_invest]`) en modales (`CmsSectionModals.jsx`) y secciones (`CmsSectionRenderer.jsx`), cargando ejecutivos desde `/api/v1/asesores?tipo=...` con fallback desde proyectos y caché en memoria.
+
+### Removed
+- `src/pages/Invest.jsx`: retirada la grilla fija de ejecutivos debajo del botón en `#smart-banner` (ahora invocable vía shortcode en cualquier modal o sección).
+
 ## [0.40.2] - 2026-12-29
 
 ### Changed
