@@ -22,7 +22,7 @@ import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
 import ButtonIcon from '../components/common/ButtonIcon.jsx'
-import CmsRichContent from '../components/common/CmsRichContent.jsx'
+import CmsRichContent, { hasCtaShortcode } from '../components/common/CmsRichContent.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 const RENT_OPTIONS = [
@@ -455,11 +455,35 @@ export default function Invest() {
                     html={data.hero.contentHtml}
                     className="text-white text-opacity-75 mb-4"
                     style={{ maxWidth: '520px' }}
+                    ctaSlot={(align) => (data.hero.ctaText || data.hero.secondaryCtaText) ? (
+                      <div
+                        className={`d-flex flex-column gap-3 my-3 ${
+                          align === 'center'
+                            ? 'align-items-center'
+                            : align === 'right'
+                              ? 'align-items-end'
+                              : 'align-items-start'
+                        }`}
+                      >
+                        {data.hero.ctaText && (
+                          <a href={data.hero.ctaHref} className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2">
+                            <ButtonIcon name={data.hero.ctaIcon} />
+                            <span>{data.hero.ctaText}</span>
+                          </a>
+                        )}
+                        {data.hero.secondaryCtaText && (
+                          <a href={data.hero.secondaryCtaHref} className="text-white text-decoration-none small fw-semibold d-inline-flex align-items-center gap-2">
+                            <ButtonIcon name={data.hero.secondaryCtaIcon} size={15} />
+                            <span>{data.hero.secondaryCtaText}</span>
+                          </a>
+                        )}
+                      </div>
+                    ) : null}
                   />
                 </ScrollAnim>
               )}
 
-              {(data.hero.ctaText || data.hero.secondaryCtaText) && (
+              {!hasCtaShortcode(data.hero.contentHtml) && (data.hero.ctaText || data.hero.secondaryCtaText) && (
                 <ScrollAnim animation="fade-up" delay={0.3}>
                   <div className="d-flex flex-column align-items-start gap-3">
                     {data.hero.ctaText && (
@@ -927,11 +951,34 @@ export default function Invest() {
                       />
                     )}
                     {data.smartBanner.contentHtml ? (
-                      <CmsRichContent html={data.smartBanner.contentHtml} className="text-white text-opacity-75 mb-4" />
+                      <CmsRichContent
+                        html={data.smartBanner.contentHtml}
+                        className="text-white text-opacity-75 mb-4"
+                        ctaSlot={data.smartBanner.ctaText ? (
+                          data.smartBanner.ctaHref ? (
+                            <a
+                              href={data.smartBanner.ctaHref}
+                              className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100 d-inline-flex align-items-center justify-content-center gap-2"
+                            >
+                              <ButtonIcon name={data.smartBanner.ctaIcon} />
+                              <span>{data.smartBanner.ctaText}</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={openAdvisorsModal}
+                              className="btn btn-danger rounded-pill px-4 py-3 fw-semibold text-uppercase w-100 d-inline-flex align-items-center justify-content-center gap-2"
+                            >
+                              <ButtonIcon name={data.smartBanner.ctaIcon} />
+                              <span>{data.smartBanner.ctaText}</span>
+                            </button>
+                          )
+                        ) : null}
+                      />
                     ) : data.smartBanner.description ? (
                       <p className="text-white text-opacity-75 mb-4">{data.smartBanner.description}</p>
                     ) : null}
-                    {data.smartBanner.ctaText && (
+                    {!hasCtaShortcode(data.smartBanner.contentHtml) && data.smartBanner.ctaText && (
                       data.smartBanner.ctaHref ? (
                         <a
                           href={data.smartBanner.ctaHref}

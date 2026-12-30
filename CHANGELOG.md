@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.4] - 2026-12-30
+
+### Added
+- `src/components/common/CmsRichContent.jsx`: soporte de shortcode `[btns-cta]` (alias `[btns_cta]`, atributo opcional `align="left|center|right"`) y helper `hasCtaShortcode()` para posicionar los botones CTA dentro del contenido sin duplicarlos.
+- `src/components/sections/CmsSectionRenderer.jsx`, `src/components/common/CmsSectionModals.jsx`, `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`: conectado `ctaSlot` y ocultado fallback por defecto cuando `[btns-cta]` está presente en el contenido.
+
 ## [0.41.3] - 2026-12-30
 
 ### Fixed

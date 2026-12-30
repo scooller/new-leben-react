@@ -14,7 +14,7 @@ import SplitTitle from '../components/SplitTitle.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 import ButtonIcon from '../components/common/ButtonIcon.jsx'
-import CmsRichContent from '../components/common/CmsRichContent.jsx'
+import CmsRichContent, { hasCtaShortcode } from '../components/common/CmsRichContent.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 // Icons
@@ -306,9 +306,36 @@ export default function Brokers() {
                 )}
                 {heroSubtitle && <p className="lead text-white text-opacity-75 mb-0">{heroSubtitle}</p>}
                 {heroContentHtml && (
-                  <CmsRichContent html={heroContentHtml} className="text-white text-opacity-75 mb-0" />
+                  <CmsRichContent
+                    html={heroContentHtml}
+                    className="text-white text-opacity-75 mb-0"
+                    ctaSlot={(align) => (heroCtaText || heroSecondaryCtaText) ? (
+                      <div
+                        className={`d-flex flex-column gap-2 my-3 ${
+                          align === 'center'
+                            ? 'align-items-center'
+                            : align === 'right'
+                              ? 'align-items-end'
+                              : 'align-items-start'
+                        }`}
+                      >
+                        {heroCtaText && (
+                          <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2">
+                            <ButtonIcon name={heroCtaIcon} />
+                            <span>{heroCtaText}</span>
+                          </a>
+                        )}
+                        {heroSecondaryCtaText && (
+                          <a href={heroSecondaryCtaHref} className="text-white fw-semibold small text-decoration-none d-inline-flex align-items-center gap-2">
+                            <ButtonIcon name={heroSecondaryCtaIcon} size={15} />
+                            <span>{heroSecondaryCtaText}</span>
+                          </a>
+                        )}
+                      </div>
+                    ) : null}
+                  />
                 )}
-                {(heroCtaText || heroSecondaryCtaText) && (
+                {!hasCtaShortcode(heroContentHtml) && (heroCtaText || heroSecondaryCtaText) && (
                   <div className="d-flex flex-column align-items-start gap-2">
                     {heroCtaText && (
                       <a href={heroCtaHref} className="btn btn-danger fw-bold px-4 py-2 rounded-3 shadow d-inline-flex align-items-center justify-content-center gap-2">
@@ -538,7 +565,44 @@ export default function Brokers() {
                               {kamSec.subtitle && <span className="text-muted small fw-semibold">{kamSec.subtitle}</span>}
                             </div>
                           )}
-                          <CmsRichContent html={kamSec.content} className="text-secondary mb-0 small lh-base" />
+                          <CmsRichContent
+                            html={kamSec.content}
+                            className="text-secondary mb-0 small lh-base"
+                            ctaSlot={(align) => (kamCtaText || kamSecondaryCtaText) ? (
+                              <div
+                                className={`d-flex flex-wrap align-items-center gap-2 my-3 ${
+                                  align === 'center'
+                                    ? 'justify-content-center'
+                                    : align === 'right'
+                                      ? 'justify-content-end'
+                                      : 'justify-content-start'
+                                }`}
+                              >
+                                {kamCtaText && (
+                                  <a
+                                    href={kamCtaHref}
+                                    className="btn btn-danger fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
+                                    target={kamCtaHref.startsWith('http') ? '_blank' : undefined}
+                                    rel={kamCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                                  >
+                                    <ButtonIcon name={kamCtaIcon} />
+                                    <span>{kamCtaText}</span>
+                                  </a>
+                                )}
+                                {kamSecondaryCtaText && (
+                                  <a
+                                    href={kamSecondaryCtaHref}
+                                    className="btn btn-outline-dark fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2"
+                                    target={kamSecondaryCtaHref.startsWith('http') ? '_blank' : undefined}
+                                    rel={kamSecondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                                  >
+                                    <ButtonIcon name={kamSecondaryCtaIcon} />
+                                    <span>{kamSecondaryCtaText}</span>
+                                  </a>
+                                )}
+                              </div>
+                            ) : null}
+                          />
                         </div>
                       )}
                       {kamItems.length > 0 && (
@@ -584,7 +648,7 @@ export default function Brokers() {
                         </div>
                       )}
                     </div>
-                    {(kamCtaText || kamSecondaryCtaText) && (
+                    {!hasCtaShortcode(kamSec.content) && (kamCtaText || kamSecondaryCtaText) && (
                       <div className="d-flex flex-wrap align-items-center gap-2 mt-3 pt-1">
                         {kamCtaText && (
                           <a

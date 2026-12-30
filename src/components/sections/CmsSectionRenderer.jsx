@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ScrollAnim from '../ScrollAnim.jsx'
 import ButtonIcon from '../common/ButtonIcon.jsx'
-import CmsRichContent from '../common/CmsRichContent.jsx'
+import CmsRichContent, { hasCtaShortcode } from '../common/CmsRichContent.jsx'
 import SectionMedia from '../common/SectionMedia.jsx'
 import CTASection from './CTASection.jsx'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
@@ -22,10 +22,17 @@ export function getOrderedSections(apiPage) {
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
 }
 
-function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCtaHref, secondaryCtaIcon, centered = false, dark = false }) {
+function SectionCtas({ ctaText, ctaHref, ctaIcon, secondaryCtaText, secondaryCtaHref, secondaryCtaIcon, centered = false, dark = false, align = '', inline = false }) {
   if (!ctaText && !secondaryCtaText) return null
+  const justify = align === 'left'
+    ? 'justify-content-start'
+    : align === 'right'
+      ? 'justify-content-end'
+      : align === 'center' || centered
+        ? 'justify-content-center'
+        : ''
   return (
-    <div className={`d-flex flex-wrap align-items-center gap-3 mt-4 ${centered ? 'justify-content-center' : ''}`}>
+    <div className={`d-flex flex-wrap align-items-center gap-3 ${inline ? 'my-3' : 'mt-4'} ${justify}`}>
       {ctaText && (
         <a
           href={ctaHref || '#'}
@@ -112,6 +119,21 @@ function FaqAccordion({ section, items, contentHtml }) {
   const eyebrowText = String(section.eyebrow || '').trim()
   const subtitleText = String(section.subtitle || '').trim()
 
+  const inlineCta = hasCtaShortcode(contentHtml)
+  const renderFaqCtas = (align = '', inline = false) => (
+    <SectionCtas
+      ctaText={section.data?.cta_text}
+      ctaHref={section.data?.cta_href}
+      ctaIcon={section.data?.cta_icon}
+      secondaryCtaText={section.data?.secondary_cta_text}
+      secondaryCtaHref={section.data?.secondary_cta_href}
+      secondaryCtaIcon={section.data?.secondary_cta_icon}
+      centered
+      align={align}
+      inline={inline}
+    />
+  )
+
   return (
     <section id={section.key} className={joinCssClasses('py-5 bg-light', sectionClass)}>
       <div className="container py-md-3">
@@ -123,7 +145,11 @@ function FaqAccordion({ section, items, contentHtml }) {
             )}
             {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
             {contentHtml && (
-              <CmsRichContent html={contentHtml} className="text-secondary mt-2 lb-wysiwyg-content" />
+              <CmsRichContent
+                html={contentHtml}
+                className="text-secondary mt-2 lb-wysiwyg-content"
+                ctaSlot={(align) => renderFaqCtas(align, true)}
+              />
             )}
           </ScrollAnim>
         )}
@@ -138,15 +164,7 @@ function FaqAccordion({ section, items, contentHtml }) {
           </div>
         )}
 
-        <SectionCtas
-          ctaText={section.data?.cta_text}
-          ctaHref={section.data?.cta_href}
-          ctaIcon={section.data?.cta_icon}
-          secondaryCtaText={section.data?.secondary_cta_text}
-          secondaryCtaHref={section.data?.secondary_cta_href}
-          secondaryCtaIcon={section.data?.secondary_cta_icon}
-          centered
-        />
+        {!inlineCta && renderFaqCtas()}
       </div>
     </section>
   )
@@ -191,6 +209,22 @@ export default function CmsSectionRenderer({ section }) {
     secondaryCtaText
   )
   if (!hasContent) return null
+
+  const inlineCta = hasCtaShortcode(contentHtml)
+  const renderSectionCtas = ({ centered = false, dark = false, align = '', inline = false } = {}) => (
+    <SectionCtas
+      ctaText={ctaText}
+      ctaHref={ctaHref}
+      ctaIcon={ctaIcon}
+      secondaryCtaText={secondaryCtaText}
+      secondaryCtaHref={secondaryCtaHref}
+      secondaryCtaIcon={secondaryCtaIcon}
+      centered={centered}
+      dark={dark}
+      align={align}
+      inline={inline}
+    />
+  )
 
   if (section.type === 'faq_accordion') {
     return <FaqAccordion section={section} items={items} contentHtml={contentHtml} />
@@ -283,20 +317,19 @@ export default function CmsSectionRenderer({ section }) {
             )}
             {subtitleText && <p className="lead text-white text-opacity-75 mb-3">{subtitleText}</p>}
             {contentHtml && (
-              <CmsRichContent html={contentHtml} className="text-white text-opacity-75 lb-wysiwyg-content" />
+              <CmsRichContent
+                html={contentHtml}
+                className="text-white text-opacity-75 lb-wysiwyg-content"
+                ctaSlot={(align) => (ctaText || secondaryCtaText) ? (
+                  <div className="position-relative z-2">
+                    {renderSectionCtas({ centered: true, dark: true, align, inline: true })}
+                  </div>
+                ) : null}
+              />
             )}
-            {(ctaText || secondaryCtaText) && (
+            {!inlineCta && (ctaText || secondaryCtaText) && (
               <div className="position-relative z-2">
-                <SectionCtas
-                  ctaText={ctaText}
-                  ctaHref={ctaHref}
-                  ctaIcon={ctaIcon}
-                  secondaryCtaText={secondaryCtaText}
-                  secondaryCtaHref={secondaryCtaHref}
-                  secondaryCtaIcon={secondaryCtaIcon}
-                  centered
-                  dark
-                />
+                {renderSectionCtas({ centered: true, dark: true })}
               </div>
             )}
           </ScrollAnim>
@@ -335,7 +368,11 @@ export default function CmsSectionRenderer({ section }) {
               )}
               {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
               {contentHtml && (
-                <CmsRichContent html={contentHtml} className="text-secondary mt-2 lb-wysiwyg-content" />
+                <CmsRichContent
+                  html={contentHtml}
+                  className="text-secondary mt-2 lb-wysiwyg-content"
+                  ctaSlot={(align) => renderSectionCtas({ centered: true, align, inline: true })}
+                />
               )}
             </ScrollAnim>
           )}
@@ -367,15 +404,7 @@ export default function CmsSectionRenderer({ section }) {
               })}
             </div>
           )}
-          <SectionCtas
-            ctaText={ctaText}
-            ctaHref={ctaHref}
-            ctaIcon={ctaIcon}
-            secondaryCtaText={secondaryCtaText}
-            secondaryCtaHref={secondaryCtaHref}
-            secondaryCtaIcon={secondaryCtaIcon}
-            centered
-          />
+          {!inlineCta && renderSectionCtas({ centered: true })}
         </div>
       </section>
     )
@@ -393,7 +422,11 @@ export default function CmsSectionRenderer({ section }) {
               )}
               {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
               {contentHtml && (
-                <CmsRichContent html={contentHtml} className="text-secondary mt-2 lb-wysiwyg-content" />
+                <CmsRichContent
+                  html={contentHtml}
+                  className="text-secondary mt-2 lb-wysiwyg-content"
+                  ctaSlot={(align) => renderSectionCtas({ centered: true, align, inline: true })}
+                />
               )}
             </ScrollAnim>
           )}
@@ -441,15 +474,7 @@ export default function CmsSectionRenderer({ section }) {
               })}
             </div>
           )}
-          <SectionCtas
-            ctaText={ctaText}
-            ctaHref={ctaHref}
-            ctaIcon={ctaIcon}
-            secondaryCtaText={secondaryCtaText}
-            secondaryCtaHref={secondaryCtaHref}
-            secondaryCtaIcon={secondaryCtaIcon}
-            centered
-          />
+          {!inlineCta && renderSectionCtas({ centered: true })}
         </div>
       </section>
     )
@@ -469,7 +494,11 @@ export default function CmsSectionRenderer({ section }) {
               )}
               {subtitleText && <p className="lead text-secondary mb-3">{subtitleText}</p>}
               {contentHtml && (
-                <CmsRichContent html={contentHtml} className="text-secondary lb-wysiwyg-content" />
+                <CmsRichContent
+                  html={contentHtml}
+                  className="text-secondary lb-wysiwyg-content"
+                  ctaSlot={(align) => renderSectionCtas({ align, inline: true })}
+                />
               )}
               {items.length > 0 && (
                 <ul className="list-unstyled d-flex flex-column gap-2 mt-3 mb-0">
@@ -486,14 +515,7 @@ export default function CmsSectionRenderer({ section }) {
                   })}
                 </ul>
               )}
-              <SectionCtas
-                ctaText={ctaText}
-                ctaHref={ctaHref}
-                ctaIcon={ctaIcon}
-                secondaryCtaText={secondaryCtaText}
-                secondaryCtaHref={secondaryCtaHref}
-                secondaryCtaIcon={secondaryCtaIcon}
-              />
+              {!inlineCta && renderSectionCtas()}
             </ScrollAnim>
           </div>
           {hasMedia && (

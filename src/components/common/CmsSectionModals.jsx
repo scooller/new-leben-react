@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import BsModal from './BsModal.jsx'
 import ButtonIcon from './ButtonIcon.jsx'
-import CmsRichContent from './CmsRichContent.jsx'
+import CmsRichContent, { hasCtaShortcode } from './CmsRichContent.jsx'
 import SectionMedia from './SectionMedia.jsx'
 import { getActivePageModals, PAGE_MODALS_EVENT } from '../../hooks/usePageAssets.js'
 import { resolveApiUrl } from '../../lib/apiFetch.js'
@@ -110,6 +110,44 @@ export default function CmsSectionModals() {
         const sizeClass = MODAL_SIZE_CLASS[modalSize] ?? 'modal-lg'
         const isFullscreen = modalSize === 'fullscreen'
 
+        const inlineCta = hasCtaShortcode(contentHtml)
+        const modalCtaButtons = (ctaText || secondaryCtaText) ? (
+          <>
+            {secondaryCtaText && (
+              <a
+                href={secondaryCtaHref || '#'}
+                className="btn btn-outline-secondary rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
+                rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                onClick={() => {
+                  if (secondaryCtaHref.startsWith('#') && secondaryCtaHref !== `#${modalKey}`) {
+                    setOpenKey(null)
+                  }
+                }}
+              >
+                <ButtonIcon name={secondaryCtaIcon} />
+                <span>{secondaryCtaText}</span>
+              </a>
+            )}
+            {ctaText && (
+              <a
+                href={ctaHref || '#'}
+                className="btn btn-danger fw-semibold rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                target={ctaHref.startsWith('http') ? '_blank' : undefined}
+                rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                onClick={() => {
+                  if (ctaHref.startsWith('#') && ctaHref !== `#${modalKey}`) {
+                    setOpenKey(null)
+                  }
+                }}
+              >
+                <ButtonIcon name={ctaIcon} />
+                <span>{ctaText}</span>
+              </a>
+            )}
+          </>
+        ) : null
+
         return (
           <BsModal
             key={modalKey}
@@ -156,7 +194,23 @@ export default function CmsSectionModals() {
               )}
 
               {contentHtml && (
-                <CmsRichContent html={contentHtml} className="text-secondary lb-wysiwyg-content mb-3" />
+                <CmsRichContent
+                  html={contentHtml}
+                  className="text-secondary lb-wysiwyg-content mb-3"
+                  ctaSlot={(align) => modalCtaButtons ? (
+                    <div
+                      className={`d-flex flex-wrap align-items-center gap-2 my-3 ${
+                        align === 'left'
+                          ? 'justify-content-start'
+                          : align === 'right'
+                            ? 'justify-content-end'
+                            : 'justify-content-center'
+                      }`}
+                    >
+                      {modalCtaButtons}
+                    </div>
+                  ) : null}
+                />
               )}
 
               {items.length > 0 && (
@@ -206,40 +260,9 @@ export default function CmsSectionModals() {
               )}
             </div>
 
-            {(ctaText || secondaryCtaText) && (
+            {!inlineCta && modalCtaButtons && (
               <div className="modal-footer border-0 pt-0 px-3 px-sm-4 pb-4 flex-nowrap justify-content-center gap-2">
-                {secondaryCtaText && (
-                  <a
-                    href={secondaryCtaHref || '#'}
-                    className="btn btn-outline-secondary rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
-                    target={secondaryCtaHref.startsWith('http') ? '_blank' : undefined}
-                    rel={secondaryCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    onClick={() => {
-                      if (secondaryCtaHref.startsWith('#') && secondaryCtaHref !== `#${modalKey}`) {
-                        setOpenKey(null)
-                      }
-                    }}
-                  >
-                    <ButtonIcon name={secondaryCtaIcon} />
-                    <span>{secondaryCtaText}</span>
-                  </a>
-                )}
-                {ctaText && (
-                  <a
-                    href={ctaHref || '#'}
-                    className="btn btn-danger fw-semibold rounded-3 m-0 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
-                    target={ctaHref.startsWith('http') ? '_blank' : undefined}
-                    rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    onClick={() => {
-                      if (ctaHref.startsWith('#') && ctaHref !== `#${modalKey}`) {
-                        setOpenKey(null)
-                      }
-                    }}
-                  >
-                    <ButtonIcon name={ctaIcon} />
-                    <span>{ctaText}</span>
-                  </a>
-                )}
+                {modalCtaButtons}
               </div>
             )}
           </BsModal>

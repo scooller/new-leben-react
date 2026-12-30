@@ -200,7 +200,18 @@ function AdvisorsShortcode({ tipo = '', cols = 2, includeIds = [], excludeIds = 
   )
 }
 
-const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos)(\s+[^\]]*)?\](?:\s*<\/p>)?/gi
+const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos|btns[-_]cta)(\s+[^\]]*)?\](?:\s*<\/p>)?/gi
+const CTA_SHORTCODE_RE = /\[btns[-_]cta(?:\s+[^\]]*)?\]/i
+
+const ALIGN_CLASS = {
+  left: 'd-flex justify-content-start text-start',
+  center: 'd-flex justify-content-center text-center',
+  right: 'd-flex justify-content-end text-end',
+}
+
+export function hasCtaShortcode(html) {
+  return typeof html === 'string' && CTA_SHORTCODE_RE.test(html)
+}
 
 function parseShortcodeAttrs(raw = '') {
   const decoded = raw
@@ -215,7 +226,7 @@ function parseShortcodeAttrs(raw = '') {
   return attrs
 }
 
-export default function CmsRichContent({ html, className = 'lb-wysiwyg-content', style }) {
+export default function CmsRichContent({ html, className = 'lb-wysiwyg-content', style, ctaSlot = null }) {
   if (!html || typeof html !== 'string') return null
 
   const parts = []
@@ -229,13 +240,18 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
     }
     const tag = match[1].toLowerCase()
     const attrs = parseShortcodeAttrs(match[2] || '')
-    const includeIds = parseIdList(attrs.si)
-    const excludeIds = parseIdList(attrs.no)
-    const tipo = tag === 'ejecutivos_invest'
-      ? 'invest'
-      : (attrs.tipo !== undefined ? attrs.tipo : (includeIds.length > 0 ? '' : 'invest'))
-    const cols = Number.parseInt(attrs.cols || '2', 10) || 2
-    parts.push({ type: 'advisors', tipo, cols, includeIds, excludeIds })
+    if (tag === 'btns-cta' || tag === 'btns_cta') {
+      const align = String(attrs.align || '').trim().toLowerCase()
+      parts.push({ type: 'cta', align: ALIGN_CLASS[align] ? align : '' })
+    } else {
+      const includeIds = parseIdList(attrs.si)
+      const excludeIds = parseIdList(attrs.no)
+      const tipo = tag === 'ejecutivos_invest'
+        ? 'invest'
+        : (attrs.tipo !== undefined ? attrs.tipo : (includeIds.length > 0 ? '' : 'invest'))
+      const cols = Number.parseInt(attrs.cols || '2', 10) || 2
+      parts.push({ type: 'advisors', tipo, cols, includeIds, excludeIds })
+    }
     lastIndex = SHORTCODE_RE.lastIndex
   }
 
@@ -250,6 +266,18 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
   return (
     <>
       {parts.map((part, idx) => {
+        if (part.type === 'cta') {
+          if (!ctaSlot) return null
+          if (typeof ctaSlot === 'function') {
+            return <div key={`cta-${idx}`}>{ctaSlot(part.align)}</div>
+          }
+          const alignClass = ALIGN_CLASS[part.align] || ''
+          return (
+            <div key={`cta-${idx}`} className={alignClass ? `my-3 ${alignClass}` : 'my-3'}>
+              {ctaSlot}
+            </div>
+          )
+        }
         if (part.type === 'advisors') {
           return (
             <AdvisorsShortcode
