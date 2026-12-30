@@ -8,14 +8,15 @@ import CmsSectionRenderer, { getOrderedSections } from '../components/sections/C
 import SplitTitle from '../components/SplitTitle.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import CountUp from '../components/common/CountUp.jsx'
-import CmsRichContent from '../components/common/CmsRichContent.jsx'
+import ButtonIcon from '../components/common/ButtonIcon.jsx'
+import CmsRichContent, { hasCtaShortcode } from '../components/common/CmsRichContent.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { footerContent } from '../data/content.js'
 import { useSeo } from '../hooks/useSeo.js'
 import { usePageState } from '../hooks/usePageAssets.js'
 import { apiFetch, CACHE_INVALIDATED_EVENT, resolveApiUrl } from '../lib/apiFetch.js'
-import { joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
+import { btnVariantClass, joinCssClasses, sanitizeCssClass } from '../lib/cssClass.js'
 
 const STAT_ICONS = {
   building: Building2,
@@ -388,7 +389,61 @@ export default function Nosotros() {
           }
 
           if (sec.key === 'quienes_somos') {
-            if (!quienesSection?.title && !quienesImage && !quienesVideo) return null
+            const qEyebrow = String(quienesSection?.eyebrow || '').trim()
+            const qTitle = String(quienesSection?.title || '').trim()
+            const qSubtitle = String(quienesSection?.subtitle || '').trim()
+            const qContent = quienesSection?.content || ''
+            const qHasContent = Boolean(qContent.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim())
+            const qCtaText = quienesSection?.data?.cta_text || ''
+            const qCtaHref = quienesSection?.data?.cta_href || '#'
+            const qCtaIcon = quienesSection?.data?.cta_icon || ''
+            const qCtaVariant = btnVariantClass(quienesSection?.data?.cta_variant, 'btn-danger')
+            const qSecText = quienesSection?.data?.secondary_cta_text || ''
+            const qSecHref = quienesSection?.data?.secondary_cta_href || '#'
+            const qSecIcon = quienesSection?.data?.secondary_cta_icon || ''
+            const qSecVariant = btnVariantClass(quienesSection?.data?.secondary_cta_variant, 'btn-outline-light')
+
+            if (!qEyebrow && !qTitle && !qSubtitle && !qHasContent && !qCtaText && !qSecText && !quienesImage && !quienesVideo) {
+              return null
+            }
+
+            const renderQuienesCtas = (align = '') => (qCtaText || qSecText) ? (
+              <div
+                className={`d-flex flex-wrap align-items-center gap-3 mt-4 ${
+                  align === 'left'
+                    ? 'justify-content-start'
+                    : align === 'right'
+                      ? 'justify-content-end'
+                      : 'justify-content-center'
+                }`}
+              >
+                {qCtaText && (
+                  <a
+                    href={qCtaHref}
+                    className={`btn ${qCtaVariant} fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center justify-content-center gap-2`}
+                    target={qCtaHref.startsWith('http') ? '_blank' : undefined}
+                    rel={qCtaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    <ButtonIcon name={qCtaIcon} />
+                    <span>{qCtaText}</span>
+                  </a>
+                )}
+                {qSecText && (
+                  <a
+                    href={qSecHref}
+                    className={`btn ${qSecVariant} fw-semibold px-4 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-2`}
+                    target={qSecHref.startsWith('http') ? '_blank' : undefined}
+                    rel={qSecHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    <ButtonIcon name={qSecIcon} />
+                    <span>{qSecText}</span>
+                  </a>
+                )}
+              </div>
+            ) : null
+
+            const qInlineCta = hasCtaShortcode(qContent)
+
             return (
               <HeroShell
                 key={sec.key}
@@ -402,15 +457,27 @@ export default function Nosotros() {
                 mobileImage={quienesSection?.data?.mobile_image_url ? resolveApiUrl(quienesSection.data.mobile_image_url) : undefined}
                 bgClassName={sanitizeCssClass(sec.data?.image_class)}
                 overlayClassName="bg-black bg-opacity-25"
-                aria-label={quienesSection?.title || ''}
+                aria-label={qTitle || ''}
               >
-                {quienesSection?.title && (
-                  <div className="container position-relative z-1 text-center py-5">
-                    <SplitTitle
-                      as="h2"
-                      className="display-6 fw-normal text-white mb-0"
-                      text={quienesSection.title}
-                    />
+                {(qEyebrow || qTitle || qSubtitle || qHasContent || qCtaText || qSecText) && (
+                  <div className="container position-relative z-1 text-center text-white py-5" style={{ maxWidth: '820px' }}>
+                    {qEyebrow && <p className="text-danger text-uppercase fw-bold small mb-2">{qEyebrow}</p>}
+                    {qTitle && (
+                      <SplitTitle
+                        as="h2"
+                        className="display-6 fw-normal text-white mb-3"
+                        text={qTitle}
+                      />
+                    )}
+                    {qSubtitle && <p className="lead text-white text-opacity-75 mb-3">{qSubtitle}</p>}
+                    {qHasContent && (
+                      <CmsRichContent
+                        html={qContent}
+                        className="text-white text-opacity-75 lb-wysiwyg-content"
+                        ctaSlot={(align) => renderQuienesCtas(align)}
+                      />
+                    )}
+                    {!qInlineCta && renderQuienesCtas()}
                   </div>
                 )}
               </HeroShell>

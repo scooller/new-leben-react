@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.4] - 2026-12-30
+
+### Fixed
+- `src/pages/Nosotros.jsx`: sección `quienes_somos` ahora renderiza `eyebrow`, `title`, `subtitle`, `content` (vía `CmsRichContent` con soporte de shortcodes) y botones CTA (`cta_variant`/`secondary_cta_variant`) en lugar de mostrar solo el título y la imagen de fondo.
+
 ## [0.44.3] - 2026-12-30
 
 ### Fixed
