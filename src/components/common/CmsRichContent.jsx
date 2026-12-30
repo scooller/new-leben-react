@@ -595,7 +595,7 @@ const ALIGN_CLASS = {
   right: 'd-flex justify-content-end text-end',
 }
 
-function TabsShortcode({ estilo = 'tabs', align = '', innerHtml = '', customClass = '', contentClassName, ctaSlot }) {
+function TabsShortcode({ estilo = 'tabs', align = '', defaultIcon = '', innerHtml = '', customClass = '', contentClassName, ctaSlot }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const tabs = []
   TAB_ITEM_RE.lastIndex = 0
@@ -604,7 +604,7 @@ function TabsShortcode({ estilo = 'tabs', align = '', innerHtml = '', customClas
     const attrs = parseShortcodeAttrs(m[1] || '')
     tabs.push({
       titulo: attrs.titulo || `Tab ${tabs.length + 1}`,
-      icono: attrs.icono || '',
+      icono: attrs.icon || attrs.icono || defaultIcon || '',
       customClass: sanitizeCssClass(attrs.class),
       content: m[2] || '',
     })
@@ -726,6 +726,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
         type: 'tabs',
         estilo: String(attrs.estilo || 'tabs').trim().toLowerCase(),
         align: String(attrs.align || '').trim().toLowerCase(),
+        defaultIcon: attrs.icon || attrs.icono || '',
         innerHtml: match[3] || '',
         customClass: sanitizeCssClass(attrs.class),
       })
@@ -752,7 +753,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
           type: 'btn',
           texto: attrs.texto || '',
           url: attrs.url || '#',
-          icono: attrs.icono || '',
+          icono: attrs.icon || attrs.icono || '',
           variant: BTN_VARIANTS.has(estilo) ? estilo : 'danger',
           target: attrs.target || '',
           customClass,
@@ -883,6 +884,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content',
               key={`tabs-${idx}`}
               estilo={part.estilo}
               align={part.align}
+              defaultIcon={part.defaultIcon}
               innerHtml={part.innerHtml}
               customClass={part.customClass}
               contentClassName={className}
