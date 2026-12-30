@@ -8,6 +8,26 @@ const DEV_TTL = 30 * 1000 // 30 seconds in local/staging dev
 const API_BASE = (import.meta.env.VITE_API_TARGET || 'https://dev.ileben.cl').replace(/\/(?:api(?:\/v1)?)?\/?$/, '')
 const API_TOKEN = import.meta.env.VITE_API_TOKEN || ''
 const externalCleaners = new Set()
+let activeRequests = 0
+const loadingListeners = new Set()
+
+function trackRequest(delta) {
+  activeRequests = Math.max(0, activeRequests + delta)
+  for (const listener of loadingListeners) {
+    try {
+      listener(activeRequests > 0)
+    } catch {
+      // fail silent
+    }
+  }
+}
+
+export function subscribeApiLoading(listener) {
+  if (typeof listener !== 'function') return () => {}
+  loadingListeners.add(listener)
+  listener(activeRequests > 0)
+  return () => loadingListeners.delete(listener)
+}
 
 const LOCAL_CACHE_PREFIXES = [
   'lb_page_cache:',
@@ -265,6 +285,7 @@ export async function apiFetch(url, options = {}) {
     ...(options.headers || {}),
   }
 
+  trackRequest(1)
   const promise = (async () => {
     try {
       const attemptFetch = async () => {
@@ -319,6 +340,7 @@ export async function apiFetch(url, options = {}) {
       return { data: null, error: 'Error de conexión' }
     } finally {
       inflight.delete(url)
+      trackRequest(-1)
     }
   })()
 

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, lazy, Suspense } from 'react'
+import { Fragment, useEffect, useState, lazy, Suspense } from 'react'
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -8,7 +8,7 @@ import { useTrackingConsent } from './hooks/useTrackingConsent.js'
 import { useUtmTagEngine } from './hooks/useUtmTagEngine.js'
 import { useSeo } from './hooks/useSeo.js'
 import { usePageState } from './hooks/usePageAssets.js'
-import { clearApiCache, isDev, resolveApiUrl } from './lib/apiFetch.js'
+import { clearApiCache, isDev, resolveApiUrl, subscribeApiLoading } from './lib/apiFetch.js'
 import { captureUtmParamsFromUrl, syncUtmConfigFromBackend } from './lib/utmSession.js'
 
 // Layout
@@ -148,6 +148,23 @@ function ProyectosRedirect() {
   return <Navigate to={`/cotizador${qs ? `?${qs}` : ''}${hash || '#proyectos'}`} replace />
 }
 
+function ApiLoadingSpinner() {
+  const [loading, setLoading] = useState(false)
+  useEffect(() => subscribeApiLoading(setLoading), [])
+  if (!loading) return null
+  return (
+    <div
+      className="position-fixed top-0 start-0 m-2 p-2 rounded-circle bg-dark bg-opacity-75 shadow-sm d-flex align-items-center justify-content-center pe-none"
+      style={{ zIndex: 1080 }}
+      role="status"
+      aria-live="polite"
+      aria-label="Cargando datos"
+    >
+      <span className="spinner-border spinner-border-sm text-danger" aria-hidden="true" />
+    </div>
+  )
+}
+
 export default function App() {
   useGsapAnimations()
   useTrackingConsent()
@@ -230,6 +247,7 @@ export default function App() {
   return (
     <>
       <Loader />
+      <ApiLoadingSpinner />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route

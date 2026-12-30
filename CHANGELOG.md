@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.1] - 2026-12-30
+
+### Added
+- `src/lib/apiFetch.js`, `src/App.jsx`: agregado `subscribeApiLoading()` y spinner fijo pequeño arriba a la izquierda (`ApiLoadingSpinner`, `spinner-border-sm text-danger`, `pe-none`, `z-index: 1080`) visible automáticamente mientras hay peticiones API activas.
+
 ## [0.42.0] - 2026-12-30
 
 ### Added
