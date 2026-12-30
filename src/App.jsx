@@ -201,6 +201,39 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  // Animate .lb-item-divider::after on scroll (works for static & async CMS sections)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      document.querySelectorAll('.lb-item-divider').forEach((el) => el.classList.add('is-visible'))
+      return undefined
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            io.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.15 }
+    )
+
+    const observeAll = () => {
+      document.querySelectorAll('.lb-item-divider:not(.is-visible)').forEach((el) => io.observe(el))
+    }
+
+    observeAll()
+    const mo = new MutationObserver(observeAll)
+    mo.observe(document.body, { childList: true, subtree: true })
+
+    return () => {
+      mo.disconnect()
+      io.disconnect()
+    }
+  }, [location.pathname])
+
   // Prevent browser from restoring old scroll positions across route changes
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
