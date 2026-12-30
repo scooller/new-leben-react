@@ -6,7 +6,7 @@ import { useClickOutside } from '../../hooks/useClickOutside.js'
 const CATEGORY_TABS = [
   { id: 'todos', label: 'Departamentos' },
   { id: 'vivir', label: 'Para vivir' },
-  { id: 'invertir', label: 'Para inversión' },
+  { id: 'invertir', label: 'Para invertir' },
   // { id: 'entrega_inmediata', label: 'Entrega inmediata' },
 ]
 
