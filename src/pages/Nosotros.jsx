@@ -192,6 +192,7 @@ export default function Nosotros() {
       <main className="lb-nosotros-page">
         {/* Hero */}
         <HeroShell
+          id="hero"
           className={joinCssClasses('lb-hero d-flex flex-column align-items-center justify-content-end bg-dark', sanitizeCssClass(apiPage?.hero?.section_class))}
           video={heroVideo}
           image={heroImage}

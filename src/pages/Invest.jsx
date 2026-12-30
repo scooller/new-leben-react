@@ -423,6 +423,7 @@ export default function Invest() {
       <main id="main-invest">
         {/* ======================= HERO ======================= */}
         <HeroShell
+          id="hero"
           className={joinCssClasses('lb-invest-hero d-flex align-items-center', data.hero.sectionClass)}
           video={data.hero.videoUrl || undefined}
           image={data.hero.backgroundImage}

@@ -288,6 +288,7 @@ export default function Brokers() {
       <main className="lb-brokers">
         {/* ======================= HERO ======================= */}
         <HeroShell
+          id="hero"
           parallax
           className={joinCssClasses('lb-brokers-hero container-fluid d-flex align-items-center', sanitizeCssClass(apiPage?.hero?.section_class || heroSec?.data?.section_class))}
           bgClassName={joinCssClasses('object-pos-top', sanitizeCssClass(apiPage?.hero?.image_class || heroSec?.data?.image_class))}

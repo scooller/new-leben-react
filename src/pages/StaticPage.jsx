@@ -45,6 +45,7 @@ export default function StaticPage({ slug: propSlug }) {
       <main className="lb-static-page">
         {/* Hero Section */}
         <HeroShell
+          id="hero"
           className={joinCssClasses('text-white py-5 d-flex align-items-center bg-dark', heroSectionClass)}
           style={{ minHeight: '300px' }}
           video={heroVideo}

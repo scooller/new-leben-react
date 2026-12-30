@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.3] - 2026-12-30
+
+### Fixed
+- `src/pages/Invest.jsx`, `Brokers.jsx`, `Nosotros.jsx`, `StaticPage.jsx`, `CookiesPage.jsx`: agregado `id="hero"` explícito en el `<HeroShell>` principal de todas las content-pages (sin afectar secciones internas como `quienes_somos` que usan `id={sec.key}`).
+
 ## [0.44.2] - 2026-12-30
 
 ### Fixed
