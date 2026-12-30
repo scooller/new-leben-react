@@ -391,6 +391,7 @@ export default function Nosotros() {
             return (
               <HeroShell
                 key={sec.key}
+                id={sec.key}
                 parallax
                 cacheKey="nosotros-quienes"
                 className={joinCssClasses('d-flex align-items-center justify-content-center bg-dark my-5', sanitizeCssClass(sec.data?.section_class))}

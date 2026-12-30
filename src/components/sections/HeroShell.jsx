@@ -146,7 +146,7 @@ export default function HeroShell({
   const mediaStyle = parallax ? PARALLAX_MEDIA_STYLE : undefined
 
   return (
-    <section ref={sectionRef} id={rest.id || 'hero'} className={sectionClasses} {...rest}>
+    <section ref={sectionRef} className={sectionClasses} {...rest}>
       <div className={wrapClasses}>
         {displayVideo ? (
           <video
