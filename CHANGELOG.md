@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.4] - 2026-12-30
+
+### Added
+- `src/styles/global.scss`: soporte de `span.color[data-color]` (`color: var(--color)`) para colores del `RichEditor` de Filament 5 e imágenes responsivas (`max-width: 100%; height: auto`) dentro de `.lb-wysiwyg-content`.
+
 ## [0.42.3] - 2026-12-30
 
 ### Changed

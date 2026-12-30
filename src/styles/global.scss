@@ -542,6 +542,16 @@ $lb-top-steps: (
   font-size: 0.6em;
 }
 
+// Filament RichEditor textColor (<span class="color" data-color="..." style="--color: ...">)
+span.color[data-color] {
+  color: var(--color);
+}
+
+.lb-wysiwyg-content img {
+  max-width: 100%;
+  height: auto;
+}
+
 h1,
 h2,
 h3,
