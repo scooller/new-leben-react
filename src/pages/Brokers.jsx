@@ -14,6 +14,7 @@ import SplitTitle from '../components/SplitTitle.jsx'
 import HeroShell from '../components/sections/HeroShell.jsx'
 import CmsSectionRenderer, { getOrderedSections } from '../components/sections/CmsSectionRenderer.jsx'
 import ButtonIcon from '../components/common/ButtonIcon.jsx'
+import CmsRichContent from '../components/common/CmsRichContent.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 // Icons
@@ -305,7 +306,7 @@ export default function Brokers() {
                 )}
                 {heroSubtitle && <p className="lead text-white text-opacity-75 mb-0">{heroSubtitle}</p>}
                 {heroContentHtml && (
-                  <div className="text-white text-opacity-75 mb-0" dangerouslySetInnerHTML={{ __html: heroContentHtml }} />
+                  <CmsRichContent html={heroContentHtml} className="text-white text-opacity-75 mb-0" />
                 )}
                 {(heroCtaText || heroSecondaryCtaText) && (
                   <div className="d-flex flex-column align-items-start gap-2">
@@ -354,7 +355,7 @@ export default function Brokers() {
                     {benefitsSec.eyebrow && <p className="lb-eyebrow">{benefitsSec.eyebrow}</p>}
                     {benefitsSec.title && <SplitTitle as="h2" text={benefitsSec.title} className="lb-brokers-section-title" />}
                     {benefitsSec.content && (
-                      <div className="text-secondary mt-3" dangerouslySetInnerHTML={{ __html: benefitsSec.content }} />
+                      <CmsRichContent html={benefitsSec.content} className="text-secondary mt-3" />
                     )}
                   </ScrollAnim>
                   {Array.isArray(benefitsSec.data?.items) && benefitsSec.data.items.length > 0 && (
@@ -537,7 +538,7 @@ export default function Brokers() {
                               {kamSec.subtitle && <span className="text-muted small fw-semibold">{kamSec.subtitle}</span>}
                             </div>
                           )}
-                          <div className="text-secondary mb-0 small lh-base" dangerouslySetInnerHTML={{ __html: kamSec.content }} />
+                          <CmsRichContent html={kamSec.content} className="text-secondary mb-0 small lh-base" />
                         </div>
                       )}
                       {kamItems.length > 0 && (
@@ -707,7 +708,7 @@ export default function Brokers() {
                     <span>{regSec?.data?.cta_text || 'Enviar'}</span>
                   </button>
                   {regSec?.content && (
-                    <div className="small text-white text-opacity-50 text-center mb-0" dangerouslySetInnerHTML={{ __html: regSec.content }} />
+                    <CmsRichContent html={regSec.content} className="small text-white text-opacity-50 text-center mb-0" />
                   )}
                 </div>
               </form>

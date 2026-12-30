@@ -22,6 +22,7 @@ import { formatComuna, sortProjectsByCustomOrder } from '../lib/projectUtils.js'
 import { formatRut, validateRut, formatPhone, validatePhone, validateEmail } from '../lib/chileUtils.js'
 import BsModal from '../components/common/BsModal.jsx'
 import ButtonIcon from '../components/common/ButtonIcon.jsx'
+import CmsRichContent from '../components/common/CmsRichContent.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 
 const RENT_OPTIONS = [
@@ -450,10 +451,10 @@ export default function Invest() {
 
               {data.hero.contentHtml && (
                 <ScrollAnim animation="fade-up" delay={0.2}>
-                  <div
+                  <CmsRichContent
+                    html={data.hero.contentHtml}
                     className="text-white text-opacity-75 mb-4"
                     style={{ maxWidth: '520px' }}
-                    dangerouslySetInnerHTML={{ __html: data.hero.contentHtml }}
                   />
                 </ScrollAnim>
               )}
@@ -510,10 +511,7 @@ export default function Invest() {
                     <p className="text-secondary mb-0">{data.statsSection.subtitle}</p>
                   )}
                   {data.statsSection.contentHtml && (
-                    <div
-                      className="text-secondary mt-2"
-                      dangerouslySetInnerHTML={{ __html: data.statsSection.contentHtml }}
-                    />
+                    <CmsRichContent html={data.statsSection.contentHtml} className="text-secondary mt-2" />
                   )}
                 </ScrollAnim>
               )}
@@ -560,10 +558,7 @@ export default function Invest() {
                       />
                     )}
                     {data.valueProp.contentHtml ? (
-                      <div
-                        className="text-secondary mb-4"
-                        dangerouslySetInnerHTML={{ __html: data.valueProp.contentHtml }}
-                      />
+                      <CmsRichContent html={data.valueProp.contentHtml} className="text-secondary mb-4" />
                     ) : data.valueProp.description ? (
                       <p className="text-secondary mb-4">{data.valueProp.description}</p>
                     ) : null}
@@ -857,10 +852,7 @@ export default function Invest() {
                     {data.advisory.eyebrow && <p className="lb-invest-eyebrow">{data.advisory.eyebrow}</p>}
                     {data.advisory.title && <h2 className="h2 fw-semibold text-dark mb-3">{data.advisory.title}</h2>}
                     {data.advisory.contentHtml ? (
-                      <div
-                        className="text-secondary mb-4"
-                        dangerouslySetInnerHTML={{ __html: data.advisory.contentHtml }}
-                      />
+                      <CmsRichContent html={data.advisory.contentHtml} className="text-secondary mb-4" />
                     ) : data.advisory.description ? (
                       <p className="text-secondary mb-4">{data.advisory.description}</p>
                     ) : null}
@@ -935,10 +927,7 @@ export default function Invest() {
                       />
                     )}
                     {data.smartBanner.contentHtml ? (
-                      <div
-                        className="text-white text-opacity-75 mb-4"
-                        dangerouslySetInnerHTML={{ __html: data.smartBanner.contentHtml }}
-                      />
+                      <CmsRichContent html={data.smartBanner.contentHtml} className="text-white text-opacity-75 mb-4" />
                     ) : data.smartBanner.description ? (
                       <p className="text-white text-opacity-75 mb-4">{data.smartBanner.description}</p>
                     ) : null}

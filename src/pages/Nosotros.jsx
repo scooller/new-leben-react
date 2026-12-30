@@ -8,6 +8,7 @@ import CmsSectionRenderer, { getOrderedSections } from '../components/sections/C
 import SplitTitle from '../components/SplitTitle.jsx'
 import ScrollAnim from '../components/ScrollAnim.jsx'
 import CountUp from '../components/common/CountUp.jsx'
+import CmsRichContent from '../components/common/CmsRichContent.jsx'
 import SectionMedia from '../components/common/SectionMedia.jsx'
 import { WhatsAppIcon } from '../components/icons/whatsapp.jsx'
 import { footerContent } from '../data/content.js'
@@ -219,10 +220,7 @@ export default function Nosotros() {
                           dangerouslySetInnerHTML={{ __html: historia.title }} />
                       )}
                       {historiaHtml && (
-                        <div
-                          className="text-secondary lh-lg lb-nosotros-copy"
-                          dangerouslySetInnerHTML={{ __html: historiaHtml }}
-                        />
+                        <CmsRichContent html={historiaHtml} className="text-secondary lh-lg lb-nosotros-copy" />
                       )}
                     </ScrollAnim>
                   )}

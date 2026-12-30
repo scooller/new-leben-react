@@ -335,7 +335,7 @@ export default function CmsSectionRenderer({ section }) {
               )}
               {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
               {contentHtml && (
-                <div className="text-secondary mt-2 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+                <CmsRichContent html={contentHtml} className="text-secondary mt-2 lb-wysiwyg-content" />
               )}
             </ScrollAnim>
           )}
@@ -393,7 +393,7 @@ export default function CmsSectionRenderer({ section }) {
               )}
               {subtitleText && <p className="text-secondary mb-0">{subtitleText}</p>}
               {contentHtml && (
-                <div className="text-secondary mt-2 lb-wysiwyg-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+                <CmsRichContent html={contentHtml} className="text-secondary mt-2 lb-wysiwyg-content" />
               )}
             </ScrollAnim>
           )}

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.3] - 2026-12-30
+
+### Fixed
+- `src/pages/Invest.jsx`, `src/pages/Brokers.jsx`, `src/pages/Nosotros.jsx`, `src/components/sections/CmsSectionRenderer.jsx`: reemplazado `dangerouslySetInnerHTML` por `<CmsRichContent />` en todos los campos "Contenido de la Sección" para que los shortcodes (`[ejecutivos ...]`) funcionen en cualquier sección CMS.
+- `src/components/common/CmsRichContent.jsx`: normalizadas comillas tipográficas (`“”`, `‘’`, `&ldquo;`, `&rdquo;`) al parsear atributos de shortcodes y soporte para prop `style`.
+
 ## [0.41.2] - 2026-12-30
 
 ### Added

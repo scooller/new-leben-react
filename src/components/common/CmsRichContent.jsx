@@ -204,8 +204,8 @@ const SHORTCODE_RE = /(?:<p[^>]*>\s*)?\[(ejecutivos_invest|ejecutivos)(\s+[^\]]*
 
 function parseShortcodeAttrs(raw = '') {
   const decoded = raw
-    .replace(/&quot;|&#34;/g, '"')
-    .replace(/&#039;|&#39;|&apos;/g, "'")
+    .replace(/&quot;|&#34;|&ldquo;|&rdquo;|&#8220;|&#8221;|[\u201C\u201D]/g, '"')
+    .replace(/&#039;|&#39;|&apos;|&lsquo;|&rsquo;|&#8216;|&#8217;|[\u2018\u2019]/g, "'")
   const attrs = {}
   const re = /([a-z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/gi
   let m
@@ -215,7 +215,7 @@ function parseShortcodeAttrs(raw = '') {
   return attrs
 }
 
-export default function CmsRichContent({ html, className = 'lb-wysiwyg-content' }) {
+export default function CmsRichContent({ html, className = 'lb-wysiwyg-content', style }) {
   if (!html || typeof html !== 'string') return null
 
   const parts = []
@@ -240,7 +240,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content' 
   }
 
   if (parts.length === 0) {
-    return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+    return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />
   }
 
   if (lastIndex < html.length) {
@@ -263,7 +263,7 @@ export default function CmsRichContent({ html, className = 'lb-wysiwyg-content' 
         }
         const hasText = part.value.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== ''
         if (!hasText) return null
-        return <div key={`html-${idx}`} className={className} dangerouslySetInnerHTML={{ __html: part.value }} />
+        return <div key={`html-${idx}`} className={className} style={style} dangerouslySetInnerHTML={{ __html: part.value }} />
       })}
     </>
   )
