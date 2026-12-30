@@ -43,6 +43,7 @@ export default function CotizadorGeneral() {
   const { data: rawProjects, loading: projectsLoading, error: projectsError } = useApiProjects()
 
   const [activeProject, setActiveProject] = useState(null)
+  const [activePlanta, setActivePlanta] = useState(null)
   const [externalPlanta, setExternalPlanta] = useState(null)
   const [searchFilters, setSearchFilters] = useState(null)
   const location = useLocation()
@@ -122,6 +123,7 @@ export default function CotizadorGeneral() {
     setExternalPlanta(null)
     setSearchFilters(null)
     setActiveProject(null)
+    setActivePlanta(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [dispatch])
 
@@ -130,6 +132,7 @@ export default function CotizadorGeneral() {
     setExternalPlanta(null)
     setSearchFilters(null)
     setActiveProject(null)
+    setActivePlanta(null)
   }, [dispatch])
 
   const handleCotizadorFilterChange = useCallback((newFilters) => {
@@ -164,6 +167,9 @@ export default function CotizadorGeneral() {
 
   const handleProjectChange = useCallback((p) => {
     setActiveProject((prev) => (prev?.id === p?.id && prev?.slug === p?.slug ? prev : p))
+  }, [])
+  const handlePlantaChange = useCallback((pl) => {
+    setActivePlanta((prev) => (prev?.id === pl?.id ? prev : pl))
   }, [])
   const handleCotizarPlanta = useCallback((planta) => setExternalPlanta(planta), [])
 
@@ -212,6 +218,7 @@ export default function CotizadorGeneral() {
             universal
             projects={rawProjects}
             onProjectChange={handleProjectChange}
+            onPlantaChange={handlePlantaChange}
             selection={selectionProp}
             onReset={handleReset}
             onModifySearch={handleModifySearch}
@@ -238,6 +245,7 @@ export default function CotizadorGeneral() {
                 comuna: relatedComuna,
                 tipo: relatedTipo,
                 excludeNonInvest: !activeProject && activeCat === 'vivir',
+                activePlanta,
                 projectName: activeProject?.name || '',
                 projects: rawProjects || undefined,
               }}

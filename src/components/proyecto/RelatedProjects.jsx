@@ -1,15 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ScrollAnim from '../ScrollAnim.jsx'
 import SplitTitle from '../SplitTitle.jsx'
 import { apiFetch, fetchProjectsCatalog } from '../../lib/apiFetch.js'
-import { ORIENTACION_LABELS, formatMeters, formatPriceUF, formatPrograma } from '../../lib/projectUtils.js'
+import { ORIENTACION_LABELS, formatMeters, formatPriceUF, formatPrograma, parseValidPrice } from '../../lib/projectUtils.js'
+
+const normalizePrograma = (val) => String(val || '').toLowerCase().replace(/\s+/g, '').trim()
+
+const extractDorms = (val) => {
+  const m = String(val || '').match(/(\d+)\s*(?:d\b|dorms?)/i)
+  return m ? Number(m[1]) : (/studio/i.test(String(val || '')) ? 0 : null)
+}
+
+const getPlantaPrice = (p) => parseValidPrice(p?.precio_final) ?? parseValidPrice(p?.precio_lista)
 
 /**
- * Related projects table — fetches real plantas from API.
+ * Related projects table — fetches real plantas from API and ranks by active planta.
  */
 export default function RelatedProjects({ data, onCotizar }) {
-  const [rows, setRows] = useState([])
+  const [pool, setPool] = useState([])
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
 
@@ -28,6 +37,7 @@ export default function RelatedProjects({ data, onCotizar }) {
 
   const tipoKey = Array.isArray(data.tipo) ? data.tipo.filter(Boolean).join(',') : ''
   const excludeNonInvest = Boolean(data.excludeNonInvest)
+  const activePlanta = data.activePlanta || null
 
   useEffect(() => {
     let cancelled = false
@@ -38,7 +48,7 @@ export default function RelatedProjects({ data, onCotizar }) {
       let tipos = tipoKey ? tipoKey.split(',') : []
 
       let catalog = Array.isArray(data.projects) ? data.projects : null
-      if (!catalog && (!tipos.length || !comuna || excludeNonInvest || (comuna && tipos.length))) {
+      if (!catalog) {
         const res = await fetchProjectsCatalog()
         if (cancelled) return
         catalog = Array.isArray(res?.data) ? res.data : []
@@ -52,18 +62,15 @@ export default function RelatedProjects({ data, onCotizar }) {
 
       let baseParams = ''
       if ((tipos.length || excludeNonInvest) && catalog) {
-        const normComuna = comuna.trim().toLowerCase()
         const normTipos = tipos.map((x) => x.toLowerCase())
         const ids = catalog
           .filter((p) => {
-            const matchesComuna = !normComuna || String(p.comuna || '').trim().toLowerCase() === normComuna
             const pTipos = Array.isArray(p.tipo)
               ? p.tipo.map((t) => String(t).trim().toLowerCase())
               : (typeof p.tipo === 'string' ? p.tipo.toLowerCase().split(',').map((t) => t.trim()) : [])
-            const matchesTipo = excludeNonInvest
+            return excludeNonInvest
               ? !pTipos.includes('invest')
               : pTipos.some((t) => normTipos.includes(t))
-            return matchesComuna && matchesTipo
           })
           .map((p) => p.id)
           .filter(Boolean)
@@ -75,32 +82,70 @@ export default function RelatedProjects({ data, onCotizar }) {
           : (data.apiId ? `proyecto_id=${data.apiId}&disponible=1` : 'disponible=1')
       }
 
-      const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=6&page=1`)
+      const { data: page, error } = await apiFetch(`/api/v1/plantas?${baseParams}&perPage=100&page=1`)
       if (cancelled) return
       setLoading(false)
       if (error || !Array.isArray(page)) {
-        setRows([])
+        setPool([])
         return
       }
-      const plantas = page.filter((p) => p.is_available).slice(0, 3)
-      if (!plantas.length) {
-        setRows([])
-        return
-      }
-      setRows(plantas
-        .map((p) => ({
-          proyecto: p.proyecto?.name || data.projectName,
-          nombre: `Dpto. ${p.name}`,
-          piso: p.piso,
-          ubicacion: ORIENTACION_LABELS[p.orientacion] || p.orientacion,
-          tipologia: formatPrograma(p.programa),
-          superficie: formatMeters(p.superficie_util),
-          precio: formatPriceUF(p.precio_final) || formatPriceUF(p.precio_lista),
-          _planta: p,
-        })))
+      setPool(page.filter((p) => p.is_available))
     })()
     return () => { cancelled = true }
-  }, [data.apiId, data.comuna, data.projects, tipoKey, excludeNonInvest, data.projectName])
+  }, [data.apiId, data.comuna, data.projects, tipoKey, excludeNonInvest])
+
+  const rows = useMemo(() => {
+    if (!pool.length) return []
+
+    const activeId = activePlanta?.id != null ? String(activePlanta.id) : null
+    const targetProg = normalizePrograma(activePlanta?.programa)
+    const targetDorms = extractDorms(activePlanta?.programa)
+    const targetPrice = getPlantaPrice(activePlanta)
+    const targetComuna = String(activePlanta?.proyecto?.comuna || data.comuna || '').trim().toLowerCase()
+
+    const candidates = activeId
+      ? pool.filter((p) => String(p.id) !== activeId)
+      : [...pool]
+
+    const progRank = (p) => {
+      if (!targetProg) return 0
+      const prog = normalizePrograma(p.programa)
+      if (prog === targetProg) return 0
+      const d = extractDorms(p.programa)
+      if (targetDorms !== null && d !== null && d === targetDorms) return 1
+      return 2
+    }
+
+    const comunaRank = (p) => {
+      if (!targetComuna) return 0
+      return String(p?.proyecto?.comuna || '').trim().toLowerCase() === targetComuna ? 0 : 1
+    }
+
+    const priceDiff = (p) => {
+      if (targetPrice === null) return 0
+      const pr = getPlantaPrice(p)
+      return pr === null ? Number.MAX_SAFE_INTEGER : Math.abs(pr - targetPrice)
+    }
+
+    candidates.sort((a, b) => {
+      const pDiff = progRank(a) - progRank(b)
+      if (pDiff !== 0) return pDiff
+      const cDiff = comunaRank(a) - comunaRank(b)
+      if (cDiff !== 0) return cDiff
+      return priceDiff(a) - priceDiff(b)
+    })
+
+    return candidates.slice(0, 3).map((p) => ({
+      proyecto: p.proyecto?.name || data.projectName,
+      nombre: `Dpto. ${p.name}`,
+      piso: p.piso,
+      ubicacion: ORIENTACION_LABELS[p.orientacion] || p.orientacion,
+      tipologia: formatPrograma(p.programa),
+      superficie: formatMeters(p.superficie_util),
+      precio: formatPriceUF(p.precio_final) || formatPriceUF(p.precio_lista),
+      _planta: p,
+    }))
+  }, [pool, activePlanta, data.comuna, data.projectName])
 
   const headingText = data.projectName
     ? `Alternativas en ${data.projectName}`

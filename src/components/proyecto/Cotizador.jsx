@@ -456,6 +456,7 @@ export default function Cotizador({
   universal,
   projects,
   onProjectChange,
+  onPlantaChange,
   onReset,
   onModifySearch,
   onFilterChange,
@@ -771,6 +772,12 @@ export default function Cotizador({
       onProjectChange(activeProject)
     }
   }, [universal, activeProject, onProjectChange])
+
+  useEffect(() => {
+    if (onPlantaChange) {
+      onPlantaChange(activePlanta || null)
+    }
+  }, [activePlanta, onPlantaChange])
 
   // Ensure activeData always has floorPlan
   const safeActiveData = useMemo(() => ({

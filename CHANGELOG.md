@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.5] - 2026-12-30
+
+### Added
+- `src/components/proyecto/Cotizador.jsx`, `src/pages/CotizadorGeneral.jsx`, `src/pages/ProyectoDetalle.jsx`, `src/components/proyecto/RelatedProjects.jsx`: agregado callback `onPlantaChange` para recalcular dinámicamente la tabla `RelatedProjects` al cambiar de planta en el cotizador (mismo `tipo` de proyecto, excluyendo la planta actual, priorizando tipología exacta -> dormitorios -> misma comuna -> precio UF más cercano).
+
 ## [0.43.4] - 2026-12-30
 
 ### Fixed

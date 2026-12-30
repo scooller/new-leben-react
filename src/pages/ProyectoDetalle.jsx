@@ -268,6 +268,7 @@ export default function ProyectoDetalle() {
   const [apiProjects, setApiProjects] = useState(null)
   const [currentProject, setCurrentProject] = useState(null)
   const [selectedPlanta, setSelectedPlanta] = useState(null)
+  const [activeCotizadorPlanta, setActiveCotizadorPlanta] = useState(null)
   const [projectContent, setProjectContent] = useState(null)
   const [contentLoading, setContentLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -981,6 +982,7 @@ export default function ProyectoDetalle() {
           universal
           projects={apiProjects}
           selection={selection}
+          onPlantaChange={setActiveCotizadorPlanta}
           brochureUrl={virtualToursBrochure}
         />
 
@@ -992,6 +994,7 @@ export default function ProyectoDetalle() {
             apiId: currentProject?.id || projectContent?.project_id,
             comuna: currentProject?.comuna || projectContent?.hero?.location || '',
             tipo: currentProject?.tipo,
+            activePlanta: activeCotizadorPlanta || selectedPlanta,
             projects: apiProjects,
             projectName: currentProject?.name || projectContent?.name || '',
           }}
