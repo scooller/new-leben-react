@@ -530,17 +530,15 @@ export default function Cotizador({
     if (!filtering) return
     const t = setTimeout(() => setFiltering(false), 300)
     return () => clearTimeout(t)
-  }, [filters]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filtering, filters])
 
   const selectFilter = (updater) => {
     setFiltering(true)
-    setFilters((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater
-      if (universal && onFilterChange) {
-        onFilterChange(next)
-      }
-      return next
-    })
+    const next = typeof updater === 'function' ? updater(filters) : updater
+    setFilters(next)
+    if (universal && onFilterChange) {
+      onFilterChange(next)
+    }
   }
 
   // Lookup project etapa by name for smart ordering
@@ -981,28 +979,33 @@ export default function Cotizador({
     setImgIndex(0)
   }, [selected, currentProjectKey])
 
-  // Resolve selected index from URL planta ID or external selection once filteredPlantas load
+  const appliedUrlPlantaRef = useRef(false)
+
+  // Resolve selected index from URL planta ID (once) or external selection once filteredPlantas load
   useEffect(() => {
     if (!filteredPlantas.length) return
-    const targetPlantaId = selection?.planta?.id ?? urlPlantaId
+    const shouldApplyUrlPlanta = !appliedUrlPlantaRef.current && urlPlantaId != null
+    const targetPlantaId = selection?.planta?.id ?? (shouldApplyUrlPlanta ? urlPlantaId : null)
     const idx = targetPlantaId != null
       ? Math.max(0, filteredPlantas.findIndex((p) => p.id === targetPlantaId))
       : 0
-    const valid = idx >= 0 ? idx : 0
-    setSelected(valid)
+    setSelected(idx >= 0 ? idx : 0)
     setImgIndex(0)
-    if (urlPlantaId != null || urlParams.slug) {
+
+    if (shouldApplyUrlPlanta) {
       const planta = filteredPlantas.find((p) => p.id === urlPlantaId)
       if (planta) {
+        appliedUrlPlantaRef.current = true
         setFilters({
           comuna: planta.proyecto?.comuna || '',
           proyecto: planta.proyecto?.name || '',
           tipologia: '',
           orientacion: '',
+          precio: '',
         })
       }
     }
-  }, [filteredPlantas, urlPlantaId, urlParams.slug, selection?.planta?.id])
+  }, [filteredPlantas, urlPlantaId, selection?.planta?.id])
 
   // Update URL when selection changes — only if user navigated to a specific planta or has filters
   useEffect(() => {
@@ -1021,12 +1024,17 @@ export default function Cotizador({
     lastAppliedSelectionRef.current = selection
     const next = filtersFromSelection(selection)
     if (!next) return
-    setFiltering(true)
-    setFilters(next)
+    const same = ['comuna', 'proyecto', 'tipologia', 'orientacion', 'precio'].every(
+      (k) => JSON.stringify(next[k] ?? '') === JSON.stringify(filters[k] ?? '')
+    )
+    if (!same) {
+      setFiltering(true)
+      setFilters(next)
+    }
     if (selection.planta) {
       ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
-  }, [universal, selection])
+  }, [universal, selection]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const openGallery = (e) => {
     e.preventDefault()
