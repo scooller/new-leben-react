@@ -1162,7 +1162,7 @@ export default function Cotizador({
             <div className="d-flex align-items-center justify-content-between gap-2 gap-md-3 w-100 flex-wrap">
               <span className="badge text-bg-dark d-inline-flex align-items-center gap-1 lb-proj-det-filter-badge" {...hover(countIconRef)}>
                 <MapPinHouseIcon ref={countIconRef} size={14} />
-                {showSkeleton ? 'Buscando plantas…' : (isPendingFetch && !plantas.length) ? '…' : fetchError ? 'Error de carga' : !(universal || apiId) ? 'Filtros demo' : (universal && !hasFilters) ? '—' : `${filteredPlantas.length} depto${filteredPlantas.length !== 1 ? 's' : ''} encontrado${filteredPlantas.length !== 1 ? 's' : ''}`}
+                {showSkeleton ? 'Buscando plantas…' : (isPendingFetch && !plantas.length) ? '…' : fetchError ? 'Error de carga' : !(universal || apiId) ? 'Filtros demo' : (universal && !hasFilters) ? '—' : filteredPlantas.length === 0 ? '0 deptos encontrados' : `${Math.min(selected, filteredPlantas.length - 1) + 1}/${filteredPlantas.length} depto${filteredPlantas.length !== 1 ? 's' : ''} encontrado${filteredPlantas.length !== 1 ? 's' : ''}`}
               </span>
               <div className="d-flex align-items-center gap-2">
                 {onModifySearch && (
